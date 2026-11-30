@@ -416,7 +416,8 @@ async def test_automated_retention_cleanup_executes():
             return FakeQuery(name)
 
     with patch("app.workers.tasks.retention_tasks.db", FakeDb()), \
-         patch("app.workers.tasks.retention_tasks.async_execute", AsyncMock(return_value=types.SimpleNamespace(count=5, data=[{"id": "row-1"}]))):
+         patch("app.workers.tasks.retention_tasks.async_execute", AsyncMock(return_value=types.SimpleNamespace(count=5, data=[{"id": "row-1"}]))), \
+         patch("app.core.audit.AuditLogger.log"):
         result = await _automated_retention_cleanup_async()
         assert result["status"] == "complete"
         assert "audit_logs" in tables_called

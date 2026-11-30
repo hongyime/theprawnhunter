@@ -4,8 +4,8 @@ Prunes aged rows from high-growth tables directly to maintain database size
 under Supabase free-tier storage limits (500 MB).
 """
 
-from datetime import UTC, datetime, timedelta
 import logging
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from app.core.config import settings
@@ -23,7 +23,9 @@ def automated_retention_cleanup():
     return _run_sync(_automated_retention_cleanup_async())
 
 
-async def _automated_retention_cleanup_async() -> dict[str, Any]:
+async def _automated_retention_cleanup_async(
+    allowed_ids_by_table: dict[str, list[str]] | None = None,
+) -> dict[str, Any]:
     if not getattr(settings, "RETENTION_CLEANUP_ENABLED", True):
         logger.info("[Retention] Cleanup disabled by configuration.")
         return {"status": "disabled"}
@@ -49,20 +51,28 @@ async def _automated_retention_cleanup_async() -> dict[str, Any]:
     msg_cutoff = (now - timedelta(days=broadcasted_days)).isoformat()
     msg_stale_cutoff = (now - timedelta(days=pending_days)).isoformat()
 
-    MAX_RETENTION_FETCH_LIMIT = 5000
-    MIN_RETENTION_FETCH_LIMIT = 100
+    max_retention_fetch_limit = 5000
+    min_retention_fetch_limit = 100
     configured_batch = int(getattr(settings, "RETENTION_BATCH_SIZE", 1000))
-    batch_size = max(MIN_RETENTION_FETCH_LIMIT, min(MAX_RETENTION_FETCH_LIMIT, configured_batch))
+    batch_size = max(min_retention_fetch_limit, min(max_retention_fetch_limit, configured_batch))
 
     async def _delete_in_batches(
         table_name: str,
         build_query_fn,
         protect_finding_sources: bool = False,
     ) -> int:
+        allowed_ids = None
+        if allowed_ids_by_table is not None:
+            allowed_ids = allowed_ids_by_table.get(table_name, [])
+            if not allowed_ids:
+                return 0
         deleted_total = 0
-        CHUNK_SIZE = 100  # Avoid HTTP 414 Request-URI Too Large (100 UUIDs ~ 3.7 KB)
+        chunk_size = 100  # Avoid HTTP 414 Request-URI Too Large (100 UUIDs ~ 3.7 KB)
         for _ in range(10):  # Bounded to max 10 chunks per invocation to prevent long-running worker stalls
-            q = build_query_fn(db.table(table_name).select("id")).limit(batch_size)
+            q = build_query_fn(db.table(table_name).select("id"))
+            if allowed_ids is not None:
+                q = q.in_("id", allowed_ids[:batch_size])
+            q = q.limit(batch_size)
             res = await async_execute(q)
             rows = res.data or []
             if not rows:
@@ -74,8 +84,8 @@ async def _automated_retention_cleanup_async() -> dict[str, Any]:
                 # Findings keep only a pseudonymized excerpt; keep the source
                 # message so an operator can still read the actual evidence.
                 backed: set[str] = set()
-                for i in range(0, len(ids), CHUNK_SIZE):
-                    chunk = ids[i : i + CHUNK_SIZE]
+                for i in range(0, len(ids), chunk_size):
+                    chunk = ids[i : i + chunk_size]
                     referenced = await async_execute(
                         db.table("finding_evidence")
                         .select("source_id")
@@ -92,8 +102,8 @@ async def _automated_retention_cleanup_async() -> dict[str, Any]:
                     break
                 # shortcut: held rows at the head can starve later prunes; move
                 # this to an SQL NOT EXISTS RPC if pruning volume matters.
-            for i in range(0, len(ids), CHUNK_SIZE):
-                chunk = ids[i : i + CHUNK_SIZE]
+            for i in range(0, len(ids), chunk_size):
+                chunk = ids[i : i + chunk_size]
                 await async_execute(db.table(table_name).delete().in_("id", chunk))
             deleted_total += len(ids)
             if len(ids) < batch_size:
@@ -179,11 +189,11 @@ async def _automated_retention_cleanup_async() -> dict[str, Any]:
         try:
             from app.core.audit import AuditEvent, AuditLogger
             AuditLogger.log(
-                "retention.cleanup_completed",
+                AuditEvent.RETENTION_CLEANUP_COMPLETED,
                 details=results,
             )
-        except Exception as _swallowed:
-            logger.debug(f"[suppressed] {_swallowed}")
+        except Exception:
+            logger.exception("[Retention] cleanup audit event failed")
 
         try:
             broadcaster = get_broadcaster()

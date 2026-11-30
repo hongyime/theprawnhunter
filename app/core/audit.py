@@ -65,6 +65,7 @@ class AuditEvent:
     TOPIC_CLOSED = "topic.closed"
     TASK_FAILURE = "task_permanent_failure"
     SCANNER_RUN = "scanner_run"
+    RETENTION_CLEANUP_COMPLETED = "retention.cleanup_completed"
 
 
 class AuditLogger:
@@ -163,6 +164,7 @@ class AuditLogger:
             AuditEvent.WEBHOOK_TAKEOVER,
             AuditEvent.TOPIC_CLOSED,
             AuditEvent.TASK_FAILURE,
+            AuditEvent.RETENTION_CLEANUP_COMPLETED,
         ]
         return event_type in high_importance
 
