@@ -119,7 +119,7 @@ def on_worker_shutdown(**kwargs):
 
 
 @task_failure.connect
-def on_task_failure(task_id, exception, traceback, einfo, args, kwargs, **extra):
+def on_task_failure(task_id, exception, **extra):
     """
     Fires when a task exhausts all retries and is permanently failed.
     Logs to audit_logs so failures are visible without a dead-letter queue.
@@ -160,7 +160,7 @@ def on_task_failure(task_id, exception, traceback, einfo, args, kwargs, **extra)
 
 
 @before_task_publish.connect
-def on_before_task_publish(sender=None, headers=None, body=None, routing_key=None, **kwargs):
+def on_before_task_publish(headers=None, routing_key=None, **kwargs):
     """Track queue age independently of broker internals."""
     try:
         task_id = (headers or {}).get("id")
@@ -176,7 +176,7 @@ def on_before_task_publish(sender=None, headers=None, body=None, routing_key=Non
 
 
 @task_prerun.connect
-def on_task_prerun(task_id, task, args, kwargs, **extra):
+def on_task_prerun(task_id, task, **extra):
     """
     Gate task execution on internet connectivity.
     Waits up to 120s for connection before letting the task proceed.
