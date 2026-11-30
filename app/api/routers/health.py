@@ -29,6 +29,11 @@ _health_probe_futures: dict[str, Future[Any]] = {}
 _health_probe_lock = Lock()
 
 
+def _consume_probe_exception(future: asyncio.Future[Any]) -> None:
+    if not future.cancelled():
+        future.exception()
+
+
 async def _run_health_probe(name: str, probe: Callable[[], Any]) -> dict[str, str]:
     with _health_probe_lock:
         future = _health_probe_futures.get(name)
@@ -39,8 +44,10 @@ async def _run_health_probe(name: str, probe: Callable[[], Any]) -> dict[str, st
     try:
         # Shield the underlying job so one client's timeout/cancellation does
         # not cancel the probe shared with other requests.
+        wrapped = asyncio.wrap_future(future)
+        wrapped.add_done_callback(_consume_probe_exception)
         await asyncio.wait_for(
-            asyncio.shield(asyncio.wrap_future(future)),
+            asyncio.shield(wrapped),
             timeout=_HEALTH_PROBE_TIMEOUT_SECONDS,
         )
     except TimeoutError:

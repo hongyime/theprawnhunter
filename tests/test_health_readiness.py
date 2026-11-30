@@ -91,6 +91,19 @@ async def test_slow_probe_is_bounded_shared_and_recovers(monkeypatch, probe_pool
 
 
 @pytest.mark.asyncio
+async def test_consume_probe_exception_retrieves_late_failure_and_ignores_cancelled():
+    loop = asyncio.get_running_loop()
+    failed = loop.create_future()
+    failed.set_exception(RuntimeError("private"))
+    health._consume_probe_exception(failed)
+    assert isinstance(failed.exception(), RuntimeError)
+
+    cancelled = loop.create_future()
+    cancelled.cancel()
+    health._consume_probe_exception(cancelled)
+
+
+@pytest.mark.asyncio
 async def test_detailed_health_reports_dependency_failure_without_secrets(
     monkeypatch, healthy_dependencies, probe_pool
 ):
