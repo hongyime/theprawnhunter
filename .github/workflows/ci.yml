@@ -85,6 +85,7 @@ jobs:
                     app/core/db_retry.py \
                     app/core/audit.py \
                     app/core/metrics.py \
+                    app/core/redis_srv.py \
                     app/utils/http_client.py \
                     app/utils/parsing.py \
                     app/domain/tokens.py \

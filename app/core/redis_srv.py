@@ -1,4 +1,5 @@
 import logging
+from typing import Any
 
 import redis
 
@@ -8,15 +9,15 @@ logger = logging.getLogger("redis_srv")
 
 
 class RedisService:
-    def __init__(self):
-        self._client = None
+    def __init__(self) -> None:
+        self._client: redis.Redis | None = None
 
     @property
-    def client(self):
+    def client(self) -> redis.Redis:
         if self._client is None:
             self._client = redis.from_url(
                 settings.REDIS_URL,
-                decode_responses=True # Ensure we get strings back
+                decode_responses=True,  # Ensure we get strings back
             )
         return self._client
 
@@ -28,18 +29,18 @@ class RedisService:
 
     def is_on_cooldown(self, key: str) -> bool:
         """Checks if a key is currently on cooldown."""
-        return self.client.exists(f"cooldown:{key}") > 0
+        return bool(self.client.exists(f"cooldown:{key}"))
 
     def get_cooldown_remaining(self, key: str) -> int:
         """Returns remaining seconds for a cooldown, or 0."""
         ttl = self.client.ttl(f"cooldown:{key}")
-        return max(0, ttl)
+        return max(0, int(ttl))
 
     def get_next_rotation_index(self, key: str, max_val: int) -> int:
         """Atomically increments and returns the next index modulo max_val."""
         if max_val <= 0:
             return 0
-        idx = self.client.incr(f"rotation_index:{key}")
+        idx = int(self.client.incr(f"rotation_index:{key}"))
         return idx % max_val
 
     def acquire_lock(self, key: str, ttl_seconds: int, owner: str = "1") -> bool:
@@ -86,7 +87,7 @@ import contextlib  # noqa: E402 — intentional deferred import
 import json as _json  # noqa: E402 — intentional deferred import
 
 
-async def get_cached_getme(bot_id: str) -> dict | None:
+async def get_cached_getme(bot_id: str) -> dict[str, Any] | None:
     """Return cached Bot API getMe response for `bot_id`, or None on miss."""
     try:
         raw = redis_srv.client.get(f"cache:getme:{bot_id}")
@@ -96,12 +97,13 @@ async def get_cached_getme(bot_id: str) -> dict | None:
     if not raw:
         return None
     try:
-        return _json.loads(raw)
+        parsed = _json.loads(raw)
+        return parsed if isinstance(parsed, dict) else None
     except (ValueError, TypeError):
         return None
 
 
-async def set_cached_getme(bot_id: str, data: dict, ttl: int = 3600) -> None:
+async def set_cached_getme(bot_id: str, data: object, ttl: int = 3600) -> None:
     """Cache Bot API getMe response for `bot_id` with TTL (default 1h)."""
     if not isinstance(data, dict):
         return
@@ -113,7 +115,7 @@ async def set_cached_getme(bot_id: str, data: dict, ttl: int = 3600) -> None:
         )
 
 
-async def get_cached_getchat(bot_id: str, chat_id: int | str) -> dict | None:
+async def get_cached_getchat(bot_id: str, chat_id: int | str) -> dict[str, Any] | None:
     """Return cached Bot API getChat response for (bot_id, chat_id), or None."""
     try:
         raw = redis_srv.client.get(f"cache:getchat:{bot_id}:{chat_id}")
@@ -123,13 +125,14 @@ async def get_cached_getchat(bot_id: str, chat_id: int | str) -> dict | None:
     if not raw:
         return None
     try:
-        return _json.loads(raw)
+        parsed = _json.loads(raw)
+        return parsed if isinstance(parsed, dict) else None
     except (ValueError, TypeError):
         return None
 
 
 async def set_cached_getchat(
-    bot_id: str, chat_id: int | str, data: dict, ttl: int = 3600
+    bot_id: str, chat_id: int | str, data: object, ttl: int = 3600
 ) -> None:
     """Cache Bot API getChat response for (bot_id, chat_id) with TTL (default 1h)."""
     if not isinstance(data, dict):
@@ -153,7 +156,7 @@ async def probe_host_is_cooling(hostname: str) -> bool:
     if not hostname:
         return False
     try:
-        return redis_srv.client.exists(f"probe:cooldown:{hostname}") > 0
+        return bool(redis_srv.client.exists(f"probe:cooldown:{hostname}"))
     except Exception as _swallowed:
         logger.debug(f"[suppressed] {_swallowed}")
         return False
