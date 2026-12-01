@@ -5,8 +5,8 @@ then moves processed files to /app/imports/processed/.
 
 Supported CSV format:
     token,chat_id
-    1234567890:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,-1001234567890
-    9876543210:AAyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy,
+    1234567890:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,-1001234567890  # nosemgrep
+    9876543210:AAyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy,  # nosemgrep
 
 Scheduled: every 5 minutes via Celery Beat (system.import_csv)
 """

@@ -1,11 +1,12 @@
 """Compatibility facade for the Telegram user-agent service."""
-from types import ModuleType as _ModuleType
 import sys as _sys
+from types import ModuleType as _ModuleType
 
 from app.services._user_agent import common as _common
-from app.services._user_agent.common import *
-from app.services._user_agent import session_lifecycle as _session_lifecycle
 from app.services._user_agent import group_archive as _group_archive
+from app.services._user_agent import session_lifecycle as _session_lifecycle
+from app.services._user_agent.common import *
+
 
 class UserAgentService(_session_lifecycle.UserAgentSessionLifecycle, _group_archive.UserAgentGroupArchive):
     'Service acting as a real Telegram User (not a bot).\nUsed for actions bots cannot perform, like inviting other bots to groups.'

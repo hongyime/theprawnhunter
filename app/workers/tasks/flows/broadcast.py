@@ -3,9 +3,9 @@
 from datetime import datetime, timedelta
 
 from app.services.honeypot_rendering import render_honeypot_broadcast
+from app.workers.celery_app import _run_sync  # noqa: E402
 
 from .common import *
-from app.workers.celery_app import _run_sync  # noqa: E402
 
 MEDIA_ARCHIVE_SESSION_UNAVAILABLE_REASON = "media_archive_session_unavailable"
 TERMINAL_NON_RETRYABLE_BROADCAST_REASONS = frozenset(
@@ -711,7 +711,7 @@ async def _broadcast_logic():
     # in the rotation pool to sustain the higher send rate without flood-wait.
     # Telegram allows ~20 sends/min per identity; claiming far more than that
     # per cycle only produces claim updates that are immediately released.
-    BROADCAST_BATCH_SIZE = int(os.getenv("BROADCAST_BATCH_SIZE", 200))  # noqa: N806 — function-scoped constant
+    broadcast_batch_size = int(os.getenv("BROADCAST_BATCH_SIZE", 200))
 
     restricted = _restricted_sender_count()
     skip_at = int(os.getenv("BROADCAST_RESTRICTED_SKIP_AT", 900))
@@ -725,13 +725,13 @@ async def _broadcast_logic():
     if restricted > threshold:
         max_throttle = float(os.getenv("BROADCAST_MAX_THROTTLE", 0.6))
         penalty = min(max_throttle, restricted / 1000)
-        throttled_capacity = max(10, int(BROADCAST_BATCH_SIZE * (1 - penalty)))
+        throttled_capacity = max(10, int(broadcast_batch_size * (1 - penalty)))
         logger.info(
             f"[Broadcast] {restricted} senders restricted; capacity "
-            f"{BROADCAST_BATCH_SIZE} -> {throttled_capacity}"
+            f"{broadcast_batch_size} -> {throttled_capacity}"
         )
-        BROADCAST_BATCH_SIZE = throttled_capacity
-    messages = await _fetch_pending_broadcast_messages(BROADCAST_BATCH_SIZE, now_iso)
+        broadcast_batch_size = throttled_capacity
+    messages = await _fetch_pending_broadcast_messages(broadcast_batch_size, now_iso)
     if not messages:
         # Only log periodically or if verbose debug needed?
         # For now, let's log it to confirm the task is running.

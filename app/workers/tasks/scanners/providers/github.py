@@ -2,9 +2,9 @@
 
 import math
 
-from ..common import *
 from app.infrastructure.scanners.providers.github import GithubRateLimitError
 
+from ..common import *
 
 RETRY_QUERY_KEY = "scanner:github:search:retry"
 MAX_CODE_SEARCHES_PER_RUN = 10

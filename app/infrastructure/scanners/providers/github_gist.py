@@ -7,7 +7,6 @@ from email.utils import parsedate_to_datetime
 
 from ..common import *
 
-
 GITHUB_SEARCH_PAUSE_KEY = "scanner:github:search:pause-until-ms"
 SET_GITHUB_SEARCH_PAUSE_SCRIPT = """
 local clock = redis.call('TIME')

@@ -642,7 +642,7 @@ async def _honeypot_redirect_one_logic(
 ) -> dict:
     if not settings.HONEYPOT_REDIRECT_BOT:
         return {"status": "skipped", "reason": "redirect_bot_not_configured"}
-    from datetime import datetime, timedelta
+    from datetime import datetime
 
     import httpx
 

@@ -64,11 +64,14 @@ jobs:
       - name: Run bandit (SARIF)
         if: steps.detect.outputs.has_python == 'true'
         run: |
+          # Scanner/ops code deliberately binds all interfaces, skips TLS
+          # verification for arbitrary hosts, uses fixed session paths and
+          # opens operator-supplied URLs. Suppress only those four classes.
           bandit -r . \
-            -x './.venv,./venv,./__pycache__,./node_modules,./.git,./tests,./test' \
+            -x './.venv,./venv,./__pycache__,./node_modules,./.git,./tests,./test,./.mutants' \
+            -s B104,B108,B310,B501 \
             -f sarif -o bandit.sarif \
-            --severity-level low --confidence-level low \
-            || true
+            --severity-level medium --confidence-level medium
 
       - name: Upload SARIF to Code Scanning
         if: always() && steps.detect.outputs.has_python == 'true'

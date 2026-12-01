@@ -3,9 +3,8 @@
 import hashlib
 from datetime import datetime
 
-from .common import *
-
 from .broadcast import broadcast_pending
+from .common import *
 
 HIGH_PRIORITY_DOMAIN_KEYWORDS = (
     "wallet",

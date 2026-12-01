@@ -29,5 +29,5 @@ zipp>=3.19.1 # not directly required, pinned by Snyk to avoid a vulnerability
 
 
 # Media forensics — perceptual hashing for duplicate photo detection across bots
-Pillow==12.3.0             # SECURITY: bumped to clear Dependabot advisories (vuln <12.3.0)
+Pillow==13.0.0             # SECURITY: clears the Pillow advisories reported by pip-audit
 imagehash==4.3.1

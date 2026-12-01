@@ -2,6 +2,7 @@
 
 from .common import *
 
+
 @app.task(name="flow.hash_exfil_media")
 def hash_exfil_media(max_messages: int = 100):
     """Download + hash exfiltrated media files that haven't been hashed yet.

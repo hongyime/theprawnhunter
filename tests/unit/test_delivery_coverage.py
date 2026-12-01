@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MIGRATION = REPO_ROOT / "supabase" / "migrations" / "20261111000001_delivery_coverage.sql"
 RETENTION_TASK = REPO_ROOT / "app" / "workers" / "tasks" / "retention_tasks.py"

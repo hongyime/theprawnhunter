@@ -6,8 +6,8 @@ Drop your CSV files here for automatic import on container startup.
 
 ```csv
 token,chat_id
-1234567890:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,-1001234567890
-9876543210:AAyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy,
+1234567890:REPLACE_WITH_TOKEN,-1001234567890
+9876543210:REPLACE_WITH_TOKEN,
 ```
 
 ## How It Works

@@ -2,6 +2,7 @@
 
 from ..common import *
 
+
 class ReplitService:
     """
     Replit public search — free, no API key required.

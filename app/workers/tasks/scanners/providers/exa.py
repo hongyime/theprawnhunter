@@ -1,6 +1,5 @@
 """Scanner task implementations for exa."""
 
-from ..common import *
 from app.infrastructure.scanners.providers.exa import (
     ExaKeyFailure,
     ExaQuotaFailure,
@@ -8,6 +7,7 @@ from app.infrastructure.scanners.providers.exa import (
     ExaSearchFailure,
 )
 
+from ..common import *
 
 EXA_RETRY_QUEUE = "scanner:exa:pending_queries"
 EXA_DEFAULT_QUERIES = [

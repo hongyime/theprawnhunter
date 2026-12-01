@@ -1,6 +1,5 @@
 """Scanner task implementations for netlas."""
 
-from ..common import *
 from app.infrastructure.scanners.providers.netlas import (
     NetlasDailyLimitReached,
     NetlasMissingApiKey,
@@ -8,6 +7,7 @@ from app.infrastructure.scanners.providers.netlas import (
     NetlasRejectedApiKey,
 )
 
+from ..common import *
 
 NETLAS_REQUEST_WAIT_SECONDS = 1
 NETLAS_RESULTS_PER_RUN = (

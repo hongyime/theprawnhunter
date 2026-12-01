@@ -2,7 +2,7 @@
 
 ## Snapshot
 
-This map reflects the Step 10 code at commit `bbda253364f1044838700fdc2da205866be5fc4a`; Step 11 refreshes the structural documentation. The snapshot contains 460 tracked files, 253 Python files, 65 test files, and 28 chronological SQL migrations.
+This map reflects the current working tree: the Step 10 base plus the 2026-11-30 testing audit. The tree contains 928 files, 386 Python files, 181 test files, and 51 chronological SQL migrations.
 
 The repository contains a Docker Compose application: FastAPI, Celery workers and scheduler, a Telegram admin bot, Redis, Flower, a Next.js dashboard, and Cloudflare Tunnel tooling. PostgreSQL is accessed through Supabase. The active migration stream is `supabase/migrations/`; `database/init.sql` and `database/rls_policies.sql` are reference snapshots.
 
@@ -131,6 +131,6 @@ Supabase Postgres stores credentials, messages, monitor data, telemetry, audit e
 
 ## Tests and tooling
 
-Python tests live under `tests/` and use pytest. `tests/conftest.py` supplies synthetic settings before importing the API app. Frontend tests use Vitest and Testing Library. CI workflow definitions are under `.github/workflows/`.
+Python tests live under `tests/` and use pytest. `tests/conftest.py` supplies synthetic settings before importing the API app. `tests/unit/` holds 1,280 unit tests (142 modules); `tests/contract/` pins the OpenAPI schema; `tests/integration/test_containers.py` starts real Postgres/Redis images when `RUN_CONTAINER_TESTS=1`; `tests/load/` holds an opt-in bounded HTTP load test. Frontend tests use Vitest and Testing Library (`npm test`) plus Playwright with axe (`npm run test:e2e`). The extension uses `node --test` from `extension/`. CI workflow definitions are under `.github/workflows/`, including the nightly mutation (`mutmut`) and k6 health-smoke jobs.
 
 The root `package.json` and lockfile support the FOFA helper. Frontend dependencies and tests are managed separately under `frontend/`.

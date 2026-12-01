@@ -2,6 +2,7 @@
 
 from .common import *
 
+
 @app.task(name="flow.reclassify_dark_matter")
 def reclassify_dark_matter(max_credentials: int = 500):
     """Sweep credentials that are neither 'active' nor 'revoked' — call getMe

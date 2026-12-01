@@ -9,7 +9,6 @@ from urllib.parse import quote
 
 from ..common import *
 
-
 GITHUB_CODE_SEARCH_GAP_MS = 6100
 GITHUB_CODE_SEARCH_LAST_REQUEST_KEY = "scanner:github:search:last-request-ms"
 GITHUB_CODE_SEARCH_PAUSE_KEY = "scanner:github:search:pause-until-ms"

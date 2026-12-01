@@ -148,13 +148,13 @@ async def receive_webhook_update(credential_id: str, request: Request):
     raw_update_id = payload.get("update_id")
     # Strict validation: reject bool (subclass of int), floats, strings, None, <= 0, and > 2^63 - 1.
     # Telegram update IDs are 64-bit integers (BIGINT in PostgreSQL).
-    MAX_TELEGRAM_UPDATE_ID = 9_223_372_036_854_775_807
+    max_telegram_update_id = 9_223_372_036_854_775_807
     if (
         raw_update_id is None
         or isinstance(raw_update_id, bool)
         or not isinstance(raw_update_id, int)
         or raw_update_id <= 0
-        or raw_update_id > MAX_TELEGRAM_UPDATE_ID
+        or raw_update_id > max_telegram_update_id
     ):
         logger.warning(f"[Honeypot] payload update_id={raw_update_id!r} not a valid 64-bit positive integer — dropping")
         return {"ok": True}

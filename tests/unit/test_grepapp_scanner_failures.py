@@ -6,7 +6,6 @@ import pytest
 from app.infrastructure.scanners.providers import grepapp as grepapp_provider
 from app.workers.tasks.scanners.providers import grepapp as grepapp_tasks
 
-
 _HTTPX_ASYNC_CLIENT = httpx.AsyncClient
 
 

@@ -1,22 +1,22 @@
 """Compatibility re-export facade for extension scanner providers."""
-from types import ModuleType as _ModuleType
 import sys as _sys
+from types import ModuleType as _ModuleType
 
 from app.infrastructure.scanners import common as _common
-from app.infrastructure.scanners.providers import github_gist as _provider_0
-from app.infrastructure.scanners.providers import grepapp as _provider_1
-from app.infrastructure.scanners.providers import publicwww as _provider_2
-from app.infrastructure.scanners.providers import google as _provider_3
 from app.infrastructure.scanners.providers import bitbucket as _provider_4
-from app.infrastructure.scanners.providers import rentry as _provider_5
+from app.infrastructure.scanners.providers import ci_logs as _provider_13
+from app.infrastructure.scanners.providers import github_gist as _provider_0
+from app.infrastructure.scanners.providers import google as _provider_3
+from app.infrastructure.scanners.providers import grepapp as _provider_1
 from app.infrastructure.scanners.providers import hastebin as _provider_6
 from app.infrastructure.scanners.providers import netlas as _provider_7
-from app.infrastructure.scanners.providers import replit as _provider_8
-from app.infrastructure.scanners.providers import postman as _provider_9
-from app.infrastructure.scanners.providers import searchcode as _provider_10
 from app.infrastructure.scanners.providers import npm as _provider_11
+from app.infrastructure.scanners.providers import postman as _provider_9
+from app.infrastructure.scanners.providers import publicwww as _provider_2
 from app.infrastructure.scanners.providers import pypi as _provider_12
-from app.infrastructure.scanners.providers import ci_logs as _provider_13
+from app.infrastructure.scanners.providers import rentry as _provider_5
+from app.infrastructure.scanners.providers import replit as _provider_8
+from app.infrastructure.scanners.providers import searchcode as _provider_10
 
 _IMPLEMENTATIONS = (_common,
     _provider_0,

@@ -2,6 +2,7 @@
 
 from ..common import *
 
+
 @app.task(name="scanner.retry_cold")
 def retry_cold():
     return _run_sync(_retry_cold_async())

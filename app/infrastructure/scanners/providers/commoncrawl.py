@@ -4,6 +4,7 @@ from app.domain.tokens import sweep_text_for_tokens
 
 from ..common import *
 
+
 class CommonCrawlService:
     """
     Common Crawl Index API — free historical web crawl URL search.

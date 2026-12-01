@@ -2,10 +2,10 @@
 
 import logging
 
+from app.core.redis_srv import redis_srv  # noqa: E402
 from app.services.engagement import pseudonymize_engagement_subject
 
 from .common import *
-from app.core.redis_srv import redis_srv  # noqa: E402
 from .session_lifecycle import UserAgentSessionUnavailableError
 
 

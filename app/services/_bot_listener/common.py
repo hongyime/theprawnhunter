@@ -1,27 +1,16 @@
 import asyncio
-
 import logging
-
 import os
-
 import shutil
-
 import signal
-
 import sys
-
 import uuid
-
 from typing import Any
 
 import redis.asyncio as redis
-
 from telegram import Update
-
 from telegram.constants import ParseMode
-
 from telegram.error import Conflict
-
 from telegram.ext import (
     Application,
     ApplicationBuilder,
@@ -32,9 +21,7 @@ from telegram.ext import (
     MessageHandler,
     filters,
 )
-
 from telegram.helpers import escape_markdown
-
 from telegram.request import HTTPXRequest
 
 from app.infrastructure.database import execute_async as _execute_async_shared
@@ -80,7 +67,6 @@ async def _send_and_delete(bot, chat_id, text, delay=AUTO_DELETE_SECONDS, **kwar
     return sent
 
 from telethon import TelegramClient
-
 from telethon.errors import SessionPasswordNeededError
 
 BOT_LISTENER_SOURCE_FILE = os.path.abspath(os.path.join(os.path.dirname(__file__), "../bot_listener.py"))
@@ -88,13 +74,11 @@ BOT_LISTENER_SOURCE_FILE = os.path.abspath(os.path.join(os.path.dirname(__file__
 import contextlib  # noqa: E402 — intentional deferred import
 
 from app.core.config import settings  # noqa: E402 — intentional deferred import
-
 from app.core.constants import (  # noqa: E402 — intentional deferred import
     LOCK_TTL_SECONDS,
     SESSION_FILE_PERMISSIONS,
     TELEGRAM_SERVICE_NOTIFICATIONS_ID,
 )
-
 from app.core.database import db  # noqa: E402 — intentional deferred import
 
 INSTANCE_ID = str(uuid.uuid4())

@@ -1,12 +1,12 @@
 """Bot listener runtime handlers."""
 
-from .common import *
-
 from .commands import *
+from .common import *
 from .login import *
+from .login import _conversation_timeout
 from .updates import *
 from .watchlist_commands import *
-from .login import _conversation_timeout
+
 
 def _bot_id_from_token(token: str) -> str:
     """Extracts Telegram bot ID prefix from token safely."""

@@ -1,17 +1,17 @@
 """Compatibility shim for the bot listener service and CLI entrypoint."""
-from types import ModuleType as _ModuleType
 import os
 import sys
+from types import ModuleType as _ModuleType
 
 # Keep the project-root path behavior of the historical module location.
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
-from app.services._bot_listener import common as _common
-from app.services._bot_listener.common import *
 from app.services._bot_listener import commands as _commands
+from app.services._bot_listener import common as _common
 from app.services._bot_listener import login as _login
-from app.services._bot_listener import updates as _updates
 from app.services._bot_listener import runtime as _runtime
+from app.services._bot_listener import updates as _updates
+from app.services._bot_listener.common import *
 
 _IMPLEMENTATIONS = (_common, _commands, _login, _updates, _runtime)
 for _implementation in _IMPLEMENTATIONS:

@@ -140,7 +140,7 @@ def _canary_status(now: datetime) -> dict[str, Any]:
     try:
         latest = _latest_audit_row(AuditEvent.CANARY_FLOW_CHECK)
     except Exception as exc:
-        logger.warning("[OperationalHealth] Canary audit query failed: %s", exc)
+        logger.warning(f"[OperationalHealth] Canary audit query failed: {type(exc).__name__}")
         return {"status": "unknown", "error": "audit_query_failed"}
 
     if not latest:
@@ -202,14 +202,15 @@ def _failure_summary(now: datetime) -> dict[str, Any]:
             ),
         }
     except Exception as exc:
-        logger.warning("[OperationalHealth] Broadcast failure query failed: %s", exc)
+        logger.warning(f"[OperationalHealth] Broadcast failure query failed: {type(exc).__name__}")
         result["broadcast_failures"]["error"] = "audit_query_failed"
 
     try:
         rows = _recent_audit_rows(AuditEvent.SCRAPE_CLASSIFIED, since_iso)
         terminal_rows = []
         for row in rows:
-            details = row.get("details") if isinstance(row.get("details"), dict) else {}
+            raw_details = row.get("details")
+            details: dict[str, Any] = raw_details if isinstance(raw_details, dict) else {}
             reason = details.get("reason")
             if reason and reason not in {"success", "no_new_messages"}:
                 terminal_rows.append(row)
@@ -228,7 +229,7 @@ def _failure_summary(now: datetime) -> dict[str, Any]:
             ),
         }
     except Exception as exc:
-        logger.warning("[OperationalHealth] Scrape classification query failed: %s", exc)
+        logger.warning(f"[OperationalHealth] Scrape classification query failed: {type(exc).__name__}")
         result["scrape_terminal_reasons"]["error"] = "audit_query_failed"
 
     return result
@@ -305,7 +306,7 @@ def get_queue_health():
             delivery_latency=get_delivery_latency_summary(client),
         )
     except Exception as e:
-        logger.exception("queue health failed")
+        logger.error("queue health failed", exc_info=True)
         raise HTTPException(
             status_code=503,
             detail={"status": "degraded", "error": "unavailable"},
@@ -338,7 +339,7 @@ def get_operational_health():
             delivery_latency=get_delivery_latency_summary(client),
         )
     except Exception as exc:
-        logger.warning("[OperationalHealth] Queue probe failed: %s", exc)
+        logger.warning(f"[OperationalHealth] Queue probe failed: {type(exc).__name__}")
         queue_summary = {"status": "unknown", "error": "queue_probe_failed"}
 
     canary = _canary_status(now)
@@ -388,7 +389,7 @@ async def reset_circuit_breaker(service: str):
         breaker.reset()
         return {"status": "success", "message": f"Circuit breaker for {service} reset"}
     except Exception as e:
-        logger.exception("circuit breaker reset failed")
+        logger.error("circuit breaker reset failed", exc_info=True)
         raise HTTPException(status_code=400, detail="reset failed") from e
 
 
@@ -426,7 +427,7 @@ def get_quotas():
         for service, limit in _QUOTA_LIMITS.items():
             raw = client.get(f"quota:{service}:{today_key}")
             try:
-                used_today = int(raw) if raw is not None else 0
+                used_today = int(raw) if isinstance(raw, (str, int, bytes)) else 0
             except (ValueError, TypeError):
                 used_today = 0
             pct = round(100.0 * used_today / limit, 2) if limit else None
@@ -437,7 +438,7 @@ def get_quotas():
             }
         return {"date_utc": today_key, "quotas": out}
     except Exception as e:
-        logger.exception("quota probe failed")
+        logger.error("quota probe failed", exc_info=True)
         raise HTTPException(
             status_code=503,
             detail={"status": "degraded", "error": "unavailable"},
@@ -501,7 +502,7 @@ def get_bot_pool():
                 # Smallest TTL = oldest (nearest to expiry) = largest elapsed since renew.
                 oldest_lock_age_seconds = max(0, LOCK_TTL_SECONDS - min(ttls))
     except Exception as e:
-        logger.warning(f"[BotPool] Redis lock enumeration failed: {e}")
+        logger.warning(f"[BotPool] Redis lock enumeration failed: {type(e).__name__}")
 
     return {
         "total_bots": total_bots,

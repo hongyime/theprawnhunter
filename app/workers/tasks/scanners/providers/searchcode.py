@@ -2,6 +2,7 @@
 
 from ..common import *
 
+
 @app.task(name="scanner.scan_searchcode", autoretry_for=(Exception,), retry_backoff=True, max_retries=2)
 def scan_searchcode(query: str = None):
     return _run_sync(_scan_searchcode_async(query))

@@ -7,7 +7,6 @@ from app.infrastructure.scanners.providers import wayback as wayback_provider
 from app.workers.tasks import flow_tasks
 from app.workers.tasks.scanners.providers import wayback as wayback_task
 
-
 QUERY = "api.telegram.org"
 TOKEN = f"12345678:{'Z' * 35}"
 ORIGINAL_ONE = f"https://api.telegram.org/bot{TOKEN}/sendMessage"

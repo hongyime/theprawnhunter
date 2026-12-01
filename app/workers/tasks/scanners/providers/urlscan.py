@@ -4,7 +4,6 @@ import json
 
 from ..common import *
 
-
 URLSCAN_QUERY_RETRY_KEY = "scanner:urlscan:retry_queries"
 URLSCAN_SCAN_RETRY_KEY = "scanner:urlscan:retry_scans"
 

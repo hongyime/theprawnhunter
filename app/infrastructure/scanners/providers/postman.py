@@ -4,6 +4,7 @@ from app.domain.tokens import sweep_text_for_tokens
 
 from ..common import *
 
+
 class PostmanService:
     """
     Postman public network search via proxy API + official collection fetch.

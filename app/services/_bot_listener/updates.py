@@ -2,6 +2,7 @@
 
 from .common import *
 
+
 async def log_update(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Log a content-free update marker, skipping private and hub messages."""
     chat = update.effective_chat

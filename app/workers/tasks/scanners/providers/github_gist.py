@@ -4,7 +4,6 @@ import json
 
 from ..common import *
 
-
 GIST_RETRY_FILES_KEY = "scanner:gist:retry-files"
 
 

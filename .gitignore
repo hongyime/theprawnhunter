@@ -40,6 +40,8 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 .hypothesis/
+.mutants/
+.mutmut-cache
 
 # OS
 .DS_Store
@@ -54,6 +56,8 @@ Thumbs.db
 node_modules/
 frontend/node_modules/
 frontend/.next/
+frontend/test-results/
+frontend/playwright-report/
 frontend/out/
 
 # Docker

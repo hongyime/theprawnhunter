@@ -2,6 +2,7 @@
 
 from ..common import *
 
+
 class PublicWwwService:
     def __init__(self):
         self.key = settings.PUBLICWWW_KEY

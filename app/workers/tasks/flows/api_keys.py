@@ -1,8 +1,8 @@
 """Daily third-party credential health check with transition-only alerts."""
 
-from .common import *
-
 from app.workers.celery_app import _run_sync  # noqa: E402
+
+from .common import *
 
 API_KEY_STATE_PREFIX = "api_key_health:state:"
 API_KEY_STATE_TTL_SECONDS = 30 * 24 * 3600

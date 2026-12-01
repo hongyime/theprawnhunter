@@ -57,7 +57,8 @@ def with_db_retry(func: Callable[..., T]) -> Callable[..., T]:
                 else:
                     logger.error(f"Database failed after 3 attempts in {func.__name__}: {e}", exc_info=True)
                     raise
-        raise last_exc  # unreachable but satisfies type checker
+        assert last_exc is not None
+        raise last_exc
 
     return wrapper
 

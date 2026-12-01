@@ -171,7 +171,7 @@ All strategies upsert into `exfiltrated_messages` with unique constraint on `(cr
 - Supported format:
   ```
   token,chat_id
-  1234567890:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,-1001234567890
+  1234567890:REPLACE_WITH_TOKEN,-1001234567890
   ```
 
 ### 3.8 Scheduled Maintenance Tasks

@@ -294,7 +294,7 @@ curl -X POST http://localhost:8011/ingest/tokens \
 Drop a CSV file into `imports/`:
 ```csv
 token,chat_id
-1234567890:AAxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx,-1001234567890
+1234567890:REPLACE_WITH_TOKEN,-1001234567890
 ```
 `system.import_csv` picks it up every 5 minutes. A `.done` breadcrumb is written after successful processing.
 
@@ -329,7 +329,7 @@ pytest
 ### Run specific suites
 
 ```bash
-pytest tests/unit/          # 330 unit tests, no external dependencies
+pytest tests/unit/          # 1,280 unit tests, no external dependencies
 pytest tests/test_api.py    # API endpoint tests
 pytest tests/test_security.py
 pytest tests/test_auth.py
@@ -346,8 +346,11 @@ npm test   # tsc --noEmit + vitest
 
 ### Current state
 
-- **1,226 tests collected** across 128 unit-test modules. Stats-cache fixtures are isolated per test; readiness tests cover event-loop responsiveness, bounded shared probes, recovery, and error redaction.
-- **Not covered:** `app/services/bot_manager_srv.py`, `app/workers/tasks/pivot_tasks.py`, `app/workers/tasks/firehose_tasks.py`, `app/workers/tasks/import_tasks.py`, `extension/`
+- **1,365 tests collected** across 142 unit-test modules. Stats-cache fixtures are isolated per test; readiness tests cover event-loop responsiveness, bounded shared probes, recovery, and error redaction.
+- Hypothesis property tests cover token/media/redaction/retry invariants; `tests/contract/openapi.json` pins the public API schema. `tests/integration/test_containers.py` starts real Postgres/Redis images with `RUN_CONTAINER_TESTS=1`.
+- Frontend: `npm test` (typecheck + design tokens + Vitest) and `npm run test:e2e` (Playwright smoke + axe). Extension: `node --test` in `extension/`.
+- Nightly workflow: `mutmut` mutation baseline on the retry/redaction modules plus a `k6` health smoke via `scripts/load/k6_health.js`.
+- **Not covered:** `app/services/bot_manager_srv.py`, `app/workers/tasks/pivot_tasks.py`, `app/workers/tasks/firehose_tasks.py`
 
 ---
 
@@ -388,10 +391,11 @@ theprawnhunter/
 │   └── ops/                  Runtime operations and one-off scripts
 ├── supabase/
 │   ├── config.toml
-│   └── migrations/          50 versioned migrations
+│   └── migrations/          51 versioned migrations
 ├── tests/
-│   ├── unit/                128 unit test modules
-│   ├── integration/         3 integration test modules
+│   ├── unit/                142 unit test modules
+│   ├── integration/         7 integration test modules
+│   ├── contract/            1 OpenAPI snapshot test
 │   ├── load/                1 load test
 │   └── *.py                 9 top-level test modules
 ├── .env.template            All variable names + purposes

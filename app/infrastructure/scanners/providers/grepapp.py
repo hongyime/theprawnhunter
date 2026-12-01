@@ -1,10 +1,11 @@
 """Scanner client for GrepApp."""
 
+import math
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
-import math
 
 from ..common import *
+
 
 class GrepAppService:
     BOT_TOKEN_RE = re.compile(r"(\d{8,15}:[A-Za-z0-9_-]{35})")

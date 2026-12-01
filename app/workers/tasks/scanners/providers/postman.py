@@ -2,6 +2,7 @@
 
 from ..common import *
 
+
 @app.task(name="scanner.scan_postman", autoretry_for=(Exception,), retry_backoff=True, max_retries=2)
 def scan_postman():
     return _run_sync(_scan_postman_async())

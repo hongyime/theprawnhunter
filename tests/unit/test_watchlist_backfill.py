@@ -1,5 +1,6 @@
-import pytest
 from types import SimpleNamespace
+
+import pytest
 
 from app.workers.tasks.flows import watchlist_backfill as task
 

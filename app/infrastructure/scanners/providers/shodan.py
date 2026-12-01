@@ -1,7 +1,7 @@
 """Scanner client for Shodan."""
 
-from email.utils import parsedate_to_datetime
 import time
+from email.utils import parsedate_to_datetime
 
 from ..common import *
 

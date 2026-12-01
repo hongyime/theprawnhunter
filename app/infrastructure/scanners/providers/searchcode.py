@@ -2,6 +2,7 @@
 
 from ..common import *
 
+
 class SearchcodeService:
     """Searchcode public REST API adapter — queries codesearch_I for Telegram bot token leaks."""
 

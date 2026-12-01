@@ -8,7 +8,6 @@ from app.infrastructure.scanners.providers import rentry as rentry_provider
 from app.workers.tasks import flow_tasks
 from app.workers.tasks.scanners.providers import rentry as rentry_task
 
-
 FIRST_QUERY = 'site:rentry.co "api.telegram.org/bot"'
 SECOND_QUERY = 'site:rentry.co "TELEGRAM_BOT_TOKEN"'
 TOKEN_ONE = f"12345678:{'Z' * 35}"

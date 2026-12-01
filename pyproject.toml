@@ -59,7 +59,7 @@ skip-magic-trailing-comma = false
 
 [tool.mypy]
 # MyPy configuration for type checking
-python_version = "3.11"
+python_version = "3.12"  # type-check grammar; runtime stays 3.11, Ruff enforces py311 syntax
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = false  # Start lenient, tighten later
@@ -107,6 +107,9 @@ omit = [
 
 [tool.coverage.report]
 # Coverage reporting
+# Ratchet: baseline measured 2026-11-30 at 56% line coverage over app/.
+# Raise this as coverage grows; never lower it to make a red run green.
+fail_under = 55
 exclude_lines = [
     "pragma: no cover",
     "def __repr__",
@@ -114,4 +117,16 @@ exclude_lines = [
     "raise NotImplementedError",
     "if __name__ == .__main__.:",
     "if TYPE_CHECKING:",
+]
+
+[tool.mutmut]
+# Bounded baseline: security-critical modules only so the nightly run stays in
+# minutes. Widen as runtime permits; never shrink without a reason.
+source_paths = ["app"]
+only_mutate = ["app/core/db_retry.py", "app/core/audit.py"]
+mutants_dir = ".mutants"
+pytest_add_cli_args = ["-x", "-q"]
+pytest_add_cli_args_test_selection = [
+    "tests/unit/test_db_retry.py",
+    "tests/unit/test_audit_redaction.py",
 ]

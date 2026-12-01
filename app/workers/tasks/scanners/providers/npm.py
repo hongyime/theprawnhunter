@@ -2,6 +2,7 @@
 
 from ..common import *
 
+
 @app.task(
     name="scanner.scan_npm", autoretry_for=(Exception,), retry_backoff=True, max_retries=2
 )

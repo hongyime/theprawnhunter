@@ -4,6 +4,7 @@ from app.domain.tokens import sweep_text_for_tokens
 
 from ..common import *
 
+
 @app.task(name="scanner.scan_telegram_search", autoretry_for=(Exception,), retry_backoff=True, max_retries=1)
 def scan_telegram_search(query: str = None):
     """
@@ -22,6 +23,7 @@ async def _scan_telegram_search_async(query: str = None):
     # Search errors are raised only for this scanner. Other Telegram session
     # users keep the service's existing empty-list behavior.
     from telethon.errors import FloodWaitError
+
     from app.services._user_agent.session_lifecycle import UserAgentSessionUnavailableError
     from app.services.user_agent_srv import user_agent
 

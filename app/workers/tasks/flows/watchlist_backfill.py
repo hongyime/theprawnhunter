@@ -1,9 +1,9 @@
 """Advance the historical watchlist scan one window per run."""
 
-from .common import *
-
 from app.infrastructure.database import execute_async
 from app.workers.celery_app import _run_sync  # noqa: E402
+
+from .common import *
 
 CURSOR_KEY = "watchlist:backfill:cursor"
 DEFAULT_LIMIT = 20_000

@@ -74,12 +74,12 @@ def extract_honeypot_message(payload: dict[str, Any], credential_id: str) -> dic
 
     raw_uid = payload.get("update_id")
     # Strict validation: reject bool, float, strings, None, <= 0, and > 2^31 - 1
-    MAX_TELEGRAM_UPDATE_ID = 2_147_483_647
+    max_telegram_update_id = 2_147_483_647
     if (
         not isinstance(raw_uid, int)
         or isinstance(raw_uid, bool)
         or raw_uid <= 0
-        or raw_uid > MAX_TELEGRAM_UPDATE_ID
+        or raw_uid > max_telegram_update_id
     ):
         return None
 

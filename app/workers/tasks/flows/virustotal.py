@@ -1,9 +1,9 @@
 """VirusTotal host-reputation enrichment for captured credentials and URLs."""
 
-from .common import *
-
 from app.infrastructure.database import execute_async
 from app.workers.celery_app import _run_sync  # noqa: E402
+
+from .common import *
 
 VIRUSTOTAL_RECHECK_DAYS = 7
 VIRUSTOTAL_MAX_PER_RUN = 50

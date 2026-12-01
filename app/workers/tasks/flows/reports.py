@@ -2,6 +2,7 @@
 
 from .common import *
 
+
 @app.task(name="flow.report_pin_metrics")
 def report_pin_metrics():
     """Broadcast a summary of webhook takeover activity — pins performed,

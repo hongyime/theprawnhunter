@@ -6,9 +6,8 @@ import pytest
 
 from app.core.config import settings
 from app.infrastructure.scanners.providers import github_gist as gist_provider
-from app.workers.tasks.scanners.providers import github_gist as gist_tasks
 from app.workers.tasks import flow_tasks
-
+from app.workers.tasks.scanners.providers import github_gist as gist_tasks
 
 _HTTPX_ASYNC_CLIENT = httpx.AsyncClient
 

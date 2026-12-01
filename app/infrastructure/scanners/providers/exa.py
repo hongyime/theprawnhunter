@@ -1,10 +1,9 @@
 """Scanner client for Exa."""
 
-from email.utils import parsedate_to_datetime
 from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 
 from ..common import *
-
 
 MAX_RESULTS = 25
 MAX_TEXT_CHARACTERS = 10000

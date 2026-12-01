@@ -6,7 +6,6 @@ from urllib.parse import urlparse
 
 from ..common import *
 
-
 RETRY_PASTE_SET = "rentry:retry:paste_ids"
 SEEN_TTL_SECONDS = 7 * 86400
 MAX_FETCH_ATTEMPTS = 4

@@ -1,0 +1,4156 @@
+{
+  "components": {
+    "schemas": {
+      "CredentialOut": {
+        "properties": {
+          "chat_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Id"
+          },
+          "chat_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Name"
+          },
+          "chat_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Type"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "description": "Enrichment metadata. Known subkeys: topic_id (int), bot_username (str), bot_id (str), all_chats (list), enriched (bool), capabilities (dict with: can_join_groups, can_read_all_group_messages, supports_inline_queries, default_admin_rights_groups, default_admin_rights_channels, description, short_description, linked_chat_id), last_scrape_at (ISO datetime), last_scrape_reason (str).",
+            "title": "Meta",
+            "type": "object"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "id",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CredentialOut",
+        "type": "object"
+      },
+      "DeliveryMetricsOut": {
+        "properties": {
+          "active_message_topics": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active Message Topics"
+          },
+          "coverage_24h_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coverage 24H Percent"
+          },
+          "coverage_slo_percent": {
+            "default": 95,
+            "title": "Coverage Slo Percent",
+            "type": "integer"
+          },
+          "delivered_last_run": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivered Last Run"
+          },
+          "eligible_anonymous_senders": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eligible Anonymous Senders"
+          },
+          "monitorable_topics": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monitorable Topics"
+          },
+          "no_chat_credentials": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "No Chat Credentials"
+          },
+          "oldest_pending_age_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Pending Age Seconds"
+          },
+          "pending_messages": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Messages"
+          },
+          "polled_24h_topics": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Polled 24H Topics"
+          },
+          "selected_last_run": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Last Run"
+          },
+          "stale_topics": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stale Topics"
+          }
+        },
+        "title": "DeliveryMetricsOut",
+        "type": "object"
+      },
+      "EngagementLifecycleIn": {
+        "properties": {
+          "campaign_id": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Campaign Id",
+            "type": "string"
+          },
+          "campaign_source": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "title": "Campaign Source",
+            "type": "string"
+          },
+          "event_type": {
+            "enum": [
+              "qualified",
+              "handoff",
+              "outcome",
+              "block_report"
+            ],
+            "title": "Event Type",
+            "type": "string"
+          },
+          "occurred_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred At"
+          },
+          "outcome_code": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome Code"
+          },
+          "owned_bot_id": {
+            "exclusiveMinimum": 0.0,
+            "title": "Owned Bot Id",
+            "type": "integer"
+          },
+          "qualification_code": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qualification Code"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "subject_reference": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Subject Reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "owned_bot_id",
+          "subject_reference",
+          "campaign_id",
+          "campaign_source",
+          "event_type"
+        ],
+        "title": "EngagementLifecycleIn",
+        "type": "object"
+      },
+      "ExtensionCredential": {
+        "properties": {
+          "bot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bot Id"
+          },
+          "bot_username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bot Username"
+          },
+          "chat_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Id"
+          },
+          "chat_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Name"
+          },
+          "chat_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Type"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "title": "Meta",
+            "type": "object"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          },
+          "valid": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "ExtensionCredential",
+        "type": "object"
+      },
+      "ExtensionIngestRequest": {
+        "properties": {
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/ExtensionCredential"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "source": {
+            "default": "extension",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "title": "ExtensionIngestRequest",
+        "type": "object"
+      },
+      "ExtensionIngestResponse": {
+        "properties": {
+          "inserted": {
+            "title": "Inserted",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "inserted",
+          "updated",
+          "skipped"
+        ],
+        "title": "ExtensionIngestResponse",
+        "type": "object"
+      },
+      "FindingDetailOut": {
+        "properties": {
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee"
+          },
+          "canonical_key": {
+            "title": "Canonical Key",
+            "type": "string"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/FindingEvidenceOut"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "evidence_count": {
+            "title": "Evidence Count",
+            "type": "integer"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_material_change_at": {
+            "format": "date-time",
+            "title": "Last Material Change At",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "material_version": {
+            "title": "Material Version",
+            "type": "integer"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "integer"
+          },
+          "recommended_action": {
+            "title": "Recommended Action",
+            "type": "string"
+          },
+          "score_explanation": {
+            "additionalProperties": true,
+            "title": "Score Explanation",
+            "type": "object"
+          },
+          "severity": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "triaged",
+              "in_progress",
+              "resolved",
+              "dismissed",
+              "suppressed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "credential_exposure",
+              "infrastructure_cluster",
+              "cross_bot_pattern"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "why_it_matters": {
+            "title": "Why It Matters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "canonical_key",
+          "title",
+          "summary",
+          "why_it_matters",
+          "recommended_action",
+          "confidence",
+          "severity",
+          "priority",
+          "score_explanation",
+          "status",
+          "first_seen_at",
+          "last_seen_at",
+          "evidence_count",
+          "material_version",
+          "last_material_change_at",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "FindingDetailOut",
+        "type": "object"
+      },
+      "FindingEvidenceOut": {
+        "properties": {
+          "credential_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Id"
+          },
+          "evidence_key": {
+            "title": "Evidence Key",
+            "type": "string"
+          },
+          "evidence_type": {
+            "title": "Evidence Type",
+            "type": "string"
+          },
+          "excerpt_redacted": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt Redacted"
+          },
+          "finding_id": {
+            "format": "uuid",
+            "title": "Finding Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "message_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "provenance": {
+            "additionalProperties": true,
+            "title": "Provenance",
+            "type": "object"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_table": {
+            "title": "Source Table",
+            "type": "string"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "finding_id",
+          "evidence_key",
+          "evidence_type",
+          "source_table",
+          "source_id",
+          "observed_at",
+          "weight",
+          "provenance"
+        ],
+        "title": "FindingEvidenceOut",
+        "type": "object"
+      },
+      "FindingFeedbackIn": {
+        "properties": {
+          "assignee": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee"
+          },
+          "label": {
+            "enum": [
+              "useful",
+              "noise",
+              "duplicate",
+              "irrelevant",
+              "actioned"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "enum": [
+                  "confirmed",
+                  "actionable",
+                  "false_positive",
+                  "duplicate",
+                  "out_of_scope",
+                  "insufficient_evidence"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "new",
+                  "triaged",
+                  "in_progress",
+                  "resolved",
+                  "dismissed",
+                  "suppressed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "suppress_pattern": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suppress Pattern"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "FindingFeedbackIn",
+        "type": "object"
+      },
+      "FindingFeedbackOut": {
+        "properties": {
+          "feedback_id": {
+            "format": "uuid",
+            "title": "Feedback Id",
+            "type": "string"
+          },
+          "finding_id": {
+            "format": "uuid",
+            "title": "Finding Id",
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "new",
+                  "triaged",
+                  "in_progress",
+                  "resolved",
+                  "dismissed",
+                  "suppressed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "required": [
+          "feedback_id",
+          "finding_id"
+        ],
+        "title": "FindingFeedbackOut",
+        "type": "object"
+      },
+      "FindingOut": {
+        "properties": {
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee"
+          },
+          "canonical_key": {
+            "title": "Canonical Key",
+            "type": "string"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "evidence_count": {
+            "title": "Evidence Count",
+            "type": "integer"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "last_material_change_at": {
+            "format": "date-time",
+            "title": "Last Material Change At",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "material_version": {
+            "title": "Material Version",
+            "type": "integer"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "integer"
+          },
+          "recommended_action": {
+            "title": "Recommended Action",
+            "type": "string"
+          },
+          "score_explanation": {
+            "additionalProperties": true,
+            "title": "Score Explanation",
+            "type": "object"
+          },
+          "severity": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "new",
+              "triaged",
+              "in_progress",
+              "resolved",
+              "dismissed",
+              "suppressed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "credential_exposure",
+              "infrastructure_cluster",
+              "cross_bot_pattern"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "why_it_matters": {
+            "title": "Why It Matters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "canonical_key",
+          "title",
+          "summary",
+          "why_it_matters",
+          "recommended_action",
+          "confidence",
+          "severity",
+          "priority",
+          "score_explanation",
+          "status",
+          "first_seen_at",
+          "last_seen_at",
+          "evidence_count",
+          "material_version",
+          "last_material_change_at",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "FindingOut",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "MessageOut": {
+        "properties": {
+          "broadcast_attempts": {
+            "default": 0,
+            "title": "Broadcast Attempts",
+            "type": "integer"
+          },
+          "broadcast_error": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broadcast Error"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "credential_id": {
+            "format": "uuid",
+            "title": "Credential Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_broadcasted": {
+            "title": "Is Broadcasted",
+            "type": "boolean"
+          },
+          "media_type": {
+            "title": "Media Type",
+            "type": "string"
+          },
+          "next_retry_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Retry At"
+          },
+          "sender_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sender Name"
+          },
+          "telegram_msg_id": {
+            "title": "Telegram Msg Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "credential_id",
+          "telegram_msg_id",
+          "media_type",
+          "is_broadcasted",
+          "created_at"
+        ],
+        "title": "MessageOut",
+        "type": "object"
+      },
+      "OpsStatusOut": {
+        "description": "Pause state plus the health fields the bot's /status command reports.",
+        "properties": {
+          "bot_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bot Count"
+          },
+          "circuit_breakers": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "default": {},
+            "title": "Circuit Breakers",
+            "type": "object"
+          },
+          "delivery": {
+            "$ref": "#/components/schemas/DeliveryMetricsOut",
+            "default": {
+              "coverage_slo_percent": 95
+            }
+          },
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          },
+          "pending_broadcasts": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pending Broadcasts"
+          },
+          "queue_lengths": {
+            "$ref": "#/components/schemas/QueueLengths"
+          },
+          "redis": {
+            "enum": [
+              "ok",
+              "unreachable"
+            ],
+            "title": "Redis",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paused",
+          "redis",
+          "pending_broadcasts",
+          "queue_lengths",
+          "bot_count"
+        ],
+        "title": "OpsStatusOut",
+        "type": "object"
+      },
+      "OpsToggleOut": {
+        "properties": {
+          "paused": {
+            "title": "Paused",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "paused"
+        ],
+        "title": "OpsToggleOut",
+        "type": "object"
+      },
+      "OutpostCandidateOut": {
+        "description": "One decrypted validation candidate handed to a remote outpost.\n\n``token`` is plaintext only in transit; rows stay encrypted in\n``validation_queue.token_ciphertext`` and are decrypted per lease.",
+        "properties": {
+          "meta": {
+            "additionalProperties": true,
+            "title": "Meta",
+            "type": "object"
+          },
+          "queue_row_id": {
+            "title": "Queue Row Id",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "queue_row_id",
+          "token"
+        ],
+        "title": "OutpostCandidateOut",
+        "type": "object"
+      },
+      "OutpostLeaseOut": {
+        "description": "Batch handed to an outpost; empty when the queue has no work.",
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/OutpostCandidateOut"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "lease_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lease Id"
+          }
+        },
+        "title": "OutpostLeaseOut",
+        "type": "object"
+      },
+      "OutpostResultIn": {
+        "properties": {
+          "http_status": {
+            "anyOf": [
+              {
+                "maximum": 599.0,
+                "minimum": 100.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Http Status"
+          },
+          "lease_id": {
+            "minLength": 1,
+            "title": "Lease Id",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "queue_row_id": {
+            "minLength": 1,
+            "title": "Queue Row Id",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "lease_id",
+          "queue_row_id",
+          "ok"
+        ],
+        "title": "OutpostResultIn",
+        "type": "object"
+      },
+      "OutpostResultOut": {
+        "description": "``completed`` applied the result; ``duplicate`` was a no-op replay.",
+        "properties": {
+          "lease_id": {
+            "title": "Lease Id",
+            "type": "string"
+          },
+          "queue_row_id": {
+            "title": "Queue Row Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "duplicate"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lease_id",
+          "queue_row_id",
+          "status"
+        ],
+        "title": "OutpostResultOut",
+        "type": "object"
+      },
+      "QueueLengths": {
+        "description": "Depth of each Celery queue the dashboard exposes.",
+        "properties": {
+          "celery": {
+            "default": 0,
+            "title": "Celery",
+            "type": "integer"
+          },
+          "scanners": {
+            "default": 0,
+            "title": "Scanners",
+            "type": "integer"
+          },
+          "scrape": {
+            "default": 0,
+            "title": "Scrape",
+            "type": "integer"
+          },
+          "validation": {
+            "default": 0,
+            "title": "Validation",
+            "type": "integer"
+          }
+        },
+        "title": "QueueLengths",
+        "type": "object"
+      },
+      "RetryFailedBroadcastsOut": {
+        "properties": {
+          "queued": {
+            "title": "Queued",
+            "type": "boolean"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "queued",
+          "task_id"
+        ],
+        "title": "RetryFailedBroadcastsOut",
+        "type": "object"
+      },
+      "ScanRequest": {
+        "properties": {
+          "query": {
+            "title": "Query",
+            "type": "string"
+          },
+          "source": {
+            "default": "shodan",
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "title": "ScanRequest",
+        "type": "object"
+      },
+      "SearchMatchOut": {
+        "additionalProperties": true,
+        "description": "One /monitor/search hit.\n\nFTS hits (``search_evidence``) carry a highlighted ``snippet``; the legacy\nILIKE fallback returns full message columns without one. ``extra=\"allow\"``\nkeeps any additional keys from either path so existing clients keep seeing\nthe same fields.",
+        "properties": {
+          "broadcasted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broadcasted At"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "credential_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_broadcasted": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Broadcasted"
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "sender_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sender Key"
+          },
+          "sender_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sender Name"
+          },
+          "sender_pseudonym": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sender Pseudonym"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet"
+          },
+          "telegram_msg_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telegram Msg Id"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "SearchMatchOut",
+        "type": "object"
+      },
+      "SearchOut": {
+        "description": "Response envelope for /monitor/search.\n\n``degraded`` is only set when the query could not be served at full\nfidelity (for example the ILIKE fallback hit the statement timeout). The\nroute still returns HTTP 200 with an empty/partial ``matches`` list so\ndashboards can show a notice instead of an error page.",
+        "properties": {
+          "degraded": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Degraded"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "match_count": {
+            "title": "Match Count",
+            "type": "integer"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/SearchMatchOut"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "query": {
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "match_count",
+          "limit"
+        ],
+        "title": "SearchOut",
+        "type": "object"
+      },
+      "SemanticSearchIn": {
+        "description": "Body of POST /monitor/semantic-search.",
+        "properties": {
+          "credential_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credential Id"
+          },
+          "limit": {
+            "default": 25,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "q": {
+            "title": "Q",
+            "type": "string"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "title": "SemanticSearchIn",
+        "type": "object"
+      },
+      "StatsOut": {
+        "properties": {
+          "credentials_active": {
+            "title": "Credentials Active",
+            "type": "integer"
+          },
+          "credentials_total": {
+            "title": "Credentials Total",
+            "type": "integer"
+          },
+          "messages_broadcasted": {
+            "title": "Messages Broadcasted",
+            "type": "integer"
+          },
+          "messages_exfiltrated": {
+            "title": "Messages Exfiltrated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "credentials_total",
+          "credentials_active",
+          "messages_exfiltrated",
+          "messages_broadcasted"
+        ],
+        "title": "StatsOut",
+        "type": "object"
+      },
+      "SystemLogIn": {
+        "description": "Operator message forwarded to the Telegram ``System Logs`` topic.\n\n``dedupe_key`` is optional: when supplied, the same key is delivered at most\nonce per six hours so a paused lane cannot spam the topic on every retry.",
+        "properties": {
+          "dedupe_key": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dedupe Key"
+          },
+          "message": {
+            "maxLength": 3900,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "SystemLogIn",
+        "type": "object"
+      },
+      "SystemLogOut": {
+        "properties": {
+          "sent": {
+            "title": "Sent",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sent"
+        ],
+        "title": "SystemLogOut",
+        "type": "object"
+      },
+      "TokenPasteResponse": {
+        "properties": {
+          "duplicate": {
+            "title": "Duplicate",
+            "type": "integer"
+          },
+          "inserted": {
+            "title": "Inserted",
+            "type": "integer"
+          },
+          "received": {
+            "title": "Received",
+            "type": "integer"
+          },
+          "skipped": {
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "received",
+          "inserted",
+          "updated",
+          "skipped",
+          "duplicate"
+        ],
+        "title": "TokenPasteResponse",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WatchlistHitLinkOut": {
+        "properties": {
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "title": "WatchlistHitLinkOut",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Test Hunter",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "read_root__get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Read Root"
+      }
+    },
+    "/health/": {
+      "get": {
+        "description": "Basic health check endpoint.\nReturns 200 if API is responsive.",
+        "operationId": "health_check_health__get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Check",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/bot-pool": {
+      "get": {
+        "description": "Bot pool state \u2014 total configured, active bots (cluster-wide), and Redis lock view.\n\n``total_bots`` counts tokens configured via ``MONITOR_BOT_TOKEN``.\n\n``active_bots`` counts DISTINCT bot IDs currently holding a Redis poll\nlock (``bot_listener:poll_lock:{bot_id}``). This is the cross-process,\ncluster-wide view: any worker/listener actively polling a bot renews\nits lock, so a live count here reflects real cluster activity.\n\n``locked_bots`` is a synonym for ``active_bots`` kept for backward\ncompatibility with existing dashboards.\n\n``local_cached_clients`` counts connected Telethon clients cached in\nthe API process's ``BotClientManager`` \u2014 near-zero in typical deploys\nbecause the API rarely opens Telethon sessions. Useful only for\ndebugging in-process client warmth.\n\n``oldest_lock_age_seconds`` is a *time-since-last-renew* proxy:\n``LOCK_TTL_SECONDS \u2212 min(TTL)`` across all lock keys. A large value\nmeans a lock is nearing expiry (poller may have stopped renewing).",
+        "operationId": "get_bot_pool_health_bot_pool_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Bot Pool",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/circuit-breakers": {
+      "get": {
+        "description": "Get circuit breaker status (protected by X-Monitor-Key).",
+        "operationId": "get_circuit_breakers_health_circuit_breakers_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Circuit Breakers",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/circuit-breakers/{service}/reset": {
+      "post": {
+        "description": "Manually reset a circuit breaker (protected by X-Monitor-Key).\nUse this to force-enable a service after fixing issues.",
+        "operationId": "reset_circuit_breaker_health_circuit_breakers__service__reset_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "service",
+            "required": true,
+            "schema": {
+              "title": "Service",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reset Circuit Breaker",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/detailed": {
+      "get": {
+        "description": "Detailed health check with dependency status (protected by X-Monitor-Key).",
+        "operationId": "detailed_health_health_detailed_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Detailed Health",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/metrics": {
+      "get": {
+        "description": "Get system metrics (protected by X-Monitor-Key).",
+        "operationId": "get_metrics_health_metrics_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Metrics",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/operational": {
+      "get": {
+        "description": "Operational readiness report: health, queues, canary, and recent failures.",
+        "operationId": "get_operational_health_health_operational_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Operational Health",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/queues": {
+      "get": {
+        "description": "Get operational queue depth and oldest tracked job age.",
+        "operationId": "get_queue_health_health_queues_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Queue Health",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/quotas": {
+      "get": {
+        "description": "Per-service daily API-budget usage.\n\nReads Redis counters at ``quota:{service}:{yyyymmdd}`` (UTC date) for\neach supported scanner and returns ``{service: {used_today, limit,\npct}}``. Services whose Redis counter is absent report ``used_today=0``.\n``limit`` is null when no budget is known for a service.",
+        "operationId": "get_quotas_health_quotas_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Quotas",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/honeypot/receive/{credential_id}": {
+      "post": {
+        "description": "Receive a Telegram bot webhook POST.\n\nAuthentication: Telegram Bot API 6.7+ supports a `secret_token` header\n(X-Telegram-Bot-Api-Secret-Token) set during setWebhook. This is preferred\nover path-based secrets because setWebhook URLs can be read back by anyone\nwith the bot token via getWebhookInfo \u2014 leaking a path-embedded secret.\n\nLegacy path-secret URLs (/receive/{secret}/{credential_id}) are\nintentionally unsupported because getWebhookInfo exposes the full URL.\n\nResponse is always 200 OK \u2014 Telegram retries non-2xx aggressively.",
+        "operationId": "receive_webhook_update_honeypot_receive__credential_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "credential_id",
+            "required": true,
+            "schema": {
+              "title": "Credential Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Receive Webhook Update",
+        "tags": [
+          "Honeypot"
+        ]
+      }
+    },
+    "/honeypot/status": {
+      "get": {
+        "description": "Report honeypot configuration state.\n\nAuth: X-Monitor-Key header required (constant-time compare via\n`require_monitor_key`). Trimmed response \u2014 does NOT leak allowlist size or\nsecret configuration flag, which would fingerprint the deployment if the\nmonitor key ever leaked.",
+        "operationId": "honeypot_status_honeypot_status_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Honeypot Status",
+        "tags": [
+          "Honeypot"
+        ]
+      }
+    },
+    "/ingest/extension/credentials": {
+      "post": {
+        "description": "Ingest credentials submitted by the Chrome extension through trusted\nserver-side tooling. Requires X-Monitor-Key (router dependency).",
+        "operationId": "ingest_extension_credentials_ingest_extension_credentials_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtensionIngestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtensionIngestResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ingest Extension Credentials",
+        "tags": [
+          "Ingest"
+        ]
+      }
+    },
+    "/ingest/tokens": {
+      "post": {
+        "description": "Paste-style ingest: accepts a plain list of bot tokens, one per line\nOR a JSON array of strings. No file upload needed.\nRequires X-Monitor-Key header (enforced via router dependency).",
+        "operationId": "ingest_tokens_ingest_tokens_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPasteResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ingest Tokens",
+        "tags": [
+          "Ingest"
+        ]
+      }
+    },
+    "/media/{message_id}": {
+      "get": {
+        "description": "Proxy media files from Telegram using the source bot token.\n\nAuth: X-Monitor-Key header required (see app.core.auth).\nThe endpoint decrypts the source bot token in-process and fetches\nthe file from Telegram, so accidentally exposing this to the public\nwould enable UUID-enumeration exfiltration.",
+        "operationId": "get_media_media__message_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "title": "Message Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Media",
+        "tags": [
+          "media"
+        ]
+      }
+    },
+    "/monitor/broadcasts/pending": {
+      "get": {
+        "description": "List unbroadcasted messages and retry metadata for operator triage.",
+        "operationId": "list_pending_broadcasts_monitor_broadcasts_pending_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "failed_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Failed Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Pending Broadcasts",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/broadcasts/{message_id}/retry": {
+      "post": {
+        "description": "Clear retry delay/claim for one unbroadcasted message and dispatch broadcaster.",
+        "operationId": "retry_pending_broadcast_monitor_broadcasts__message_id__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "title": "Message Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retry Pending Broadcast",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/credentials": {
+      "get": {
+        "description": "List recent credentials.\n\nArgs:\n    limit: 1-1000 (clamped). Default 100.\n    sort_by: one of 'created_at' (default), 'updated_at', 'collection_yield_score',\n             'confidence_score' (legacy alias for collection_yield_score),\n             'chat_member_count'. The score/member-count columns read from meta jsonb.\n    order: 'desc' (default) or 'asc'.\n\nRequires X-Monitor-Key header.",
+        "operationId": "list_credentials_monitor_credentials_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort_by",
+            "required": false,
+            "schema": {
+              "default": "created_at",
+              "title": "Sort By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "title": "Order",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CredentialOut"
+                  },
+                  "title": "Response List Credentials Monitor Credentials Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Credentials",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/engagement/lifecycle": {
+      "post": {
+        "description": "Record qualified/handoff/outcome stages for voluntary owned-bot traffic.\n\n``subject_reference`` is HMAC-pseudonymized in-process and never stored.",
+        "operationId": "record_engagement_lifecycle_monitor_engagement_lifecycle_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EngagementLifecycleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Engagement Lifecycle",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/export": {
+      "get": {
+        "description": "Export exfiltrated messages as JSON or CSV. Filters: credential_id, since, limit.",
+        "operationId": "export_messages_monitor_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "credential_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Credential Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "json",
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 1000,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Messages",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/findings": {
+      "get": {
+        "description": "Return the priority-first Insight Queue without raw message content.",
+        "operationId": "list_findings_monitor_findings_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "finding_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "credential_exposure",
+                    "infrastructure_cluster",
+                    "cross_bot_pattern"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Finding Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "new",
+                    "triaged",
+                    "in_progress",
+                    "resolved",
+                    "dismissed",
+                    "suppressed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_priority",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10,
+              "minimum": 1,
+              "title": "Min Priority",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FindingOut"
+                  },
+                  "title": "Response List Findings Monitor Findings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Findings",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/findings/{finding_id}": {
+      "get": {
+        "description": "Return one finding with bounded redacted evidence.",
+        "operationId": "get_finding_monitor_findings__finding_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "finding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Finding Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Finding",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/findings/{finding_id}/evidence": {
+      "get": {
+        "description": "Return redacted provenance for a finding; raw content stays in drill-down.",
+        "operationId": "get_finding_evidence_monitor_findings__finding_id__evidence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "finding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Finding Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FindingEvidenceOut"
+                  },
+                  "title": "Response Get Finding Evidence Monitor Findings  Finding Id  Evidence Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Finding Evidence",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/findings/{finding_id}/feedback": {
+      "post": {
+        "description": "Atomically append analyst feedback and apply its optional disposition.",
+        "operationId": "record_finding_feedback_api_monitor_findings__finding_id__feedback_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "finding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Finding Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindingFeedbackIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingFeedbackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Record Finding Feedback Api",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/messages": {
+      "get": {
+        "description": "List recent exfiltrated messages. Requires X-Monitor-Key header.",
+        "operationId": "list_messages_monitor_messages_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MessageOut"
+                  },
+                  "title": "Response List Messages Monitor Messages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Messages",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/operators": {
+      "get": {
+        "description": "Third-party operator identification via webhook fingerprints.\n\nClusters captured webhook URLs by:\n- Root TLS SAN pattern (e.g. *.up.railway.app, *.onrender.com)\n- Shodan organization (from IP resolution)\n- URL path pattern (e.g. /hook/{id}/*, /webhook/bot/*)\n- Hostname base (e.g. ssh.inkognit.org for :port variants)\n\nReturns clusters ranked by member bot count \u2014 largest cluster = most\nprolific third-party operator.",
+        "operationId": "get_c2_operators_monitor_operators_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get C2 Operators",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/ops/pause": {
+      "post": {
+        "description": "Set the same ``system:paused`` key the bot's /pause writes.",
+        "operationId": "ops_pause_monitor_ops_pause_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsToggleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ops Pause",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/ops/resume": {
+      "post": {
+        "description": "Delete ``system:paused`` \u2014 identical to the bot's /resume semantics.",
+        "operationId": "ops_resume_monitor_ops_resume_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsToggleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ops Resume",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/ops/retry-failed-broadcasts": {
+      "post": {
+        "description": "Queue the existing bounded failed-broadcast retry task.",
+        "operationId": "retry_failed_broadcasts_monitor_ops_retry_failed_broadcasts_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryFailedBroadcastsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Retry Failed Broadcasts",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/ops/status": {
+      "get": {
+        "description": "Return pause state, Redis health, pending broadcasts and queue depths.",
+        "operationId": "ops_status_monitor_ops_status_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ops Status",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/ops/system-log": {
+      "post": {
+        "description": "Post an operator message to the Telegram ``System Logs`` topic.\n\nUsed by the browser-based FOFA lanes to report a paused scan, a session\nthat is about to expire, or a login wall. Delivery is immediate (no queue).\n``send_log`` never redacts: callers must keep cookies and tokens out of the\nmessage.",
+        "operationId": "ops_system_log_monitor_ops_system_log_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SystemLogIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemLogOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Ops System Log",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/outposts/lease": {
+      "post": {
+        "description": "Lease a priority-ordered batch of decrypted candidates.\n\nRequires ``X-Monitor-Key`` (enforced by the parent monitor router).\nReturns 403 when ``OUTPOST_ENABLED`` is False \u2014 before any DB call.\n\n``OUTPOST_MAX_ACTIVE`` caps concurrent leases (distinct live lease ids).\n429 is returned when the cap is already reached; ``0`` means no cap.",
+        "operationId": "lease_outpost_candidates_monitor_outposts_lease_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpostLeaseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lease Outpost Candidates",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/outposts/result": {
+      "post": {
+        "description": "Record one outpost validation outcome.\n\nStatus codes:\n- 403 ``outposts disabled`` (and before any DB call);\n- 409 unknown lease / queue row, expired lease, or a lease that does not\n  currently own the row \u2014 no state change;\n- 200 ``completed`` after ``complete`` transitions the row;\n- 200 ``duplicate`` when the same ``(lease_id, queue_row_id)`` is replayed\n  (already ``done``/``dropped``, or a failed row returned to ``pending``\n  by an earlier report) \u2014 no second ``attempts`` increment.",
+        "operationId": "report_outpost_result_monitor_outposts_result_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutpostResultIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutpostResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Report Outpost Result",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/search": {
+      "get": {
+        "description": "Search exfiltrated evidence.\n\nUses the ``search_evidence`` FTS RPC (highlighted snippets) for every\naccepted query (at least 3 characters); falls back to the legacy\ncase-insensitive ILIKE over content/sender_name only when the RPC is\nunavailable.\n\nParams:\n- q: search term\n- limit: max results (default 50, clamped to 1..200)\n- media_only: if True, only rows with media_type != 'text'\n- since_hours: filter to messages created in last N hours\n- credential_id: only rows for the given credential",
+        "operationId": "search_messages_monitor_search_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "media_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Media Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "since_hours",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since Hours"
+            }
+          },
+          {
+            "in": "query",
+            "name": "credential_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Credential Id"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Messages",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/semantic-search": {
+      "post": {
+        "description": "Embed the query locally, then run the operator-gated ``semantic_search``.\n\nReturns ``{results: [{message_id, credential_id, distance}], fallback,\nreason}``. If the embed service fails for any reason (including an\nunreachable host or a non-200), the response is still HTTP 200 with\n``fallback: true`` and no results, telling the client to use FTS.",
+        "operationId": "semantic_search_monitor_semantic_search_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SemanticSearchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Semantic Search",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/stats": {
+      "get": {
+        "description": "Get system stats. Requires X-Monitor-Key header.\n\nPERF-004: cache is Redis-backed with 30 s TTL so all uvicorn workers\nshare the fetch cost. Falls back to in-process compute on Redis errors.",
+        "operationId": "get_stats_monitor_stats_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Stats",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/targets/export": {
+      "get": {
+        "description": "Export a sanitized generic target feed for downstream tooling.\n\nThe feed intentionally contains only domain/URL candidates and neutral\nprovenance. It never selects or returns token material, token hashes,\nraw message content, chat metadata, credentials, or webhook probe details.",
+        "operationId": "export_targets_monitor_targets_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Export Targets",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/topics/revoked/close": {
+      "post": {
+        "description": "Close forum topics for revoked credentials. Defaults to dry-run.",
+        "operationId": "close_revoked_topics_monitor_topics_revoked_close_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dry_run",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Dry Run",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dispatch",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Dispatch",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Close Revoked Topics",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/watchlist/hits/{hit_id}/link": {
+      "get": {
+        "description": "Return the Telegram deep link for one hit, or ``null`` if unresolvable.\n\nA hit that does not exist is a 404. Missing configuration, a deleted\nmessage, or any Telegram failure degrades to ``{\"url\": null}`` exactly like\nthe alert lane: a link is optional, the hit is not.",
+        "operationId": "watchlist_hit_link_monitor_watchlist_hits__hit_id__link_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "hit_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Hit Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistHitLinkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Watchlist Hit Link",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/monitor/webhooks": {
+      "get": {
+        "description": "List credentials with a captured webhook URL (someone else's C2 / research endpoint).\n\nSurfaces `meta.webhook_url` and related fields that `validation_tasks.py` records\nwhen it hits a bot with an active webhook. Useful for OSINT pivoting on third-party\ninfrastructure hosting the stolen tokens.\n\nRequires X-Monitor-Key header.",
+        "operationId": "list_captured_webhooks_monitor_webhooks_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Captured Webhooks",
+        "tags": [
+          "Monitor"
+        ]
+      }
+    },
+    "/scan/trigger": {
+      "post": {
+        "description": "Manually trigger an OSINT scan task.\nRequires X-Monitor-Key header (enforced via router dependency).\nValid sources: shodan, fofa, github, urlscan, sourcegraph, searchcode",
+        "operationId": "trigger_scan_scan_trigger_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-monitor-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Monitor-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trigger Scan",
+        "tags": [
+          "Scanner"
+        ]
+      }
+    }
+  }
+}

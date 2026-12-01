@@ -1,5 +1,8 @@
 name: CI
 
+permissions:
+    contents: read
+
 on:
     push:
         branches: ["main"]
@@ -52,7 +55,7 @@ jobs:
                   TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
                   GH_OSINT_TOKEN: ${{ secrets.GH_OSINT_TOKEN }}
               run: |
-                  pytest
+                  pytest --cov=app --cov-report=term-missing
 
     quality:
         runs-on: ubuntu-latest
@@ -66,11 +69,30 @@ jobs:
               with:
                   python-version: "3.11"
 
-            - name: Install Ruff
-              run: python -m pip install ruff==0.1.9
+            - name: Install quality tooling
+              run: |
+                  python -m pip install --upgrade pip
+                  pip install ruff==0.1.9 mypy==1.8.0 pip-audit==2.9.0
 
             - name: Run Ruff
               run: ruff check .
+
+            # Ratchet: only modules already free of type errors. Expand this
+            # list as modules are cleaned; do not remove entries.
+            - name: Run MyPy (ratchet)
+              run: |
+                  mypy --follow-imports=skip \
+                    app/core/db_retry.py \
+                    app/core/audit.py \
+                    app/core/metrics.py \
+                    app/utils/http_client.py \
+                    app/utils/parsing.py \
+                    app/domain/tokens.py \
+                    app/domain/media.py \
+                    app/workers/tasks/import_tasks.py
+
+            - name: Audit Python dependencies
+              run: pip-audit -r requirements.txt
 
     frontend:
         runs-on: ubuntu-latest
@@ -103,6 +125,23 @@ jobs:
 
             - name: Build production frontend
               run: npm run build
+
+    extension:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        defaults:
+            run:
+                working-directory: extension
+        steps:
+            - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+            - name: Set up Node.js 22
+              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+              with:
+                  node-version: "22"
+
+            - name: Run extension tests
+              run: node --test
 
     rls-smoke:
         # FE-002: verify anon key cannot read the raw discovered_credentials

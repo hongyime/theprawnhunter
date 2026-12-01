@@ -1,10 +1,10 @@
 """Scanner client for Hastebin."""
 
-from datetime import UTC, datetime
-from email.utils import parsedate_to_datetime
 import html
 import json
 import re
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
 from urllib.parse import urlparse
 
 from app.domain.tokens import sweep_text_for_tokens

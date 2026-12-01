@@ -1,7 +1,8 @@
 """User-agent session lifecycle operations."""
 
-from .common import *
 from app.core.redis_srv import redis_srv  # noqa: E402
+
+from .common import *
 
 _SESSION_LEASE_SECONDS = 600  # 10 minutes, refreshed on every connect
 

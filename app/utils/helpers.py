@@ -9,7 +9,6 @@ from app.utils.parsing import (
     extract_chat_id,
     extract_tokens_and_chat_ids,
     is_valid_telegram_token,
-    logger,
     parse_telegram_message,
 )
 

@@ -385,8 +385,8 @@ async def _canary_flow_check_logic():
         }
 
     now = datetime.now(UTC)
-    CANARY_MSG_ID_BASE = 9_000_000_000_000_000
-    telegram_msg_id = -(CANARY_MSG_ID_BASE + int(time.time()))
+    canary_msg_id_base = 9_000_000_000_000_000
+    telegram_msg_id = -(canary_msg_id_base + int(time.time()))
     content = f"{settings.CANARY_EXPECTED_TEXT} {now.isoformat()}"
     row = {
         "credential_id": cred_id,

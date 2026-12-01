@@ -2,6 +2,7 @@
 
 from .common import *
 
+
 @app.task(name="flow.build_entity_graph")
 def build_entity_graph(credential_limit: int = 2000, evidence_limit: int = 50000):
     """Idempotently materialize the bounded typed evidence graph."""

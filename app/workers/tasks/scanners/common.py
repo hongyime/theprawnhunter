@@ -1,23 +1,14 @@
 import asyncio  # Ensure asyncio is imported
-
 import hashlib
-
 import logging
-
 import os
-
 import random
-
 import re
-
 import time
 
 from app.core.config import settings
-
 from app.core.constants import MAX_ERRORS_BUFFER
-
 from app.core.database import db
-
 from app.services.scanners import (
     CommonCrawlService,
     ExaService,
@@ -28,7 +19,6 @@ from app.services.scanners import (
     UrlScanService,
     WaybackService,
 )
-
 from app.services.scanners_extension import (
     BitbucketService,
     GithubGistService,
@@ -40,9 +30,7 @@ from app.services.scanners_extension import (
     ReplitService,
     SearchcodeService,
 )
-
 from app.workers.celery_app import app
-
 from app.workers.tasks.flow_tasks import (  # Import for triggering and DB
     redis_client,  # Shared module-level pool — avoids per-call ConnectionPool allocation
 )
@@ -213,6 +201,7 @@ from datetime import UTC  # noqa: E402 — intentional deferred import
 
 from app.workers.celery_app import _run_sync  # noqa: F401, E402  (re-export, intentional deferred)
 
+
 def _cb(service_name: str):
     """Return the circuit breaker for a scanner service (cached singleton per name)."""
     from app.core.circuit_breaker import get_circuit_breaker
@@ -229,7 +218,6 @@ async def _send_log_async(message: str):
 import contextlib  # noqa: E402 — intentional deferred import
 
 from app.workers.tasks._scanner.base import _run_scanner  # noqa: E402 — intentional deferred import
-
 from app.workers.tasks._scanner.queries import (  # noqa: F401, E402
     FOFA_DEFAULT_QUERIES,
     NETLAS_QUERIES,

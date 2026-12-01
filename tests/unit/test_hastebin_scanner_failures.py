@@ -8,7 +8,6 @@ from app.infrastructure.scanners.providers import hastebin as hastebin_provider
 from app.workers.tasks import flow_tasks
 from app.workers.tasks.scanners.providers import hastebin as hastebin_task
 
-
 FIRST_QUERY = 'site:hastebin.com "api.telegram.org/bot"'
 SECOND_QUERY = 'site:hastebin.com "TELEGRAM_BOT_TOKEN"'
 TOKEN_ONE = f"12345678:{'Z' * 35}"

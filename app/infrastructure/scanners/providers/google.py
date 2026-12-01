@@ -2,6 +2,7 @@
 
 from ..common import *
 
+
 class GoogleSearchService:
     def __init__(self):
         self.key = settings.GOOGLE_SEARCH_KEY

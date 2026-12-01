@@ -2,6 +2,7 @@
 
 from ..common import *
 
+
 @app.task(
     name="scanner.scan_fofa",
     bind=True,

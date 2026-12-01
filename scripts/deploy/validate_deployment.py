@@ -49,9 +49,15 @@ def test_task_imports():
         from app.workers.tasks.audit_tasks import (
             audit_active_topics,  # noqa: F401 — validating import
         )
-        from app.workers.tasks.flows.broadcast import broadcast_pending  # noqa: F401 — validating import
-        from app.workers.tasks.flows.scrape import enrich_credential  # noqa: F401 — validating import
-        from app.workers.tasks.scanners.providers.shodan import scan_shodan  # noqa: F401 — validating import
+        from app.workers.tasks.flows.broadcast import (
+            broadcast_pending,  # noqa: F401 — validating import
+        )
+        from app.workers.tasks.flows.scrape import (
+            enrich_credential,  # noqa: F401 — validating import
+        )
+        from app.workers.tasks.scanners.providers.shodan import (
+            scan_shodan,  # noqa: F401 — validating import
+        )
         print("   ✅ All task imports successful")
         return True
     except Exception as e:
@@ -78,7 +84,10 @@ def test_helper_imports():
     """Test helper utilities"""
     print("\n5. Testing helper utilities...")
     try:
-        from app.domain.tokens import extract_chat_id, is_valid_telegram_token  # noqa: F401 — validating import
+        from app.domain.tokens import (  # noqa: F401 — validating import
+            extract_chat_id,
+            is_valid_telegram_token,
+        )
         from app.utils.http_client import get_async_http_client  # noqa: F401 — validating import
         print("   ✅ Helper utilities imported")
         return True

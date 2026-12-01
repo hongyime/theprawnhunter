@@ -15,7 +15,7 @@ logger = get_logger(__name__)
 # LOGIC-007: was previously permissive (5-15 digits + 20+ chars secret), which
 # over-redacted unrelated numeric:alphanum patterns. Real Telegram tokens are
 # 8-15 digit bot-id followed by ':' then exactly 35 URL-safe chars.
-_TOKEN_RE = re.compile(r'\b\d{8,15}:[A-Za-z0-9_-]{35}\b')
+_TOKEN_RE = re.compile(r'(?<![0-9])\d{8,15}:[A-Za-z0-9_-]{35}\b')
 # Also match tokens embedded in URLs where the colon is URL-encoded as %3A.
 _TOKEN_URL_RE = re.compile(r'/bot\d{8,15}(?::|%3A)[A-Za-z0-9_-]{35}/', re.IGNORECASE)
 
@@ -28,22 +28,17 @@ def _redact_details(details: dict) -> dict:
     """
     if not details:
         return {}
-    out = {}
-    for k, v in details.items():
-        if isinstance(v, str):
-            v = _TOKEN_URL_RE.sub('/bot<redacted>/', v)
-            out[k] = _TOKEN_RE.sub('<redacted>', v)
-        elif isinstance(v, dict):
-            out[k] = _redact_details(v)
-        elif isinstance(v, list):
-            out[k] = [
-                (_TOKEN_RE.sub('<redacted>', _TOKEN_URL_RE.sub('/bot<redacted>/', i))
-                 if isinstance(i, str) else i)
-                for i in v
-            ]
-        else:
-            out[k] = v
-    return out
+    return {k: _redact_value(v) for k, v in details.items()}
+
+
+def _redact_value(value: Any) -> Any:
+    if isinstance(value, str):
+        return _TOKEN_RE.sub('<redacted>', _TOKEN_URL_RE.sub('/bot<redacted>/', value))
+    if isinstance(value, dict):
+        return _redact_details(value)
+    if isinstance(value, list):
+        return [_redact_value(item) for item in value]
+    return value
 
 
 class AuditEvent:
@@ -76,6 +71,8 @@ class AuditLogger:
     All details dicts are redacted before logging or persisting — raw bot
     tokens must never appear in audit logs or the audit_logs table.
     """
+
+    _last_missing_table_log_ts: float = 0.0
 
     @staticmethod
     def log(

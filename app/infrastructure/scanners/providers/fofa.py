@@ -2,6 +2,7 @@
 
 from ..common import *
 
+
 class FofaService:
     def __init__(self):
         self.email = settings.FOFA_EMAIL

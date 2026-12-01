@@ -2,6 +2,7 @@
 
 from ..common import *
 
+
 class SourcegraphService:
     """
     Sourcegraph public code search — free, no auth, no key.

@@ -6,9 +6,9 @@ granted, including anonymous posting, so new sessions behave exactly like the
 existing ones.
 """
 
-from .common import *
-
 from app.workers.celery_app import _run_sync  # noqa: E402
+
+from .common import *
 
 FULL_RIGHTS = {
     "change_info": True,

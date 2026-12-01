@@ -1,6 +1,7 @@
 import asyncio
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
@@ -146,3 +147,24 @@ def test_queue_health_exposes_delivery_latency(monkeypatch):
     assert result["delivery_latency"]["status"] == "ok"
     assert result["delivery_latency"]["sample_size"] == 2
     assert result["delivery_latency"]["max_seconds"] == 7.5
+
+
+def test_failure_summary_survives_audit_query_failure(monkeypatch):
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("private")
+
+    monkeypatch.setattr(health, "_recent_audit_rows", boom)
+    result = health._failure_summary(datetime.now(UTC))
+    assert result["broadcast_failures"]["error"] == "audit_query_failed"
+    assert result["scrape_terminal_reasons"]["error"] == "audit_query_failed"
+
+
+def test_canary_status_survives_audit_query_failure(monkeypatch):
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("private")
+
+    monkeypatch.setattr(health, "_latest_audit_row", boom)
+    assert health._canary_status(datetime.now(UTC)) == {
+        "status": "unknown",
+        "error": "audit_query_failed",
+    }
