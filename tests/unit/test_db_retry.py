@@ -41,6 +41,28 @@ def test_permanent_markers_are_not_retryable(message):
     assert _is_transient_db_error(RuntimeError(message)) is False
 
 
+# Each permanent marker tested in isolation (no other markers in message)
+# to kill mutants that modify individual tuple elements.
+# Messages contain ONLY the marker being tested, with no other permanent or transient markers.
+@pytest.mark.parametrize(
+    "marker,message",
+    [
+        ("unique", "unique value in index"),
+        ("violates", "violates the rules"),
+        ("not-null", "not-null field is empty"),
+        ("foreign key", "foreign key reference"),
+        ("permission", "permission required"),
+        ("relation", "relation not accessible"),
+        ("column", "column value missing"),
+        ("syntax", "syntax problem here"),
+        ("invalid input", "invalid input data"),
+    ],
+)
+def test_each_permanent_marker_isolated(marker, message):
+    """Each permanent marker must block retry even without other markers."""
+    assert _is_transient_db_error(RuntimeError(message)) is False, f"marker '{marker}' should block retry"
+
+
 @pytest.mark.parametrize("sqlstate", ["42P01", "23505", "23P01", "42703"])
 def test_permanent_sqlstate_beats_transient_word(sqlstate):
     assert _is_transient_db_error(RuntimeError(f"connection error {sqlstate}")) is False
