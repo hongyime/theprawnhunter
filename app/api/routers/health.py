@@ -427,7 +427,7 @@ def get_quotas():
         for service, limit in _QUOTA_LIMITS.items():
             raw = client.get(f"quota:{service}:{today_key}")
             try:
-                used_today = int(raw) if isinstance(raw, (str, int, bytes)) else 0
+                used_today = int(raw) if isinstance(raw, str | int | bytes) else 0
             except (ValueError, TypeError):
                 used_today = 0
             pct = round(100.0 * used_today / limit, 2) if limit else None
