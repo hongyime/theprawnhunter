@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="visual-explainer-version" content="1.0.0">
+<title>Stop adding scanners: competitive upgrade 2026-12-01</title>
+<style>
+:root{--background:#101418;--surface:#171D23;--raised:#202830;--border:#36434F;--text:#E8EDF2;--muted:#A8B5C2;--accent:#67D4E8;--accent-soft:#182D34;--radius:12px;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--background);color:var(--text);font-size:17px;line-height:1.65}a{color:var(--accent);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}button,summary,a{-webkit-tap-highlight-color:transparent}button:focus-visible,summary:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:5px}button{font:inherit}svg{display:block;max-width:100%;height:auto}svg text{font-family:"Segoe UI",system-ui,sans-serif}p{margin:0 0 16px}h1,h2,h3{line-height:1.15;letter-spacing:-.025em}h1{font-size:clamp(32px,5vw,52px);font-weight:650;max-width:780px;margin:20px 0}h2{font-size:27px;font-weight:600;margin:0 0 12px}h3{font-size:19px;font-weight:600;margin:0 0 10px}code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}code{font-size:.88em;color:var(--accent)}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7;margin:0}small,.muted{color:var(--muted)}[hidden]{display:none!important}
+.page{width:min(1080px,calc(100% - 80px));margin:auto}.masthead{padding:28px 0;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);gap:16px}.brand{font-size:14px;font-weight:650;letter-spacing:.035em}.brand::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:10px}.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}.intro{padding:52px 0 32px}.lead{font-size:19px;color:var(--muted);max-width:750px}.toc{display:flex;gap:26px;padding:0 0 28px;border-bottom:1px solid var(--border);flex-wrap:wrap}.toc a{font-size:14px;color:var(--muted);text-decoration:none}.toc a:hover{color:var(--accent)}.toc span{color:var(--accent);margin-right:7px}.section{padding:40px 0;border-bottom:1px solid var(--border)}.section-heading{display:flex;gap:18px;align-items:baseline;margin-bottom:20px}.number{font-size:13px;color:var(--accent);font-family:ui-monospace,Consolas,monospace}.section-description{max-width:760px;color:var(--muted)}.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px}.flow{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:36px}.flow li{position:relative;padding:8px 0}.flow li:not(:last-child)::after{content:"→";position:absolute;right:-25px;top:37px;color:var(--accent);font-size:23px}.step-kicker{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.09em;display:block;margin-bottom:12px}.flow p{font-size:15px;color:var(--muted);margin-bottom:0}.caption{font-size:14px;color:var(--muted);margin:16px 0 0;max-width:850px}.diagram-tabs{display:flex;gap:8px;margin:24px 0 14px;flex-wrap:wrap}.diagram-tabs button{border:1px solid var(--border);border-radius:7px;background:transparent;color:var(--muted);font-size:13px;padding:8px 14px;cursor:pointer}.diagram-tabs button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}.diagram{margin:0}.diagram+.diagram{margin-top:24px}.diagram-frame{overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px}.diagram-frame svg{min-width:680px;width:100%}.diagram-label{font-size:13px;color:var(--muted);margin-bottom:16px}.reading-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:48px}.reading-grid p{color:var(--muted);font-size:16px}.rule{border-left:2px solid var(--accent);padding-left:20px;margin:28px 0}.rule p{color:var(--text)}details{border-top:1px solid var(--border);padding:16px 0}details:last-child{border-bottom:1px solid var(--border)}summary{cursor:pointer;font-size:15px;font-weight:600}details>p,details>pre{margin:14px 0 0;color:var(--muted)}.next{list-style:none;counter-reset:actions;padding:0;margin:0}.next li{counter-increment:actions;display:grid;grid-template-columns:32px 1fr;gap:14px;padding:18px 0;border-top:1px solid var(--border)}.next li:first-child{border-top:0;padding-top:0}.next li::before{content:counter(actions,decimal-leading-zero);font-size:13px;color:var(--accent);padding-top:3px;font-family:ui-monospace,Consolas,monospace}.next strong{font-weight:600}.next p{color:var(--muted);font-size:15px;margin:4px 0 0}.footer{padding:24px 0 40px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:20px}.node{fill:var(--raised);stroke:var(--border);stroke-width:1.5}.node-accent{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}.edge{fill:none;stroke:var(--muted);stroke-width:1.5}.edge-accent{fill:none;stroke:var(--accent);stroke-width:1.5}.svg-text{fill:var(--text);font-size:17px}.svg-sub{fill:var(--muted);font-size:13px}.boundary{fill:none;stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+@media(max-width:700px){.page{width:calc(100% - 40px)}.masthead{padding:20px 0}.intro{padding:34px 0 24px}.lead{font-size:17px}.section{padding:30px 0}.section-heading{gap:12px}.reading-grid{grid-template-columns:1fr;gap:24px}.panel{padding:22px}.flow{grid-template-columns:1fr;gap:28px}.flow li:not(:last-child)::after{content:"↓";left:0;right:auto;top:auto;bottom:-29px}.diagram-frame{padding:18px}.footer{flex-direction:column;gap:6px}.toc{gap:18px}.masthead .eyebrow{font-size:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{:root{--background:#FFFFFF;--surface:#FFFFFF;--raised:#F2F4F5;--border:#67727D;--text:#111820;--muted:#344350;--accent:#075A6B;--accent-soft:#E8F0F2;color-scheme:light}body{font-size:11pt}.page{width:100%}.intro,.section{padding:20px 0}.toc,.diagram-tabs{display:none!important}.diagram[hidden]{display:block!important}.diagram-frame{overflow:visible;break-inside:avoid}.diagram-frame svg{min-width:0}.reading-grid{display:block}details>*{display:block}h1{font-size:30pt}a{color:var(--accent)}.footer{padding-bottom:0}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead"><div class="brand">theprawnhunter</div><div class="eyebrow">Proposal · 2026-12-01</div></header>
+  <main>
+    <div class="intro">
+      <div class="eyebrow">Decision · 2026-12-01</div>
+      <h1>Stop adding scanners.</h1>
+      <p class="lead">Gate schedules that are config-off. Keep the operational alerts honest. Do not raise thresholds.</p>
+    </div>
+    <nav class="toc" aria-label="Document sections"><a href="#overview"><span>01</span>Visual overview</a><a href="#details"><span>02</span>Details</a><a href="#next-steps"><span>03</span>Next steps</a></nav>
+
+    <section class="section" id="overview" aria-labelledby="overview-title">
+      <div class="section-heading"><span class="number">01</span><h2 id="overview-title">Visual overview</h2></div>
+      <p class="section-description">Scanners already running go to live verify, then to store and broadcast. The honeypot redirect sweep and finding alerts leave that path when their config is off.</p>
+      <figure class="diagram" id="cupg-figure">
+        <p class="caption">On a narrow screen, scroll the diagram sideways to follow the side path.</p>
+        <div class="diagram-frame" tabindex="0" role="region" aria-label="Scanner flow diagram; scroll horizontally on narrow screens">
+          <div class="diagram-label">Proposal · keep live verify, skip config-off schedules</div>
+          <svg viewBox="0 0 960 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cupg-title cupg-desc">
+            <title id="cupg-title">Scanners to live verify to store, with a config-off side path</title>
+            <desc id="cupg-desc">Existing scanners flow to live verify and then to store and broadcast. A side path labeled skip when config is off holds the honeypot redirect sweep and finding alerts, and does not enter live verify.</desc>
+            <defs>
+              <marker id="cupg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#A8B5C2"/></marker>
+            </defs>
+            <rect x="20" y="24" width="250" height="108" rx="8" class="node"/>
+            <text x="145" y="70" text-anchor="middle" class="svg-text">Existing scanners</text>
+            <text x="145" y="94" text-anchor="middle" class="svg-sub">No new detector</text>
+            <rect x="355" y="24" width="250" height="108" rx="8" class="node-accent"/>
+            <text x="480" y="70" text-anchor="middle" class="svg-text">Live verify</text>
+            <text x="480" y="94" text-anchor="middle" class="svg-sub">getMe already runs</text>
+            <rect x="690" y="24" width="250" height="108" rx="8" class="node"/>
+            <text x="815" y="70" text-anchor="middle" class="svg-text">Store / broadcast</text>
+            <text x="815" y="94" text-anchor="middle" class="svg-sub">Alerts stay honest</text>
+            <path d="M270 78 H355" class="edge" marker-end="url(#cupg-arrow)"/>
+            <text x="312" y="62" text-anchor="middle" class="svg-sub">verify</text>
+            <path d="M605 78 H690" class="edge" marker-end="url(#cupg-arrow)"/>
+            <text x="648" y="62" text-anchor="middle" class="svg-sub">store</text>
+            <path d="M312 132 V176" class="edge" stroke-dasharray="5 4" marker-end="url(#cupg-arrow)"/>
+            <rect x="20" y="176" width="920" height="210" rx="12" class="boundary"/>
+            <text x="40" y="210" class="svg-text">skip when config is off</text>
+            <rect x="44" y="232" width="410" height="120" rx="8" class="node"/>
+            <text x="249" y="286" text-anchor="middle" class="svg-text">Honeypot redirect sweep</text>
+            <text x="249" y="312" text-anchor="middle" class="svg-sub">Bot username empty</text>
+            <rect x="506" y="232" width="410" height="120" rx="8" class="node"/>
+            <text x="711" y="286" text-anchor="middle" class="svg-text">Finding alerts</text>
+            <text x="711" y="312" text-anchor="middle" class="svg-sub">Flag defaults off</text>
+          </svg>
+        </div>
+        <figcaption class="caption">Do not add a scanner. Skip the redirect sweep and finding alerts when config is off. Leave the operational thresholds at 5 and 10 so a real count stays an alert.</figcaption>
+      </figure>
+    </section>
+
+    <section class="section" id="details" aria-labelledby="details-title">
+      <div class="section-heading"><span class="number">02</span><h2 id="details-title">Details</h2></div>
+      <p class="section-description">Proposal only. The six Do Now lines are the pass/fail commands from the 2026-12-01 agent note. Items 1–3 and the comment in item 5 are not in the tree yet. Items 4 and 6 are source guards and can be run now.</p>
+      <div class="panel">
+        <h3>Do Now</h3>
+        <table>
+          <thead>
+            <tr><th scope="col">#</th><th scope="col">Item and pass/fail</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">1</th><td><p>Skip honeypot redirect enqueue when HONEYPOT_REDIRECT_BOT is empty.</p><pre>pytest tests/unit/test_disabled_schedule_gate.py -q -k empty_redirect_bot_omits_sweep</pre></td></tr>
+<tr><th scope="row">2</th><td><p>Honeypot reject counter for secret-unset and bad header. Body stays {&quot;ok&quot;: true}.</p><pre>pytest tests/unit/test_honeypot_pipeline.py -q -k reject_counter_keeps_ok_body</pre></td></tr>
+<tr><th scope="row">3</th><td><p>Contract test: /health/operational alert is true when a reason count is &gt;= threshold.</p><pre>pytest tests/test_health_readiness.py -q -k operational_alert_true_when_count_exceeds_threshold</pre></td></tr>
+<tr><th scope="row">4</th><td><p>Do not raise BROADCAST_FAILURE_ALERT_THRESHOLD (5) or SCRAPE_REASON_ALERT_THRESHOLD (10).</p><pre>python -c &quot;from pathlib import Path; t=Path(&#x27;app/core/config.py&#x27;).read_text(); assert &#x27;BROADCAST_FAILURE_ALERT_THRESHOLD: int = 5&#x27; in t and &#x27;SCRAPE_REASON_ALERT_THRESHOLD: int = 10&#x27; in t&quot;</pre></td></tr>
+<tr><th scope="row">5</th><td><p>Document the 18 mutmut survivors as equivalent. Do not chase them.</p><pre>python -c &quot;from pathlib import Path; b=Path(&#x27;.mutmut-baseline.txt&#x27;).read_text(); assert b.count(&#x27;_is_transient_db_error__mutmut_&#x27;)==18; src=Path(&#x27;app/core/db_retry.py&#x27;).read_text(); assert &#x27;equivalent&#x27; in src.lower() and &#x27;.lower()&#x27; in src&quot;</pre></td></tr>
+<tr><th scope="row">6</th><td><p>Do not slow or cache refresh_monitor_stats without a measured before/after of the RPC.</p><pre>python -c &quot;from pathlib import Path; src=Path(&#x27;app/workers/tasks/flows/stats_refresh.py&#x27;).read_text(); note=Path(&#x27;docs/measurements/refresh_monitor_stats.md&#x27;); bare=src.count(&#x27;db.rpc(\&quot;refresh_monitor_stats\&quot;)&#x27;)==1 and &#x27;cache&#x27; not in src.lower(); measured=note.exists() and &#x27;before&#x27; in note.read_text().lower() and &#x27;after&#x27; in note.read_text().lower(); assert bare or measured&quot;</pre></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="rule"><p>Do not start a retention delete. Do not add a scanner. Do not raise an alert threshold to make the operational report green.</p></div>
+      <details>
+        <summary>Do Next</summary>
+        <p>After the six commands pass, extend the same schedule gate. Omit the three finding-alert beat keys when FINDING_ALERTS_ENABLED is false, and omit broadcast-every-minute when ENABLE_RAW_MESSAGE_BROADCAST is false. Do not drop producer or canary keys.</p>
+        <p>Add the empty_content matrix: empty text raises; non-empty text does not; non-text media does not take this branch. Threshold stays 5.</p>
+        <p>Write the scrape and broadcast by_reason snapshot to one JSON file. Not a Flower plugin. Copy thresholds from settings.</p>
+        <p>Bump the pinned cloudflared image from 2026.10.4 to 2026.11.2 (<a href="https://github.com/cloudflare/cloudflared/releases/tag/2026.11.2">cloudflared 2026.11.2</a>). Dated tag only, not latest. Add a local healthcheck that does not dial a public hostname and does not print the token.</p>
+      </details>
+      <details>
+        <summary>Explore</summary>
+        <p>The 10x verified-only inbox is a filter over bots that already passed live getMe: bot id, username, boolean flags already in that payload, webhook host only, pending update count, and a truncated last error. No raw webhook URL and no token. Version 1 adds zero extra RAM and no new model. It is not a new scanner.</p>
+        <p>entity_edges and telemetry_indicators retention stays a spec only. No live delete, no new cron, and no change that makes the existing retention task delete rows.</p>
+      </details>
+      <details>
+        <summary>Do Not Copy</summary>
+        <p>Cited 2026-12-01. These are refusals, not a backlog.</p>
+        <p><a href="https://github.com/trufflesecurity/trufflehog">TruffleHog</a> enterprise, and the OSS detector catalog. Do not port hundreds of detectors.</p>
+        <p><a href="https://github.com/gitleaks/gitleaks">Gitleaks</a> as a replacement, including a git-only scanner in front of Telegram verify.</p>
+        <p><a href="https://github.com/smicallef/spiderfoot">SpiderFoot</a> module catalog and its UI.</p>
+        <p>OpenCTI or an MISP server.</p>
+        <p>A star-import rewrite, and full-repo mypy. Keep the existing nine-file ratchet.</p>
+        <p>Another paid search API, including GitHub Secret Protection as a dependency of this hunter (<a href="https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning">About secret scanning</a>).</p>
+      </details>
+    </section>
+
+    <section class="section" id="next-steps" aria-labelledby="next-title">
+      <div class="section-heading"><span class="number">03</span><h2 id="next-title">Next steps</h2></div>
+      <ol class="next">
+        <li><div><strong>Implement Do Now items 1–3.</strong><p>Run <code>pytest tests/unit/test_disabled_schedule_gate.py -q -k empty_redirect_bot_omits_sweep</code>, <code>pytest tests/unit/test_honeypot_pipeline.py -q -k reject_counter_keeps_ok_body</code>, and <code>pytest tests/test_health_readiness.py -q -k operational_alert_true_when_count_exceeds_threshold</code>.</p></div></li>
+        <li><div><strong>Run the two source guards.</strong><p>Thresholds stay 5 and 10. Do not cache <code>refresh_monitor_stats</code> without a measurement note.</p></div></li>
+        <li><div><strong>Do not start a retention delete or a new scanner.</strong><p>No row delete and no new detector. Do Next and the inbox wait until the six Do Now commands pass.</p></div></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="footer"><span>Visual Explainer · Shared presentation standard</span><span>Standalone HTML · No runtime dependencies</span></footer>
+</div>
+</body>
+</html>
