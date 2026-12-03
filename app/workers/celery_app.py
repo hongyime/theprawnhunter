@@ -438,6 +438,8 @@ app.conf.update(
         },
         # Honeypot redirect sweep — sends redirect messages to captured users.
         # Every 30 seconds for real-time response to honeypot captures.
+        # Conditional: only scheduled when HONEYPOT_REDIRECT_BOT is non-empty.
+        # The in-task skip in honeypot.py remains as defense in depth.
         "honeypot-redirect-sweep-30s": {
             "task": "flow.honeypot_redirect_sweep",
             "schedule": 30.0,
@@ -811,3 +813,19 @@ _BEAT_EXPIRY_SECONDS: dict[str, int] = {
 }
 for _beat_name, _expires in _BEAT_EXPIRY_SECONDS.items():
     app.conf.beat_schedule[_beat_name].setdefault("options", {})["expires"] = _expires
+
+# Disabled-schedule gate: omit honeypot-redirect-sweep-30s when bot username is empty.
+# The task's internal skip (redirect_bot_not_configured) remains as defense in depth.
+if not (settings.HONEYPOT_REDIRECT_BOT or "").strip():
+    app.conf.beat_schedule.pop("honeypot-redirect-sweep-30s", None)
+
+# Disabled-schedule gate: omit finding-alert tasks when FINDING_ALERTS_ENABLED is false.
+# The in-task skips in findings.py remain as defense in depth.
+if not settings.FINDING_ALERTS_ENABLED:
+    for _key in ("route-finding-deltas-5min", "daily-top-findings-0805-utc", "weekly-finding-alert-coverage"):
+        app.conf.beat_schedule.pop(_key, None)
+
+# Disabled-schedule gate: omit broadcast-every-minute when ENABLE_RAW_MESSAGE_BROADCAST is false.
+# The in-task skip in broadcast.py remains as defense in depth.
+if not settings.ENABLE_RAW_MESSAGE_BROADCAST:
+    app.conf.beat_schedule.pop("broadcast-every-minute", None)

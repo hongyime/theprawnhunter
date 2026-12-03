@@ -168,3 +168,58 @@ def test_canary_status_survives_audit_query_failure(monkeypatch):
         "status": "unknown",
         "error": "audit_query_failed",
     }
+
+
+# ============================================================================
+# Do Now Item 3: Contract test for operational alert predicate
+# ============================================================================
+
+def test_operational_alert_true_when_count_exceeds_threshold(monkeypatch):
+    """When a reason count >= threshold, alert is True and status is degraded."""
+    from app.api.routers.health import _failure_summary
+    from app.core.config import settings
+    from datetime import UTC, datetime
+
+    # The function looks for details.reason, not metadata.reason
+    # Broadcast failures: count by reason in details
+    monkeypatch.setattr(health, "_recent_audit_rows", lambda event, since: [
+        {"event_type": "broadcast_failed", "details": {"reason": "empty_content"}, "created_at": datetime.now(UTC).isoformat()},
+    ] * 30)  # 30 empty_content > threshold 5
+
+    result = _failure_summary(datetime.now(UTC))
+
+    # Alert must be True when count >= threshold
+    assert result["broadcast_failures"]["alert"] is True
+    assert result["broadcast_failures"]["by_reason"]["empty_content"] == 30
+
+    # For scrape terminal - need SCRAPE_CLASSIFIED event with terminal reason
+    monkeypatch.setattr(health, "_recent_audit_rows", lambda event, since: [
+        {"event_type": "scrape_classified", "details": {"reason": "timeout"}, "created_at": datetime.now(UTC).isoformat()},
+    ] * 108)  # 108 > threshold 10
+
+    result = _failure_summary(datetime.now(UTC))
+    assert result["scrape_terminal_reasons"]["alert"] is True
+    assert result["scrape_terminal_reasons"]["by_reason"]["timeout"] == 108
+
+
+def test_operational_alert_false_when_count_below_threshold(monkeypatch):
+    """When a reason count < threshold, alert is False."""
+    from app.api.routers.health import _failure_summary
+    from datetime import UTC, datetime
+
+    # 4 empty_content < threshold 5
+    monkeypatch.setattr(health, "_recent_audit_rows", lambda event, since: [
+        {"event_type": "broadcast_failed", "details": {"reason": "empty_content"}, "created_at": datetime.now(UTC).isoformat()},
+    ] * 4)
+
+    result = _failure_summary(datetime.now(UTC))
+    assert result["broadcast_failures"]["alert"] is False
+    assert result["broadcast_failures"]["by_reason"]["empty_content"] == 4
+
+
+def test_thresholds_are_5_and_10():
+    """Verify thresholds are not raised."""
+    from app.core.config import settings
+
+    assert settings.BROADCAST_FAILURE_ALERT_THRESHOLD == 5
+    assert settings.SCRAPE_REASON_ALERT_THRESHOLD == 10

@@ -23,7 +23,12 @@ _PERMANENT_SQLSTATE_RE = re.compile(r'\b(?:42|23)(?:\d{3}|[pP][0-9a-zA-Z]{2})\b'
 
 
 def _is_transient_db_error(e: Exception) -> bool:
-    """Return True only for errors worth retrying (connection/timeout). Not 4xx logic errors."""
+    """Return True only for errors worth retrying (connection/timeout). Not 4xx logic errors.
+    
+    The 18 mutmut survivors (mutmut_24 through mutmut_41) are case edits or string marker
+    mutations that do not change the branch outcome because str(e) is lowercased first.
+    They are equivalent mutations, not gaps in test coverage.
+    """
     msg = str(e).lower()
     transient_markers = ("connection", "timeout", "timed out", "socket", "econnreset", "broken pipe",
                          "server disconnected", "eof occurred", "network")

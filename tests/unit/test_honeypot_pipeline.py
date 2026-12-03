@@ -906,3 +906,75 @@ def test_extract_honeypot_message_allows_other_groups(monkeypatch):
     extracted = extract_honeypot_message(payload, "cred-uuid-ok")
     assert extracted is not None
     assert extracted["telegram_msg_id"] == -99904
+
+
+# ============================================================================
+# Do Now Item 2: Honeypot reject counter keeps ok body
+# ============================================================================
+
+@pytest.mark.asyncio
+async def test_reject_counter_keeps_ok_body_secret_unset(monkeypatch):
+    """When HONEYPOT_SECRET is unset, increment counter and return {"ok": True}."""
+    from app.core.metrics import metrics as metrics_instance
+    
+    monkeypatch.setattr(hp_router.settings, "HONEYPOT_MODE", True)
+    monkeypatch.setattr(hp_router.settings, "HONEYPOT_SECRET", "")  # unset
+    monkeypatch.setattr(hp_router.settings, "HONEYPOT_ALLOWLIST", "AUTO")
+
+    metric_calls = []
+    monkeypatch.setattr(metrics_instance, "inc", lambda name, amount=1: metric_calls.append(name))
+
+    req = MagicMock()
+    req.headers = {}
+    req.body = AsyncMock(return_value=b'{"update_id": 1, "message": {"text": "hi"}}')
+    req.client = types.SimpleNamespace(host="1.2.3.4")
+
+    res = await hp_router.receive_webhook_update("cred-1", req)
+    assert res == {"ok": True}
+    assert "honeypot.reject.secret_unset" in metric_calls
+
+
+@pytest.mark.asyncio
+async def test_reject_counter_keeps_ok_body_bad_header(monkeypatch):
+    """When secret header is wrong, increment counter and return {"ok": True}."""
+    from app.core.metrics import metrics as metrics_instance
+    
+    monkeypatch.setattr(hp_router.settings, "HONEYPOT_MODE", True)
+    monkeypatch.setattr(hp_router.settings, "HONEYPOT_SECRET", "correct_secret_12345678901234567890")
+    monkeypatch.setattr(hp_router.settings, "HONEYPOT_ALLOWLIST", "AUTO")
+
+    metric_calls = []
+    monkeypatch.setattr(metrics_instance, "inc", lambda name, amount=1: metric_calls.append(name))
+
+    req = MagicMock()
+    req.headers = {"X-Telegram-Bot-Api-Secret-Token": "wrong_secret"}
+    req.body = AsyncMock(return_value=b'{"update_id": 1, "message": {"text": "hi"}}')
+    req.client = types.SimpleNamespace(host="1.2.3.4")
+
+    res = await hp_router.receive_webhook_update("cred-1", req)
+    assert res == {"ok": True}
+    assert "honeypot.reject.bad_header" in metric_calls
+
+
+@pytest.mark.asyncio
+async def test_reject_counter_no_other_metric_on_allowlist_miss(monkeypatch):
+    """Allowlist miss must NOT increment reject counters (that's a different branch)."""
+    from app.core.metrics import metrics as metrics_instance
+    
+    monkeypatch.setattr(hp_router.settings, "HONEYPOT_MODE", True)
+    monkeypatch.setattr(hp_router.settings, "HONEYPOT_SECRET", "test_secret_12345678901234567890")
+    monkeypatch.setattr(hp_router.settings, "HONEYPOT_ALLOWLIST", "")  # empty = default-deny
+
+    metric_calls = []
+    monkeypatch.setattr(metrics_instance, "inc", lambda name, amount=1: metric_calls.append(name))
+
+    req = MagicMock()
+    req.headers = {"X-Telegram-Bot-Api-Secret-Token": "test_secret_12345678901234567890"}
+    req.body = AsyncMock(return_value=b'{"update_id": 1, "message": {"text": "hi"}}')
+    req.client = types.SimpleNamespace(host="1.2.3.4")
+
+    res = await hp_router.receive_webhook_update("cred-1", req)
+    assert res == {"ok": True}
+    # No reject counter for allowlist miss
+    assert "honeypot.reject.secret_unset" not in metric_calls
+    assert "honeypot.reject.bad_header" not in metric_calls

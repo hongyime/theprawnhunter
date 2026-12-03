@@ -31,6 +31,7 @@ from app.core.auth import require_monitor_key
 from app.core.config import settings
 from app.core.database import db
 from app.core.logger import get_logger
+from app.core.metrics import metrics
 from app.core.webhook import dispatch_alert as _dispatch_alert
 from app.infrastructure.database import execute_async
 
@@ -93,12 +94,14 @@ async def receive_webhook_update(credential_id: str, request: Request):
 
     if not settings.HONEYPOT_SECRET:
         logger.warning("[Honeypot] receiver called but no secret configured")
+        metrics.inc("honeypot.reject.secret_unset")
         return {"ok": True}
 
     # Prefer header-based secret (Telegram Bot API 6.7+)
     hdr_secret = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
     if not hmac.compare_digest(hdr_secret, settings.HONEYPOT_SECRET):
         logger.warning("[Honeypot] missing/wrong X-Telegram-Bot-Api-Secret-Token")
+        metrics.inc("honeypot.reject.bad_header")
         return {"ok": True}
 
     if not _honeypot_credential_allowed(credential_id):
