@@ -23,6 +23,6 @@
   },
   "homepage": "https://github.com/hongyime/theprawnhunter#readme",
   "dependencies": {
-    "puppeteer-core": "^25.5.0"
+    "puppeteer-core": "^26.0.0"
   }
 }
