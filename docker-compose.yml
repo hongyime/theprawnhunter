@@ -334,7 +334,7 @@ services:
   #        docker compose --profile honeypot up -d
   #   Full guide: docs/deployment/cloudflare_tunnel.md
   cloudflared:
-    image: cloudflare/cloudflared:2026.10.4  # >=2026.10.2 required (compromised third-party certs)
+    image: cloudflare/cloudflared:2026.11.2  # >=2026.10.2 required (compromised third-party certs)
     container_name: theprawnhunter_cloudflared
     profiles: ["honeypot", "full"]
     restart: unless-stopped
@@ -349,6 +349,12 @@ services:
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "0.0.0.0:20241", "ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     logging: *default-logging
 
 # Single explicit network so every service shares one stack.
