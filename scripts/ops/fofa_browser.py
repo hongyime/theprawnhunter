@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import contextlib
 import json
 import math
 import os
@@ -124,10 +125,8 @@ def _domain_logged_in(context, domain: str) -> bool | None:
         return None
     finally:
         if probe is not None:
-            try:
+            with contextlib.suppress(Exception):  # noqa: BLE001
                 probe.close()
-            except Exception:  # noqa: BLE001
-                pass
 
 
 def _choose_domain(
@@ -589,10 +588,8 @@ def main(argv: list[str] | None = None) -> int:
             if not session_gate("after run"):
                 return 3
         finally:
-            try:
+            with contextlib.suppress(Exception):  # noqa: BLE001
                 page.close()
-            except Exception:  # noqa: BLE001
-                pass
             if not args.cdp:
                 if args.close:
                     context.close()

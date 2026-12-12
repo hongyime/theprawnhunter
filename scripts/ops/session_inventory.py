@@ -7,6 +7,7 @@ Run inside a container that has the sessions volume mounted, e.g.
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import glob
 import sys
 from pathlib import Path
@@ -55,10 +56,8 @@ async def main() -> int:
                 anonymous = f"err:{type(error).__name__[:8]}"
             print(f"{phone:16} {me.username or me.id!s:18} {'yes':6} {anonymous:6} {post:6}")
         finally:
-            try:
+            with contextlib.suppress(Exception):  # noqa: BLE001
                 await client.disconnect()
-            except Exception:  # noqa: BLE001
-                pass
     return 0
 
 

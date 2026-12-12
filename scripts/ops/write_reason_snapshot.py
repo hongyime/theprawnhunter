@@ -13,10 +13,10 @@ Usage:
 
 import argparse
 import json
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from app.core.config import settings
@@ -24,7 +24,7 @@ from app.core.config import settings
 
 def serialize_reason_snapshot(failures: dict) -> dict:
     """Serialize the failures object with thresholds from settings.
-    
+
     The file contains:
     - broadcast_failures: total, by_reason, threshold, alert
     - scrape_terminal_reasons: total, by_reason, threshold, alert
@@ -54,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     from app.api.routers.health import _failure_summary
-    
+
     failures = _failure_summary(datetime.now(UTC))
     snapshot = serialize_reason_snapshot(failures)
 

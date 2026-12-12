@@ -9,6 +9,7 @@ a container with the sessions volume:
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import glob
 import sys
 from datetime import UTC, datetime
@@ -77,10 +78,8 @@ async def mute_session(path: str) -> str:
     except Exception as error:  # noqa: BLE001
         return f"error: {type(error).__name__} {str(error)[:60]}"
     finally:
-        try:
+        with contextlib.suppress(Exception):  # noqa: BLE001
             await client.disconnect()
-        except Exception:  # noqa: BLE001
-            pass
 
 
 async def main() -> int:
