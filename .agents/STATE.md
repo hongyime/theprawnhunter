@@ -1,9 +1,22 @@
-# Current Task: Competitive Upgrade Proposal 2026-12-01
+# Current Task: Shodan removal + pipeline reliability + reach + verified release
 
-**Status**: ✅ COMPLETE — All 13 items done.
+**Status**: COMPLETE - atomic commits + push to `main` in this batch; separate-BuildKit `worker-heavy` rebuild completed (tar produced, load skipped); verified `worker-heavy` runtime preserved
 
-**Started**: 2026-12-03
-**Last Updated**: 2026-12-03 08:15 +08
+**Started**: 2026-12-11
+**Last Updated**: 2026-12-11
+
+---
+
+## What Changed
+- Removed Shodan scanner + registration + query + API + key + webhook + operator + rendered + docs + validation + health + metrics + circuit-breaker references; removed `SHODAN_KEY`; regenerated contract; removed Shodan tests; rendered output checked.
+- URLScan query syntax escaped.
+- GitHub code-search pacing scales by configured token pool.
+- Broadcast concurrency auto-scales; concurrency + send failure + `empty_content` instrumentation improved.
+- Scraper + Wayback + control diagnostic details improved.
+- Telethon per-process lock owner reset after fork.
+- `close_unmonitorable_topic` accepts naive UTC.
+- Added focused tests; full test `1387 passed, 9 skipped`, contract + rendered + key + disk + no accidental scaffolding + rendered output checked.
+- Disk reclaimed; separate-BuildKit `worker-heavy` rebuild completed (builder `unblock-heavy`, tar produced then removed, docker load skipped); session recovery fixed `celery_app.py` gates to purge `_BEAT_EXPIRY_SECONDS` alongside schedule entries; local `.env` recovered (accidental marker removed); full suite re-verified `1387 passed, 9 skipped`; no secrets printed in checks; recommend rotate any session output secrets exposed accidentally.
 
 ---
 
