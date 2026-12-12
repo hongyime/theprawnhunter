@@ -72,7 +72,7 @@ jobs:
             - name: Install quality tooling
               run: |
                   python -m pip install --upgrade pip
-                  pip install ruff==0.1.9 mypy==1.8.0 pip-audit==2.9.0 redis==7.4.0 types-redis==4.6.0.13
+                  pip install ruff==0.1.9 mypy==1.8.0 pip-audit==2.9.0 redis==7.4.0 types-redis==4.6.0.20241004
 
             - name: Run Ruff
               run: ruff check .
