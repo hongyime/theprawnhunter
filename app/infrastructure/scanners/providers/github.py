@@ -65,7 +65,7 @@ class GithubRateLimitError(GithubSearchError):
         super().__init__(message)
 
 
-class _GithubRateLimitResponse(Exception):
+class _GithubRateLimitError(Exception):
     def __init__(self, status_code: int, wait_seconds: float, message: str):
         self.status_code = status_code
         self.wait_seconds = wait_seconds
@@ -185,7 +185,7 @@ class GithubService:
             response = await client.get(repo_url, headers=headers)
             self._raise_for_github_response(response, query, repo_url)
             pushed_at = response.json().get("pushed_at")
-        except _GithubRateLimitResponse as error:
+        except _GithubRateLimitError as error:
             raise GithubRateLimitError(
                 query,
                 error.wait_seconds,
@@ -355,7 +355,7 @@ class GithubService:
         if is_rate_limited:
             wait_seconds = self._rate_limit_wait_seconds(response)
             self._record_rate_limit(query, wait_seconds)
-            raise _GithubRateLimitResponse(
+            raise _GithubRateLimitError(
                 status_code,
                 wait_seconds,
                 f"HTTP {status_code} at {endpoint}: {message}",
@@ -367,7 +367,7 @@ class GithubService:
             async with get_async_http_client(timeout=30.0, follow_redirects=False) as client:
                 response = await client.get(self.base_url, headers=headers, params=params)
             self._raise_for_github_response(response, query, self.base_url)
-        except _GithubRateLimitResponse:
+        except _GithubRateLimitError:
             raise
         except httpx.HTTPStatusError as error:
             message = self._response_message(error.response) or str(error)
@@ -412,7 +412,7 @@ class GithubService:
             try:
                 await self._wait_for_code_search_slot(query)
                 items = await self._request_code_items(query, headers, params)
-            except _GithubRateLimitResponse as error:
+            except _GithubRateLimitError as error:
                 raise GithubRateLimitError(
                     query,
                     error.wait_seconds,
@@ -493,7 +493,7 @@ class GithubService:
                                     "meta": meta
                                 })
                             return local_res
-                        except _GithubRateLimitResponse as error:
+                        except _GithubRateLimitError as error:
                             stop_raw_fetches.set()
                             raise GithubRateLimitError(
                                 query,

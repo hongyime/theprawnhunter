@@ -9,11 +9,11 @@ class NetlasProviderError(Exception):
     """A Netlas request failed and should be reported by its scanner task."""
 
 
-class NetlasMissingApiKey(NetlasProviderError):
+class NetlasMissingApiKeyError(NetlasProviderError):
     """No Netlas account key is configured."""
 
 
-class NetlasRejectedApiKey(NetlasProviderError):
+class NetlasRejectedApiKeyError(NetlasProviderError):
     """Netlas rejected the configured account key."""
 
 
@@ -25,7 +25,7 @@ class NetlasRateLimitError(NetlasProviderError):
         super().__init__(f"Netlas rate limit reached; wait {self.retry_after} seconds")
 
 
-class NetlasDailyLimitReached(NetlasProviderError):
+class NetlasDailyLimitError(NetlasProviderError):
     """All configured Netlas accounts have used their daily request allowance."""
 
 
@@ -93,7 +93,7 @@ class NetlasService:
         empty result.
         """
         if not self.keys:
-            raise NetlasMissingApiKey(
+            raise NetlasMissingApiKeyError(
                 "No Netlas API key is configured (NETLAS_API_KEY_1 / _2)"
             )
 
@@ -106,7 +106,7 @@ class NetlasService:
             ) from e
 
         if account is None:
-            raise NetlasDailyLimitReached(
+            raise NetlasDailyLimitError(
                 "Daily request limit reached for all configured Netlas accounts"
             )
 
@@ -156,7 +156,7 @@ class NetlasService:
                     "403",
                 )
                 if any(word in lowered for word in rejected_key_words):
-                    raise NetlasRejectedApiKey(message) from e
+                    raise NetlasRejectedApiKeyError(message) from e
                 raise NetlasProviderError(f"Netlas API error: {message}") from e
 
         try:

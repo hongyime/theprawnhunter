@@ -310,7 +310,7 @@ class HastebinService:
             return [], False
 
     async def search(self) -> list[dict[str, Any]]:
-        from app.services.scanners import ExaKeyFailure, ExaQuotaFailure, ExaRateLimitFailure
+        from app.services.scanners import ExaKeyError, ExaQuotaError, ExaRateLimitError
 
         results: list[dict[str, Any]] = []
         queries = [
@@ -325,7 +325,7 @@ class HastebinService:
         for query in queries:
             try:
                 exa_results = await self.exa.search(query, raise_on_error=True)
-            except (ExaRateLimitFailure, ExaQuotaFailure, ExaKeyFailure) as error:
+            except (ExaRateLimitError, ExaQuotaError, ExaKeyError) as error:
                 logger.warning(
                     "[Hastebin] Search %r stopped: %s. Remaining searches will run next scan.",
                     query,

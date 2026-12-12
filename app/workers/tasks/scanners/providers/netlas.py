@@ -1,10 +1,10 @@
 """Scanner task implementations for netlas."""
 
 from app.infrastructure.scanners.providers.netlas import (
-    NetlasDailyLimitReached,
-    NetlasMissingApiKey,
+    NetlasDailyLimitError,
+    NetlasMissingApiKeyError,
     NetlasRateLimitError,
-    NetlasRejectedApiKey,
+    NetlasRejectedApiKeyError,
 )
 
 from ..common import *
@@ -136,7 +136,7 @@ async def _scan_netlas_async(query: str = None):
             )
             await asyncio.sleep(wait_seconds)
             rate_limit_waits += 1
-        except NetlasRejectedApiKey as e:
+        except NetlasRejectedApiKeyError as e:
             errors.append(str(e))
             errors = errors[-MAX_ERRORS_BUFFER:]
             await _log_netlas(
@@ -145,14 +145,14 @@ async def _scan_netlas_async(query: str = None):
                 "This scan is stopping; check the key. The searches will be tried again on the next scan.",
             )
             break
-        except NetlasMissingApiKey as e:
+        except NetlasMissingApiKeyError as e:
             await _log_netlas(
                 "warning",
                 f"⚠️ [Netlas] Search {q[:70]!r} cannot run: {e}. This scan is stopping; "
                 "check the key settings, and the search will be tried again on the next scan.",
             )
             break
-        except NetlasDailyLimitReached as e:
+        except NetlasDailyLimitError as e:
             await _log_netlas(
                 "warning",
                 f"⏸️ [Netlas] Search {q[:70]!r} was not sent: {e}. This scan is stopping; "

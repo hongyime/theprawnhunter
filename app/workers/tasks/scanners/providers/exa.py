@@ -1,10 +1,10 @@
 """Scanner task implementations for exa."""
 
 from app.infrastructure.scanners.providers.exa import (
-    ExaKeyFailure,
-    ExaQuotaFailure,
-    ExaRateLimitFailure,
-    ExaSearchFailure,
+    ExaKeyError,
+    ExaQuotaError,
+    ExaRateLimitError,
+    ExaSearchError,
 )
 
 from ..common import *
@@ -97,11 +97,11 @@ async def _scan_exa_async(query: str = None):
             saved = await _save_credentials_async(results, "exa")
             total_saved += saved
             await clear_completed(search)
-        except (ExaKeyFailure, ExaQuotaFailure, ExaRateLimitFailure) as error:
+        except (ExaKeyError, ExaQuotaError, ExaRateLimitError) as error:
             failed_searches += 1
             remaining = queries[index:]
             await retain_queries(remaining)
-            reason = "no usable key" if isinstance(error, ExaKeyFailure) else "provider limit reached"
+            reason = "no usable key" if isinstance(error, ExaKeyError) else "provider limit reached"
             message = (
                 f"⚠️ [Exa] Search {search!r} stopped: {error}. Kept {len(remaining)} search(es) "
                 f"for the next scan and stopped this run cleanly ({reason})."
@@ -109,7 +109,7 @@ async def _scan_exa_async(query: str = None):
             logger.warning(message)
             await send_status(message)
             break
-        except ExaSearchFailure as error:
+        except ExaSearchError as error:
             failed_searches += 1
             await retain_queries([search])
             message = f"❌ [Exa] Search {search!r} failed: {error}. Kept it for the next scan; continuing with other searches."

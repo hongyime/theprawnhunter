@@ -11,37 +11,37 @@ MAX_ATTEMPTS = 4
 MAX_RATE_WAIT_SECONDS = 60
 
 
-class ExaSearchFailure(Exception):
+class ExaSearchError(Exception):
     """An Exa search failed and should be tried again later."""
 
 
-class ExaRateLimitFailure(ExaSearchFailure):
+class ExaRateLimitError(ExaSearchError):
     """Exa asked this scan to slow down."""
 
 
-class ExaKeyFailure(ExaSearchFailure):
+class ExaKeyError(ExaSearchError):
     """No configured Exa key could complete a search."""
 
 
-class ExaQuotaFailure(ExaSearchFailure):
+class ExaQuotaError(ExaSearchError):
     """Exa reports that the account has no search quota left."""
 
 
-class _ExaKeyRejected(Exception):
+class _ExaKeyRejectedError(Exception):
     def __init__(self, status_code: int, detail: str):
         self.status_code = status_code
         self.detail = detail
         super().__init__(f"HTTP {status_code}: {detail}")
 
 
-class _ExaRateLimited(Exception):
+class _ExaRateLimitedError(Exception):
     def __init__(self, retry_after: str | None, detail: str):
         self.retry_after = retry_after
         self.detail = detail
         super().__init__(detail)
 
 
-class _ExaServerFailure(Exception):
+class _ExaServerFailureError(Exception):
     pass
 
 
@@ -128,28 +128,28 @@ class ExaService:
             try:
                 body = response.json()
             except Exception as error:
-                raise ExaSearchFailure(f"reply was not valid JSON: {error}") from error
+                raise ExaSearchError(f"reply was not valid JSON: {error}") from error
             if not isinstance(body, dict):
-                raise ExaSearchFailure("reply was not a JSON object")
+                raise ExaSearchError("reply was not a JSON object")
             if body.get("error"):
-                raise ExaSearchFailure(f"error in HTTP 200 reply: {body['error']}")
+                raise ExaSearchError(f"error in HTTP 200 reply: {body['error']}")
             results = body.get("results")
             if not isinstance(results, list):
-                raise ExaSearchFailure("reply did not include a results list")
+                raise ExaSearchError("reply did not include a results list")
             return results[:MAX_RESULTS]
 
         detail = self._error_detail(response)
         if status in (401, 403):
-            raise _ExaKeyRejected(status, detail)
+            raise _ExaKeyRejectedError(status, detail)
         if status == 402:
-            raise ExaQuotaFailure(f"Exa quota is exhausted (HTTP 402): {detail}")
+            raise ExaQuotaError(f"Exa quota is exhausted (HTTP 402): {detail}")
         if status == 429:
-            raise _ExaRateLimited(response.headers.get("Retry-After"), detail)
+            raise _ExaRateLimitedError(response.headers.get("Retry-After"), detail)
         if status >= 500:
-            raise _ExaServerFailure(f"HTTP {status}: {detail}")
+            raise _ExaServerFailureError(f"HTTP {status}: {detail}")
         if status >= 400:
-            raise ExaSearchFailure(f"HTTP {status}: {detail}")
-        raise ExaSearchFailure(f"unexpected HTTP status {status}: {detail}")
+            raise ExaSearchError(f"HTTP {status}: {detail}")
+        raise ExaSearchError(f"unexpected HTTP status {status}: {detail}")
 
     async def _request_with_retries(
         self, query: str, api_key: str, include_domains: list[str] | None = None
@@ -157,17 +157,17 @@ class ExaService:
         for attempt in range(MAX_ATTEMPTS):
             try:
                 return await self._request_once(query, api_key, include_domains)
-            except _ExaRateLimited as error:
+            except _ExaRateLimitedError as error:
                 retry_after = self._retry_after_seconds(error.retry_after)
                 wait_seconds = retry_after if retry_after is not None else 2 ** (attempt + 1)
                 if wait_seconds > MAX_RATE_WAIT_SECONDS:
-                    raise ExaRateLimitFailure(
+                    raise ExaRateLimitError(
                         f"rate limit on search {query!r}; Exa asked for a {wait_seconds}s wait, "
                         f"over this scan's {MAX_RATE_WAIT_SECONDS}s wait limit. Stopping this scan; "
                         "the search will be kept for the next scan."
                     ) from error
                 if attempt == MAX_ATTEMPTS - 1:
-                    raise ExaRateLimitFailure(
+                    raise ExaRateLimitError(
                         f"rate limit on search {query!r} continued after {MAX_ATTEMPTS} requests. "
                         "Stopping this scan; the search will be kept for the next scan."
                     ) from error
@@ -179,9 +179,9 @@ class ExaService:
                     wait_seconds,
                 )
                 await asyncio.sleep(wait_seconds)
-            except (_ExaServerFailure, httpx.RequestError, TimeoutError) as error:
+            except (_ExaServerFailureError, httpx.RequestError, TimeoutError) as error:
                 if attempt == MAX_ATTEMPTS - 1:
-                    raise ExaSearchFailure(
+                    raise ExaSearchError(
                         f"search {query!r} failed after {MAX_ATTEMPTS} requests: {error}"
                     ) from error
                 wait_seconds = 2 ** (attempt + 1)
@@ -192,14 +192,14 @@ class ExaService:
                     wait_seconds,
                 )
                 await asyncio.sleep(wait_seconds)
-        raise ExaSearchFailure(f"search {query!r} ended without a reply")
+        raise ExaSearchError(f"search {query!r} ended without a reply")
 
     async def _search(
         self, query: str, include_domains: list[str] | None = None
     ) -> list[dict[str, Any]]:
         keys = self._configured_keys()
         if not keys:
-            raise ExaKeyFailure(f"no non-empty Exa API key is configured for search {query!r}")
+            raise ExaKeyError(f"no non-empty Exa API key is configured for search {query!r}")
 
         first_key = self._get_api_key()
         ordered_keys = [first_key] + [key for key in keys if key != first_key]
@@ -207,7 +207,7 @@ class ExaService:
         for index, key in enumerate(ordered_keys, start=1):
             try:
                 return await self._request_with_retries(query, key, include_domains)
-            except _ExaKeyRejected as error:
+            except _ExaKeyRejectedError as error:
                 rejected.append(error.status_code)
                 if index < len(ordered_keys):
                     logger.warning(
@@ -218,11 +218,11 @@ class ExaService:
                         len(ordered_keys),
                     )
                     continue
-                raise ExaKeyFailure(
+                raise ExaKeyError(
                     f"all {len(ordered_keys)} configured Exa keys were rejected for search {query!r} "
                     f"(HTTP statuses {rejected}). Keep this search and check the Exa keys."
                 ) from error
-        raise ExaKeyFailure(f"no configured Exa key completed search {query!r}")
+        raise ExaKeyError(f"no configured Exa key completed search {query!r}")
 
     async def search_raw(
         self,
@@ -272,8 +272,8 @@ class ExaService:
                 len(results),
             )
             return results
-        except ExaSearchFailure as error:
-            log = logger.warning if isinstance(error, ExaKeyFailure | ExaQuotaFailure) else logger.error
+        except ExaSearchError as error:
+            log = logger.warning if isinstance(error, ExaKeyError | ExaQuotaError) else logger.error
             if raise_on_error:
                 log(
                     "[Exa] Search %r failed: %s. Passing it to the Exa worker to keep for the next scan.",
@@ -288,7 +288,7 @@ class ExaService:
             )
             return []
         except Exception as error:
-            failure = ExaSearchFailure(f"search {query!r} failed: {error}")
+            failure = ExaSearchError(f"search {query!r} failed: {error}")
             if raise_on_error:
                 logger.error(
                     "[Exa] Search %r failed: %s. Passing it to the Exa worker to keep for the next scan.",

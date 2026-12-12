@@ -160,7 +160,7 @@ async def test_provider_errors_raise_with_search_context(monkeypatch, caplog, st
         ["unused-default"],
     )
 
-    with pytest.raises(exa_provider.ExaSearchFailure, match=expected):
+    with pytest.raises(exa_provider.ExaSearchError, match=expected):
         await exa_task.exa_srv.search("bad query", raise_on_error=True)
 
     assert all(call["payload"]["query"] == "bad query" for call in calls)
