@@ -1,34 +1,34 @@
 """Tests for disabled-schedule gate — beat entries omitted when config is off."""
 
-import pytest
 from unittest.mock import patch
+
+import pytest
 
 
 def test_empty_redirect_bot_omits_sweep():
     """When HONEYPOT_REDIRECT_BOT is empty, honeypot-redirect-sweep-30s must not be in beat_schedule."""
     # Import fresh to test the gate
-    import importlib
     import app.workers.celery_app as celery_app
-    
+
     with patch.object(celery_app.settings, "HONEYPOT_REDIRECT_BOT", ""):
         # Re-apply the gate logic
         if not (celery_app.settings.HONEYPOT_REDIRECT_BOT or "").strip():
             celery_app.app.conf.beat_schedule.pop("honeypot-redirect-sweep-30s", None)
-        
+
         assert "honeypot-redirect-sweep-30s" not in celery_app.app.conf.beat_schedule
 
 
 def test_nonempty_redirect_bot_keeps_sweep():
     """When HONEYPOT_REDIRECT_BOT is non-empty, honeypot-redirect-sweep-30s must be in beat_schedule."""
     import app.workers.celery_app as celery_app
-    
+
     # Restore the key if it was removed
     if "honeypot-redirect-sweep-30s" not in celery_app.app.conf.beat_schedule:
         celery_app.app.conf.beat_schedule["honeypot-redirect-sweep-30s"] = {
             "task": "flow.honeypot_redirect_sweep",
             "schedule": 30.0,
         }
-    
+
     with patch.object(celery_app.settings, "HONEYPOT_REDIRECT_BOT", "redirect_bot"):
         # Re-apply the gate logic
         if (celery_app.settings.HONEYPOT_REDIRECT_BOT or "").strip():
@@ -39,14 +39,14 @@ def test_nonempty_redirect_bot_keeps_sweep():
 def test_sweep_schedule_is_30_seconds():
     """The sweep schedule must be 30.0 seconds when present."""
     import app.workers.celery_app as celery_app
-    
+
     # Ensure key exists
     if "honeypot-redirect-sweep-30s" not in celery_app.app.conf.beat_schedule:
         celery_app.app.conf.beat_schedule["honeypot-redirect-sweep-30s"] = {
             "task": "flow.honeypot_redirect_sweep",
             "schedule": 30.0,
         }
-    
+
     entry = celery_app.app.conf.beat_schedule["honeypot-redirect-sweep-30s"]
     assert entry["task"] == "flow.honeypot_redirect_sweep"
     assert entry["schedule"] == 30.0
@@ -61,9 +61,9 @@ def test_finding_alert_gate_follows_flag(monkeypatch, flag_value, expected_prese
     """When FINDING_ALERTS_ENABLED is false, finding-alert tasks must not be in beat_schedule."""
     import app.workers.celery_app as celery_app
     from app.core.config import settings
-    
+
     monkeypatch.setattr(settings, "FINDING_ALERTS_ENABLED", flag_value)
-    
+
     # Re-apply the gate logic
     if not settings.FINDING_ALERTS_ENABLED:
         for key in ("route-finding-deltas-5min", "daily-top-findings-0805-utc", "weekly-finding-alert-coverage"):
@@ -85,7 +85,7 @@ def test_finding_alert_gate_follows_flag(monkeypatch, flag_value, expected_prese
                 "task": "flow.weekly_finding_alerts",
                 "schedule": celery_app.crontab(minute=20, hour=8, day_of_week=0),
             }
-    
+
     for key in ("route-finding-deltas-5min", "daily-top-findings-0805-utc", "weekly-finding-alert-coverage"):
         if expected_present:
             assert key in celery_app.app.conf.beat_schedule, f"{key} should be present when flag is True"
@@ -98,13 +98,21 @@ def test_broadcast_gate_follows_flag(monkeypatch, flag_value, expected_present):
     """When ENABLE_RAW_MESSAGE_BROADCAST is false, broadcast-every-minute must not be in beat_schedule."""
     import app.workers.celery_app as celery_app
     from app.core.config import settings
-    
+
     monkeypatch.setattr(settings, "ENABLE_RAW_MESSAGE_BROADCAST", flag_value)
-    
+
     # Re-apply the gate logic
     if not settings.ENABLE_RAW_MESSAGE_BROADCAST:
         celery_app.app.conf.beat_schedule.pop("broadcast-every-minute", None)
-    
+    else:
+        # Restore the key if the import-time gate (CI defaults this flag off)
+        # or a previous parametrized case removed it.
+        if "broadcast-every-minute" not in celery_app.app.conf.beat_schedule:
+            celery_app.app.conf.beat_schedule["broadcast-every-minute"] = {
+                "task": "flow.broadcast_pending",
+                "schedule": celery_app.crontab(minute="*/1"),
+            }
+
     if expected_present:
         assert "broadcast-every-minute" in celery_app.app.conf.beat_schedule
     else:
@@ -114,8 +122,7 @@ def test_broadcast_gate_follows_flag(monkeypatch, flag_value, expected_present):
 def test_producer_and_canary_not_gated():
     """produce-findings and canary keys must never be gated by FINDING_ALERTS_ENABLED."""
     import app.workers.celery_app as celery_app
-    from app.core.config import settings
-    
+
     # These keys must always exist regardless of flag
     assert "produce-findings-15min" in celery_app.app.conf.beat_schedule
     assert "canary-findings-check-hourly" in celery_app.app.conf.beat_schedule

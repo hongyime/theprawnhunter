@@ -166,7 +166,7 @@ class TestEmptyContentClassifierMatrix:
     """
     Verify that empty_content is raised ONLY for text media with empty content.
     Non-text media (photo, video, etc.) must NOT raise empty_content from this branch.
-    
+
     These tests focus on the guard clause at lines 526-531 of broadcaster_srv.py:
         if media_type == "text" and not str(content or "").strip():
             raise BroadcastSendError("empty_content", ...)
@@ -176,17 +176,17 @@ class TestEmptyContentClassifierMatrix:
     async def test_text_empty_raises_empty_content(self):
         """Text message with empty content must raise empty_content."""
         broadcaster = BroadcasterService()
-        
+
         msg_obj = {
             "telegram_msg_id": -12345,
             "sender_name": "test_user",
             "content": "",  # empty
             "media_type": "text",  # text media
         }
-        
+
         with pytest.raises(BroadcastSendError) as exc_info:
             await broadcaster.send_message(group_id=-100123, thread_id=456, msg_obj=msg_obj)
-        
+
         assert exc_info.value.reason == "empty_content"
         assert exc_info.value.retryable is False
 
@@ -194,17 +194,17 @@ class TestEmptyContentClassifierMatrix:
     async def test_text_whitespace_only_raises_empty_content(self):
         """Text message with only whitespace must raise empty_content."""
         broadcaster = BroadcasterService()
-        
+
         msg_obj = {
             "telegram_msg_id": -12346,
             "sender_name": "test_user",
             "content": "   \n\t  ",  # whitespace only
             "media_type": "text",
         }
-        
+
         with pytest.raises(BroadcastSendError) as exc_info:
             await broadcaster.send_message(group_id=-100123, thread_id=456, msg_obj=msg_obj)
-        
+
         assert exc_info.value.reason == "empty_content"
 
     @pytest.mark.asyncio

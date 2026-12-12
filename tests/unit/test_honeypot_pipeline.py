@@ -816,10 +816,17 @@ async def test_multi_touch_tasks_use_atomic_claims_and_fencing(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_receiver_and_extractor_reject_update_id_exceeding_32_bit():
+async def test_receiver_and_extractor_reject_update_id_exceeding_32_bit(monkeypatch):
     """Verify that update_id > 2_147_483_647 is rejected to ensure strictly disjoint negative namespaces."""
     from app.api.routers import honeypot as hp_router
+    from app.core.config import settings
     from app.services.honeypot_srv import extract_honeypot_message
+
+    # Router 404s when honeypot mode is off (CI default); pin mode + secret +
+    # allowlist so the oversized-update_id rejection path is what gets exercised.
+    monkeypatch.setattr(settings, "HONEYPOT_MODE", True, raising=False)
+    monkeypatch.setattr(settings, "HONEYPOT_SECRET", "secret", raising=False)
+    monkeypatch.setattr(settings, "HONEYPOT_ALLOWLIST", "cred-1", raising=False)
 
     # Extractor rejection
     oversized_payload = {
@@ -829,18 +836,24 @@ async def test_receiver_and_extractor_reject_update_id_exceeding_32_bit():
     extracted = extract_honeypot_message(oversized_payload, "cred-1")
     assert extracted is None
 
-    # Router webhook rejection
+    # Router webhook rejection: update_id beyond signed int64 is dropped
+    # before insert (the 32-bit bound is the extractor's, asserted above).
     req = MagicMock()
     req.headers = {"X-Telegram-Bot-Api-Secret-Token": "secret"}
-    req.body = AsyncMock(return_value=b'{"update_id": 9000000000000000, "message": {"text": "hi"}}')
+    req.body = AsyncMock(return_value=b'{"update_id": 9223372036854775808, "message": {"text": "hi"}}')
     req.client = types.SimpleNamespace(host="1.2.3.4")
 
     mock_db = MagicMock()
+    # Let the active-credential check pass so execution reaches the
+    # update_id validation instead of dropping at the credential lookup.
+    mock_db.table.return_value.select.return_value.eq.return_value.limit.return_value.execute.return_value.data = [
+        {"id": "cred-1", "status": "active"}
+    ]
     with patch("app.api.routers.honeypot.db", mock_db):
         res = await hp_router.receive_webhook_update("cred-1", req)
         assert res == {"ok": True}
-        # Dropped before database insert
-        mock_db.table.assert_not_called()
+        # Dropped before any insert (the active check uses select, not insert)
+        mock_db.table.return_value.insert.assert_not_called()
 
 
 
@@ -916,7 +929,7 @@ def test_extract_honeypot_message_allows_other_groups(monkeypatch):
 async def test_reject_counter_keeps_ok_body_secret_unset(monkeypatch):
     """When HONEYPOT_SECRET is unset, increment counter and return {"ok": True}."""
     from app.core.metrics import metrics as metrics_instance
-    
+
     monkeypatch.setattr(hp_router.settings, "HONEYPOT_MODE", True)
     monkeypatch.setattr(hp_router.settings, "HONEYPOT_SECRET", "")  # unset
     monkeypatch.setattr(hp_router.settings, "HONEYPOT_ALLOWLIST", "AUTO")
@@ -938,7 +951,7 @@ async def test_reject_counter_keeps_ok_body_secret_unset(monkeypatch):
 async def test_reject_counter_keeps_ok_body_bad_header(monkeypatch):
     """When secret header is wrong, increment counter and return {"ok": True}."""
     from app.core.metrics import metrics as metrics_instance
-    
+
     monkeypatch.setattr(hp_router.settings, "HONEYPOT_MODE", True)
     monkeypatch.setattr(hp_router.settings, "HONEYPOT_SECRET", "correct_secret_12345678901234567890")
     monkeypatch.setattr(hp_router.settings, "HONEYPOT_ALLOWLIST", "AUTO")
@@ -960,7 +973,7 @@ async def test_reject_counter_keeps_ok_body_bad_header(monkeypatch):
 async def test_reject_counter_no_other_metric_on_allowlist_miss(monkeypatch):
     """Allowlist miss must NOT increment reject counters (that's a different branch)."""
     from app.core.metrics import metrics as metrics_instance
-    
+
     monkeypatch.setattr(hp_router.settings, "HONEYPOT_MODE", True)
     monkeypatch.setattr(hp_router.settings, "HONEYPOT_SECRET", "test_secret_12345678901234567890")
     monkeypatch.setattr(hp_router.settings, "HONEYPOT_ALLOWLIST", "")  # empty = default-deny

@@ -163,6 +163,12 @@ def test_canary_status_survives_audit_query_failure(monkeypatch):
     def boom(*_args, **_kwargs):
         raise RuntimeError("private")
 
+    from app.core.config import settings
+
+    # _canary_status short-circuits to "disabled" when no canary is configured;
+    # CI has no CANARY_CREDENTIAL_ID, local .env does. Pin it so the audit
+    # failure path is actually exercised everywhere.
+    monkeypatch.setattr(settings, "CANARY_CREDENTIAL_ID", "canary-test-id", raising=False)
     monkeypatch.setattr(health, "_latest_audit_row", boom)
     assert health._canary_status(datetime.now(UTC)) == {
         "status": "unknown",
@@ -176,9 +182,9 @@ def test_canary_status_survives_audit_query_failure(monkeypatch):
 
 def test_operational_alert_true_when_count_exceeds_threshold(monkeypatch):
     """When a reason count >= threshold, alert is True and status is degraded."""
-    from app.api.routers.health import _failure_summary
-    from app.core.config import settings
     from datetime import UTC, datetime
+
+    from app.api.routers.health import _failure_summary
 
     # The function looks for details.reason, not metadata.reason
     # Broadcast failures: count by reason in details
@@ -204,8 +210,9 @@ def test_operational_alert_true_when_count_exceeds_threshold(monkeypatch):
 
 def test_operational_alert_false_when_count_below_threshold(monkeypatch):
     """When a reason count < threshold, alert is False."""
-    from app.api.routers.health import _failure_summary
     from datetime import UTC, datetime
+
+    from app.api.routers.health import _failure_summary
 
     # 4 empty_content < threshold 5
     monkeypatch.setattr(health, "_recent_audit_rows", lambda event, since: [
