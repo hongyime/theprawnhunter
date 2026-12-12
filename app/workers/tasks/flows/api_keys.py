@@ -1,5 +1,7 @@
 """Daily third-party credential health check with transition-only alerts."""
 
+import contextlib
+
 from app.workers.celery_app import _run_sync  # noqa: E402
 
 from .common import *
@@ -38,10 +40,8 @@ async def _api_key_health_async() -> str:
             previous = None
         current = "ok" if row["ok"] else "fail"
         if previous != current:
-            try:
+            with contextlib.suppress(Exception):  # noqa: BLE001
                 redis_client.setex(key, API_KEY_STATE_TTL_SECONDS, current)
-            except Exception:  # noqa: BLE001
-                pass
             if current == "fail" or previous == "fail":
                 transitions.append((row, current))
 

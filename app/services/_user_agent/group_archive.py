@@ -1,5 +1,6 @@
 """User-agent group and archive operations."""
 
+import contextlib
 import logging
 
 from app.core.redis_srv import redis_srv  # noqa: E402
@@ -877,10 +878,8 @@ class UserAgentGroupArchive:
             return None
         finally:
             if client is not None:
-                try:
+                with contextlib.suppress(Exception):  # noqa: BLE001
                     await client.disconnect()
-                except Exception:  # noqa: BLE001
-                    pass
 
     @staticmethod
     def _can_send_anonymously(entity, rights) -> bool:
@@ -938,10 +937,8 @@ class UserAgentGroupArchive:
                 logger.debug(f"[UserAgent] sender probe skipped {path}: {type(error).__name__}")
             finally:
                 if client is not None:
-                    try:
+                    with contextlib.suppress(Exception):  # noqa: BLE001
                         await client.disconnect()
-                    except Exception:  # noqa: BLE001
-                        pass
 
         try:
             import json
@@ -984,10 +981,8 @@ class UserAgentGroupArchive:
             return None
         finally:
             if client is not None:
-                try:
+                with contextlib.suppress(Exception):  # noqa: BLE001
                     await client.disconnect()
-                except Exception:  # noqa: BLE001
-                    pass
 
     async def delete_old_messages(
         self,

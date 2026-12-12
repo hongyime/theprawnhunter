@@ -6,6 +6,8 @@ granted, including anonymous posting, so new sessions behave exactly like the
 existing ones.
 """
 
+import contextlib
+
 from app.workers.celery_app import _run_sync  # noqa: E402
 
 from .common import *
@@ -77,10 +79,8 @@ async def _session_profiles() -> list[dict]:
         except Exception as error:  # noqa: BLE001
             logger.debug(f"[SessionAdmins] probe skipped {path[-24:]}: {type(error).__name__}")
         finally:
-            try:
+            with contextlib.suppress(Exception):  # noqa: BLE001
                 await client.disconnect()
-            except Exception:  # noqa: BLE001
-                pass
     return profiles
 
 
@@ -139,10 +139,8 @@ async def _ensure_session_admins_async() -> str:
                     f"{type(error).__name__} {str(error)[:80]}"
                 )
             finally:
-                try:
+                with contextlib.suppress(Exception):  # noqa: BLE001
                     await client.disconnect()
-                except Exception:  # noqa: BLE001
-                    pass
 
         logger.info(f"[SessionAdmins] promoted={promoted} already={already} failed={failed}")
         return f"session_admins:promoted={promoted},already={already},failed={failed}"

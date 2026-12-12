@@ -1,5 +1,6 @@
 """Broadcast flow task definitions."""
 
+import contextlib
 from datetime import datetime, timedelta
 
 from app.services.honeypot_rendering import render_honeypot_broadcast
@@ -497,12 +498,10 @@ async def _mark_broadcast_failure(
     previous_error = msg.get("broadcast_error")
     previous_session_cooldown_waits = 0
     if isinstance(previous_error, dict):
-        try:
+        with contextlib.suppress(TypeError, ValueError):
             previous_session_cooldown_waits = max(
                 0, int(previous_error.get("session_cooldown_waits") or 0)
             )
-        except (TypeError, ValueError):
-            pass
     session_cooldown_waits = previous_session_cooldown_waits + int(session_unavailable)
     # Session cooldowns are not failed delivery attempts. Preserve the normal
     # failure count so this transient condition cannot exhaust the retry budget.

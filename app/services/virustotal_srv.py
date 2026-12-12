@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import contextlib
 import json
 from datetime import UTC, datetime
 
@@ -116,10 +117,8 @@ class VirusTotalService:
         client = self._client()
         if client is None:
             return
-        try:
+        with contextlib.suppress(Exception):  # noqa: BLE001
             client.setex(f"vt:cache:{kind}:{value}", CACHE_TTL_SECONDS, json.dumps(verdict))
-        except Exception:  # noqa: BLE001
-            pass
 
     async def _fetch(self, kind: str, value: str) -> dict | None:
         if not self.enabled:
@@ -158,10 +157,8 @@ class VirusTotalService:
         client = self._client()
         if client is None:
             return
-        try:
+        with contextlib.suppress(Exception):  # noqa: BLE001
             client.setex(RETRY_AFTER_KEY, max(30, int(float(retry_after))), "1")
-        except Exception:  # noqa: BLE001
-            pass
 
     async def domain_report(self, domain: str) -> dict | None:
         return await self._fetch("domains", domain)

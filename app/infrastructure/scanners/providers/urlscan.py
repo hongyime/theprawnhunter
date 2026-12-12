@@ -2,7 +2,6 @@
 
 from ..common import *
 
-
 _URLSCAN_RESERVED = '+-=&|><!(){}[]^"~*?:\\/'
 
 

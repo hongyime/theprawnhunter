@@ -43,10 +43,8 @@ def _track_background_task(task: asyncio.Task) -> asyncio.Task:
 async def _auto_delete_msg(msg, delay=AUTO_DELETE_SECONDS):
     """Delete a sent Telegram message after delay seconds."""
     await asyncio.sleep(delay)
-    try:
+    with contextlib.suppress(Exception):
         await msg.delete()
-    except Exception:
-        pass
 
 async def _reply_and_delete(update, text, delay=AUTO_DELETE_SECONDS, **kwargs):
     """Reply to a message and schedule auto-deletion."""
@@ -66,8 +64,8 @@ async def _send_and_delete(bot, chat_id, text, delay=AUTO_DELETE_SECONDS, **kwar
     _track_background_task(asyncio.create_task(_auto_delete_msg(sent, delay)))
     return sent
 
-from telethon import TelegramClient
-from telethon.errors import SessionPasswordNeededError
+from telethon import TelegramClient  # noqa: E402
+from telethon.errors import SessionPasswordNeededError  # noqa: E402
 
 BOT_LISTENER_SOURCE_FILE = os.path.abspath(os.path.join(os.path.dirname(__file__), "../bot_listener.py"))
 
