@@ -400,7 +400,6 @@ async def reset_circuit_breaker(service: str):
 # Hardcoded daily budget per scanner. Populate via env if these ever need to
 # vary per deployment; today they're stable across environments.
 _QUOTA_LIMITS: dict[str, int] = {
-    "shodan": 100,
     "netlas": 50,
     "github": 5000,
     "urlscan": 100,

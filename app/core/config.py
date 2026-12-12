@@ -197,7 +197,6 @@ class Settings(BaseSettings):
     TELEGRAM_API_HASH: str
 
     # OSINT KeysAPI Keys
-    SHODAN_KEY: str | None = None
     FOFA_EMAIL: str | None = None
     FOFA_KEY: str | None = None
     URLSCAN_KEY: str | None = None

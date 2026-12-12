@@ -65,7 +65,6 @@ async def _cluster_c2_operators_logic() -> dict:
         logger.warning("[C2Clusters] persistent finding upsert failed: %s", exc)
 
     by_san: dict = defaultdict(list)
-    by_org: dict = defaultdict(list)
     by_hostname: dict = defaultdict(list)
 
     for row in res.data or []:
@@ -84,10 +83,6 @@ async def _cluster_c2_operators_logic() -> dict:
                 by_san[san].append(row.get("bot_username") or "?")
                 break
 
-        for _ip, info in (probe.get("shodan") or {}).items():
-            if isinstance(info, dict) and info.get("org"):
-                by_org[info["org"]].append(row.get("bot_username") or "?")
-
         if hostname:
             by_hostname[hostname].append(row.get("bot_username") or "?")
 
@@ -100,10 +95,6 @@ async def _cluster_c2_operators_logic() -> dict:
     lines.append("**Top TLS SAN wildcards (hosted-service tenants):**")
     for san, count in _top(by_san):
         lines.append(f"• `{san}` × {count}")
-    lines.append("")
-    lines.append("**Top Shodan orgs (network providers):**")
-    for org, count in _top(by_org):
-        lines.append(f"• {org} × {count}")
     lines.append("")
     lines.append("**Top hostnames (same C2 operator, many bots):**")
     for host, count in _top(by_hostname):
@@ -118,7 +109,6 @@ async def _cluster_c2_operators_logic() -> dict:
     return {
         "status": "ok",
         "san_clusters": len([k for k, v in by_san.items() if len(v) >= 2]),
-        "org_clusters": len([k for k, v in by_org.items() if len(v) >= 2]),
         "hostname_clusters": len([k for k, v in by_hostname.items() if len(v) >= 2]),
         "findings_upserted": finding_count,
     }

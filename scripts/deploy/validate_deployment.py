@@ -34,7 +34,6 @@ def test_service_imports():
         from app.services.broadcaster_srv import (
             BroadcasterService,  # noqa: F401 — validating import
         )
-        from app.services.scanners import ShodanService  # noqa: F401 — validating import
         from app.services.scraper_srv import ScraperService  # noqa: F401 — validating import
         print("   ✅ All service imports successful")
         return True
@@ -54,9 +53,6 @@ def test_task_imports():
         )
         from app.workers.tasks.flows.scrape import (
             enrich_credential,  # noqa: F401 — validating import
-        )
-        from app.workers.tasks.scanners.providers.shodan import (
-            scan_shodan,  # noqa: F401 — validating import
         )
         print("   ✅ All task imports successful")
         return True

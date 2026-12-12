@@ -26,7 +26,6 @@ from app.workers.tasks.scanners.providers.rentry import *
 from app.workers.tasks.scanners.providers.replit import *
 from app.workers.tasks.scanners.providers.searchcode import *
 from app.workers.tasks.scanners.providers.searxng import *
-from app.workers.tasks.scanners.providers.shodan import *
 from app.workers.tasks.scanners.providers.sourcegraph import *
 from app.workers.tasks.scanners.providers.telegram_search import *
 from app.workers.tasks.scanners.providers.urlscan import *

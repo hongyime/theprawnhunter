@@ -13,6 +13,19 @@ GITHUB_CODE_SEARCH_GAP_MS = 6100
 GITHUB_CODE_SEARCH_LAST_REQUEST_KEY = "scanner:github:search:last-request-ms"
 GITHUB_CODE_SEARCH_PAUSE_KEY = "scanner:github:search:pause-until-ms"
 
+
+def _code_search_token_count() -> int:
+    pool = getattr(settings, "GITHUB_TOKENS", None)
+    if pool:
+        tokens = [token.strip() for token in pool.split(",") if token.strip()]
+        if tokens:
+            return len(tokens)
+    return 1 if (getattr(settings, "GITHUB_TOKEN", None) or "").strip() else 1
+
+
+def _code_search_gap_ms() -> int:
+    return max(1, GITHUB_CODE_SEARCH_GAP_MS // _code_search_token_count())
+
 _CLAIM_CODE_SEARCH_SLOT_SCRIPT = """
 local clock = redis.call('TIME')
 local now = tonumber(clock[1]) * 1000 + math.floor(tonumber(clock[2]) / 1000)
@@ -90,7 +103,7 @@ class GithubService:
                         2,
                         GITHUB_CODE_SEARCH_LAST_REQUEST_KEY,
                         GITHUB_CODE_SEARCH_PAUSE_KEY,
-                        GITHUB_CODE_SEARCH_GAP_MS,
+                        _code_search_gap_ms(),
                     )
                 )
             except Exception as error:

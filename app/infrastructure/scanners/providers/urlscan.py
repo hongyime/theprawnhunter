@@ -3,6 +3,18 @@
 from ..common import *
 
 
+_URLSCAN_RESERVED = '+-=&|><!(){}[]^"~*?:\\/'
+
+
+def _escape_urlscan_query_value(value: str) -> str:
+    escaped = value.replace("\\", "\\\\")
+    for char in _URLSCAN_RESERVED:
+        if char == "\\":
+            continue
+        escaped = escaped.replace(char, "\\" + char)
+    return escaped
+
+
 class UrlScanError(RuntimeError):
     """A URLScan search failed and should be tried again later."""
 
@@ -158,7 +170,7 @@ class UrlScanService:
             )
             return UrlScanResults()
 
-        api_query = f"page.url:*{query}*"
+        api_query = f"page.url:*{_escape_urlscan_query_value(query)}*"
         if country_code:
             api_query = f'({api_query}) AND page.country:"{country_code}"'
         headers = {"API-Key": self.api_key, "Content-Type": "application/json"}

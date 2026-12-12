@@ -11,7 +11,7 @@ _WEBHOOK_PROBE_BODY_PREVIEW_BYTES = 500
 _WEBHOOK_PROBE_STALE_HOURS = 24
 
 async def _probe_webhook_url(url: str) -> dict:
-    """Passive probe: DNS + HTTP GET + TLS cert + web recon + Shodan. Returns fingerprint dict.
+    """Passive probe: DNS + HTTP GET + TLS cert + web recon. Returns fingerprint dict.
 
     Best-effort — any single sub-probe failure is caught and recorded in the
     result rather than raising. We probe untrusted C2 endpoints so cert
@@ -170,10 +170,6 @@ async def _probe_webhook_url(url: str) -> dict:
                 base = f"{base}:{port}"
             result["web_recon"] = await _probe_web_recon(base)
 
-        # Shodan enrichment — pivot each IP to open ports, banners, tags
-        ips = result.get("ip_addresses") or []
-        if ips and getattr(settings, "SHODAN_KEY", None):
-            result["shodan"] = await _probe_shodan_ips(ips[:5])
     except Exception as outer:
         result["error"] = f"{type(outer).__name__}: {str(outer)[:300]}"
     return result
@@ -307,62 +303,6 @@ async def _probe_web_recon(base_url: str) -> dict:
 
     return findings
 
-async def _probe_shodan_ips(ips: list[str]) -> dict:
-    """Look up each IP via Shodan REST concurrently — returns per-IP summary."""
-    per_ip: dict[str, dict] = {}
-    api_key = settings.SHODAN_KEY
-
-    async def _lookup(client: httpx.AsyncClient, ip: str) -> tuple[str, dict]:
-        try:
-            r = await client.get(
-                f"https://api.shodan.io/shodan/host/{ip}",
-                params={"key": api_key, "minify": "true"},
-            )
-            if r.status_code == 200:
-                d = r.json()
-                return ip, {
-                    "org": d.get("org"),
-                    "isp": d.get("isp"),
-                    "asn": d.get("asn"),
-                    "country_code": d.get("country_code"),
-                    "city": d.get("city"),
-                    "hostnames": (d.get("hostnames") or [])[:8],
-                    "ports": d.get("ports") or [],
-                    "tags": d.get("tags") or [],
-                    "vulns": (d.get("vulns") or [])[:10],
-                    "last_update": d.get("last_update"),
-                }
-            if r.status_code == 404:
-                return ip, {"status": "not_indexed"}
-            if r.status_code == 401:
-                return ip, {"error": "shodan_key_unauthorized"}
-            return ip, {"error": f"http_{r.status_code}"}
-        except httpx.TimeoutException:
-            return ip, {"error": "timeout"}
-        except Exception as e:
-            return ip, {"error": f"{type(e).__name__}: {str(e)[:100]}"}
-
-    async with httpx.AsyncClient(timeout=8.0) as client:
-        results = await asyncio.gather(
-            *(_lookup(client, ip) for ip in ips), return_exceptions=True
-        )
-        # If any lookup returned an unauthorized-key marker, short-circuit the
-        # rest of the display since the key won't authorize follow-ups either.
-        unauthorized = False
-        for item in results:
-            if isinstance(item, BaseException):
-                continue
-            ip, entry = item
-            per_ip[ip] = entry
-            if entry.get("error") == "shodan_key_unauthorized":
-                unauthorized = True
-        if unauthorized:
-            # Preserve prior semantics: mark remaining un-probed IPs implicitly
-            # by leaving them out of per_ip. asyncio.gather already fired them,
-            # so this is just a no-op documentation note.
-            pass
-    return per_ip
-
 @app.task(name="flow.probe_webhooks")
 def probe_webhooks(max_per_run: int = 50, force: bool = False):
     """Probe captured webhook URLs — passive DNS + HTTP + TLS fingerprint."""
@@ -426,9 +366,6 @@ async def _probe_webhooks_logic(max_per_run: int, force: bool = False) -> dict:
                     "server": (probe.get("http_headers") or {}).get("server"),
                     "ip_addresses": probe.get("ip_addresses"),
                     "tls_issuer": probe.get("tls_issuer"),
-                    "shodan_orgs": [
-                        v.get("org") for v in (probe.get("shodan") or {}).values() if isinstance(v, dict) and v.get("org")
-                    ] or None,
                     "error": probe.get("error") or probe.get("http_error"),
                 },
                 success=probe.get("http_status") is not None,
@@ -441,10 +378,6 @@ async def _probe_webhooks_logic(max_per_run: int, force: bool = False) -> dict:
                 "server": (probe.get("http_headers") or {}).get("server"),
                 "ip": (probe.get("ip_addresses") or [None])[0],
                 "tls_issuer": probe.get("tls_issuer"),
-                "shodan_first": next(
-                    (v for v in (probe.get("shodan") or {}).values() if isinstance(v, dict) and v.get("org")),
-                    None,
-                ),
                 "http_err": probe.get("http_error"),
                 "dns_err": probe.get("dns_error"),
             }
@@ -591,7 +524,7 @@ async def _pin_webhook_url_logic(
     if bot_username or bot_id:
         lines.append(f"Bot: @{bot_username or '?'} ({bot_id or '?'})")
 
-    # Enrich with probe forensics (TLS issuer, Shodan orgs, hostnames) if available
+    # Enrich with probe forensics (TLS issuer, hostnames) if available
     probe = meta.get("webhook_probe") if isinstance(meta, dict) else None
     if isinstance(probe, dict):
         tls_issuer = probe.get("tls_issuer")
@@ -607,22 +540,6 @@ async def _pin_webhook_url_logic(
         ip_addresses = probe.get("ip_addresses") or []
         if ip_addresses:
             lines.append(f"- ips: {', '.join(ip_addresses[:4])}")
-
-        shodan = probe.get("shodan") or {}
-        if isinstance(shodan, dict):
-            orgs = set()
-            open_ports = set()
-            for _ip, info in shodan.items():
-                if isinstance(info, dict):
-                    if info.get("org"):
-                        orgs.add(str(info["org"]))
-                    for p in info.get("ports", []) or []:
-                        open_ports.add(str(p))
-            if orgs:
-                lines.append(f"- shodan_orgs: {', '.join(sorted(orgs))}")
-            if open_ports:
-                sorted_ports = sorted(open_ports, key=lambda x: int(x) if x.isdigit() else 99999)
-                lines.append(f"- open_ports: {', '.join(sorted_ports[:12])}")
 
         web_recon = probe.get("web_recon") or {}
         if isinstance(web_recon, dict):

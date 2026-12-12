@@ -10,6 +10,10 @@ from app.domain.tokens import sweep_text_for_tokens
 from ..common import *
 
 
+def _error_text(error: BaseException) -> str:
+    return f"{type(error).__name__}: {error!r}"
+
+
 @dataclass
 class WaybackScanBatch:
     matches: list[dict[str, Any]] = field(default_factory=list)
@@ -147,11 +151,11 @@ class WaybackService:
             except Exception as error:
                 if attempt < self.MAX_RETRIES:
                     wait = self.REQUEST_PAUSE * (2 ** (attempt - 1))
-                    logger.warning("[Wayback] Search %r failed (%s); waiting %.1fs before try %d/%d.", query, error, wait, attempt + 1, self.MAX_RETRIES)
+                    logger.warning("[Wayback] Search %r failed (%s); waiting %.1fs before try %d/%d.", query, _error_text(error), wait, attempt + 1, self.MAX_RETRIES)
                     await asyncio.sleep(wait)
                     continue
                 batch.failures += 1
-                logger.error("[Wayback] Search %r failed after %d tries (%s); it will repeat next scan.", query, self.MAX_RETRIES, error)
+                logger.error("[Wayback] Search %r failed after %d tries (%s); it will repeat next scan.", query, self.MAX_RETRIES, _error_text(error))
                 return None, False
 
             if response.status_code in (403, 429):
@@ -210,9 +214,9 @@ class WaybackService:
                 failures += 1
                 if failures < self.MAX_RETRIES and requests < request_budget:
                     next_wait = self.REQUEST_PAUSE * failures
-                    logger.warning("[Wayback] Snapshot %s (%s, search %r) failed (%s); wait %.1fs and retry.", timestamp, original, query, error, next_wait)
+                    logger.warning("[Wayback] Snapshot %s (%s, search %r) failed (%s); wait %.1fs and retry.", timestamp, original, query, _error_text(error), next_wait)
                     continue
-                logger.error("[Wayback] Snapshot %s (%s, search %r) failed (%s); keep it for next scan.", timestamp, original, query, error)
+                logger.error("[Wayback] Snapshot %s (%s, search %r) failed (%s); keep it for next scan.", timestamp, original, query, _error_text(error))
                 return None, requests, False, True
 
             if response.status_code in (403, 429):

@@ -91,7 +91,7 @@ class SearchOut(BaseModel):
     degraded: str | None = None
 
 class ScanRequest(BaseModel):
-    source: str = "shodan"
+    source: str = "github"
     query: str
 
 class StatsOut(BaseModel):

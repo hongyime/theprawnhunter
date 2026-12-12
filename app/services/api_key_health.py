@@ -63,18 +63,6 @@ async def check_exa(client: httpx.AsyncClient) -> list[dict]:
     return [{"provider": "exa", "ok": response.status_code == 200, "detail": f"HTTP {response.status_code}"}]
 
 
-async def check_shodan(client: httpx.AsyncClient) -> list[dict]:
-    key = getattr(settings, "SHODAN_KEY", None)
-    if not key:
-        return [{"provider": "shodan", "ok": False, "detail": "not configured"}]
-    response = await _get(client, f"https://api.shodan.io/api-info?key={key}")
-    detail = "ok"
-    if response.status_code == 200:
-        data = response.json()
-        detail = f"query credits {data.get('query_credits')}"
-    return [{"provider": "shodan", "ok": response.status_code == 200, "detail": detail}]
-
-
 async def check_netlas(client: httpx.AsyncClient) -> list[dict]:
     results = []
     for name in ("NETLAS_API_KEY_1", "NETLAS_API_KEY_2"):
@@ -156,7 +144,6 @@ async def check_bitbucket(client: httpx.AsyncClient) -> list[dict]:
 CHECKS = (
     check_github,
     check_exa,
-    check_shodan,
     check_netlas,
     check_urlscan,
     check_postman,

@@ -78,8 +78,8 @@ class MetricsCollector:
         Decorator to track function execution metrics.
 
         Example:
-            @metrics.track("scan_shodan")
-            def scan_shodan():
+            @metrics.track("scan_github")
+            def scan_github():
                 # ... code ...
         """
         def decorator(func):

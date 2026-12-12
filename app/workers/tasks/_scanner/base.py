@@ -35,7 +35,7 @@ async def _run_scanner(
     Generic scanner coroutine.
 
     Args:
-        label:           Display name for logs, e.g. "Shodan".
+        label:           Display name for logs, e.g. "GitHub".
         search_fn:       Async callable. Called as:
                            - search_fn(q) if queries provided (query-loop)
                            - search_fn()  if queries is None (single-call)

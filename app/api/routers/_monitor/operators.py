@@ -10,7 +10,6 @@ def get_c2_operators(limit: int = 20):
 
     Clusters captured webhook URLs by:
     - Root TLS SAN pattern (e.g. *.up.railway.app, *.onrender.com)
-    - Shodan organization (from IP resolution)
     - URL path pattern (e.g. /hook/{id}/*, /webhook/bot/*)
     - Hostname base (e.g. ssh.inkognit.org for :port variants)
 
@@ -34,7 +33,6 @@ def get_c2_operators(limit: int = 20):
 
     # Multi-dimensional clustering
     by_san: dict = defaultdict(list)
-    by_org: dict = defaultdict(list)
     by_hostname: dict = defaultdict(list)
     by_path_pattern: dict = defaultdict(list)
 
@@ -62,15 +60,6 @@ def get_c2_operators(limit: int = 20):
             if san.startswith("*."):
                 by_san[san].append({"bot": bot_username, "url": url})
                 break  # first wildcard is enough
-
-        # By Shodan org
-        shodan = probe.get("shodan") or {}
-        orgs = set()
-        for _ip, info in shodan.items():
-            if isinstance(info, dict) and info.get("org"):
-                orgs.add(str(info["org"]))
-        for org in orgs:
-            by_org[org].append({"bot": bot_username, "url": url})
 
         # By hostname (strip port)
         if hostname:
@@ -100,7 +89,6 @@ def get_c2_operators(limit: int = 20):
     return {
         "total_webhook_rows": len(res.data or []),
         "clusters_by_tls_san": _rank(by_san, limit),
-        "clusters_by_shodan_org": _rank(by_org, limit),
         "clusters_by_hostname": _rank(by_hostname, limit),
         "clusters_by_url_path_pattern": _rank(by_path_pattern, limit),
     }

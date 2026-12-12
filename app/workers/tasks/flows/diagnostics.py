@@ -429,7 +429,7 @@ async def _pin_general_readme_logic() -> dict:
         "\n"
         "**What we do**\n"
         "• Scan 13+ public data sources for leaked bot tokens\n"
-        "• Passively fingerprint any third-party C2 (TLS, Shodan, web recon)\n"
+        "• Passively fingerprint any third-party C2 (TLS, web recon)\n"
         "• Delete third-party webhooks and poll updates ourselves\n"
         "• Broadcast captured messages to per-bot topics here\n"
         "\n"

@@ -66,7 +66,6 @@ _SOURCE_TRUST: dict[str, int] = {
     "pypi": 95,
     "docker": 85,
     "huggingface": 80,
-    "shodan": 60,
     "grepapp": 60,
     "fofa": 55,
     "netlas": 55,

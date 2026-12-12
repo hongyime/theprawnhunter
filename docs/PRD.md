@@ -100,7 +100,7 @@ The Prawn Hunter is a self-hosted OSINT pipeline that discovers exposed Telegram
 | Findings / analyst insight queue | `app/services/findings.py`, `flow_tasks.produce_findings` | Implemented | `findings`, `finding_evidence` tables; priority-first |
 | Finding alert policies | `app/services/finding_alerts.py` | Implemented | Policy-gated; `FINDING_ALERTS_ENABLED=False` default |
 | Entity graph | `app/services/entities.py`, `flow_tasks.build_entity_graph` | Implemented | `entities`, `entity_edges`, `engagement_events` tables |
-| C2 operator clustering | `flow_tasks.cluster_c2_operators` | Implemented | Groups bots by shared webhook host / Shodan org |
+| C2 operator clustering | `flow_tasks.cluster_c2_operators` | Implemented | Groups bots by shared webhook host |
 | CSV token import | `app/workers/tasks/import_tasks.py` | Implemented | `.done` breadcrumb; atomic `.pending` claim |
 | Admin bot commands | `app/services/bot_listener.py` | Implemented | `/status`, `/pause`, `/resume`, `/restart`, `/bots`, `/starthunter`, `/telemetry`, `/getfile`, `/backfill` |
 | Telethon account login (`/starthunter`) | `bot_listener.py:ConversationHandler` | Implemented | 3-step interactive; 180 s timeout; orphan session sweep |

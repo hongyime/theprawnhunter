@@ -1,6 +1,6 @@
 # The Prawn Hunter
 
-A self-hosted OSINT pipeline that discovers exposed Telegram Bot API tokens across 21 public data sources, validates each against the live Telegram API, harvests accessible chat history via Telethon and the Bot API, and delivers findings to a private Telegram supergroup organised as per-bot forum topics. Delivered as a lean single-stack Docker Compose project — 4 always-on core services (API, combined worker, scheduler, Redis) plus optional bot, Flower, and dashboard behind Compose profiles — backed by Supabase managed PostgreSQL and Redis. A read-only analyst dashboard is hosted at `theprawnhunter.vercel.app`.
+A self-hosted OSINT pipeline that discovers exposed Telegram Bot API tokens across public data sources, validates each against the live Telegram API, harvests accessible chat history via Telethon and the Bot API, and delivers findings to a private Telegram supergroup organised as per-bot forum topics. Delivered as a lean single-stack Docker Compose project — 4 always-on core services (API, combined worker, scheduler, Redis) plus optional bot, Flower, and dashboard behind Compose profiles — backed by Supabase managed PostgreSQL and Redis. A read-only analyst dashboard is hosted at `theprawnhunter.vercel.app`.
 
 ---
 
@@ -166,7 +166,6 @@ All degrade gracefully when absent.
 
 | Variable | Scanner |
 |---|---|
-| `SHODAN_KEY` | Shodan |
 | `FOFA_EMAIL` + `FOFA_KEY` | FOFA (paid plan only) |
 | `URLSCAN_KEY` | URLScan.io |
 | `GITHUB_TOKEN` or `GITHUB_TOKENS` | GitHub Code Search + Gists (comma-separated pool) |

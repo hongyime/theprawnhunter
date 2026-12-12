@@ -14,7 +14,6 @@ from app.services.scanners import (
     ExaService,
     FofaService,
     GithubService,
-    ShodanService,
     SourcegraphService,
     UrlScanService,
     WaybackService,
@@ -38,8 +37,6 @@ from app.workers.tasks.flow_tasks import (  # Import for triggering and DB
 logger = logging.getLogger("scanner.tasks")
 
 logger.setLevel(logging.INFO)
-
-shodan = ShodanService()
 
 github = GithubService()
 
@@ -221,8 +218,6 @@ from app.workers.tasks._scanner.base import _run_scanner  # noqa: E402 — inten
 from app.workers.tasks._scanner.queries import (  # noqa: F401, E402
     FOFA_DEFAULT_QUERIES,
     NETLAS_QUERIES,
-    SHODAN_DEFAULT_QUERIES,
-    _shodan_body_query,
 )
 
-__all__ = ['BitbucketService', 'CommonCrawlService', 'ExaService', 'FOFA_DEFAULT_QUERIES', 'FofaService', 'GithubGistService', 'GithubService', 'GoogleSearchService', 'GrepAppService', 'MAX_ERRORS_BUFFER', 'NETLAS_QUERIES', 'NetlasService', 'PostmanService', 'PublicWwwService', 'ReplitService', 'SHODAN_DEFAULT_QUERIES', 'SearchcodeService', 'ShodanService', 'SourcegraphService', 'UTC', 'UrlScanService', 'WaybackService', '_calculate_hash', '_cb', '_is_own_bot_token', '_run_scanner', '_run_sync', '_save_credentials', '_save_credentials_async', '_send_log_async', '_shodan_body_query', '_token_already_validated', 'app', 'asyncio', 'bitbucket_srv', 'commoncrawl_srv', 'contextlib', 'db', 'exa_srv', 'fofa', 'gist_srv', 'github', 'google_srv', 'grepapp_srv', 'hashlib', 'logger', 'logging', 'netlas_srv', 'os', 'postman_srv', 'publicwww_srv', 'random', 're', 'redis_client', 'replit_srv', 'searchcode_srv', 'settings', 'shodan', 'sourcegraph_srv', 'time', 'urlscan', 'wayback_srv']
+__all__ = ['BitbucketService', 'CommonCrawlService', 'ExaService', 'FOFA_DEFAULT_QUERIES', 'FofaService', 'GithubGistService', 'GithubService', 'GoogleSearchService', 'GrepAppService', 'MAX_ERRORS_BUFFER', 'NETLAS_QUERIES', 'NetlasService', 'PostmanService', 'PublicWwwService', 'ReplitService', 'SearchcodeService', 'SourcegraphService', 'UTC', 'UrlScanService', 'WaybackService', '_calculate_hash', '_cb', '_is_own_bot_token', '_run_scanner', '_run_sync', '_save_credentials', '_save_credentials_async', '_send_log_async', '_token_already_validated', 'app', 'asyncio', 'bitbucket_srv', 'commoncrawl_srv', 'contextlib', 'db', 'exa_srv', 'fofa', 'gist_srv', 'github', 'google_srv', 'grepapp_srv', 'hashlib', 'logger', 'logging', 'netlas_srv', 'os', 'postman_srv', 'publicwww_srv', 'random', 're', 'redis_client', 'replit_srv', 'searchcode_srv', 'settings', 'sourcegraph_srv', 'time', 'urlscan', 'wayback_srv']

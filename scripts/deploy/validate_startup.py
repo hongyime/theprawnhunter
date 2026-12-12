@@ -110,7 +110,6 @@ def validate_optional_services():
     fofa_api_configured = bool(settings.FOFA_KEY and settings.FOFA_EMAIL)
 
     services = [
-        ("Shodan", bool(settings.SHODAN_KEY), "Configured", "Not configured"),
         ("URLScan", bool(settings.URLSCAN_KEY), "Configured", "Not configured"),
         (
             "GitHub",

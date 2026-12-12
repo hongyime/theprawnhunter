@@ -71,13 +71,13 @@ class CircuitBreaker:
 
     Example:
         breaker = CircuitBreaker(
-            name="shodan_api",
+            name="github_api",
             failure_threshold=5,
             recovery_timeout=60
         )
 
         @breaker.call
-        def fetch_shodan():
+        def fetch_github():
             # ... API call ...
     """
 
@@ -307,9 +307,8 @@ class CircuitBreakerError(Exception):
 # Global circuit breakers for external services
 # Thresholds match PRD §6.2: failure_threshold=5, recovery_timeout=60s (BUG-016)
 _circuit_breakers = {
-    "shodan": CircuitBreaker("shodan", failure_threshold=5, recovery_timeout=60),
-    "urlscan": CircuitBreaker("urlscan", failure_threshold=5, recovery_timeout=60),
     "github": CircuitBreaker("github", failure_threshold=5, recovery_timeout=60),
+    "urlscan": CircuitBreaker("urlscan", failure_threshold=5, recovery_timeout=60),
     "fofa": CircuitBreaker("fofa", failure_threshold=5, recovery_timeout=60),
 }
 

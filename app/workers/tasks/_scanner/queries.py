@@ -2,81 +2,14 @@
 Scanner query constants — extracted from scanner_tasks.py.
 
 Public API (re-exported via scanner_tasks.py):
-    _shodan_body_query(anchor, extra)
-    SHODAN_DEFAULT_QUERIES
     FOFA_DEFAULT_QUERIES
     NETLAS_QUERIES
 """
 
-def _shodan_body_query(anchor: str, extra: str = "") -> str:
-    """Build a Shodan body query with standard exclusion filters and status check.
-
-    Centralises the exclusion-filter suffix so it cannot be omitted from new entries.
-    Every query produced by this helper contains both exclusion strings and http.status:200.
-    """
-    parts = [anchor]
-    if extra:
-        parts.append(extra)
-    parts += ['-http.body:"telegram.org"', '-http.body:"github.com"', "http.status:200"]
-    return " ".join(parts)
-
-
-# ── Shodan default query list ─────────────────────────────────────────────────
-# Replaces the inline default_queries construction in _scan_shodan_async.
-# Ordered by tier: Tier 1 (standalone fingerprints), Tier 2 (C2 payload variants),
-# Tier 3 (malware keywords), then legacy http.html:/http.title: entries.
-SHODAN_DEFAULT_QUERIES = [
-    # ── Tier 1: Standalone Telegram fingerprint queries ───────────────────
-    'http.headers:"X-Telegram-Bot-Api"',
-    'http.body:"api.telegram.org/bot" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"http://t.me/bot" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"https://t.me" http.body:"/start" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    # ── Tier 2: C2 payload queries (anchored to api.telegram.org/bot) ─────
-    'http.body:"api.telegram.org/bot" http.body:"/start payload=" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start token=" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start cmd=" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start c2=" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start key=" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start id=" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start /bin/bash" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start /powershell" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start download" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start /exec" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start /run" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start /invoke" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start /script" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start http://" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start https://" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    # ── Tier 3: Malware keyword queries (anchored to api.telegram.org/bot) ─
-    'http.body:"api.telegram.org/bot" http.body:"malware" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"rat" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"remote access" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"spyware" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"stealer" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"keylogger" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"c2 server" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"command and control" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"exploit" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"bypass" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"inject" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"persistence" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"privilege escalation" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    # ── Legacy http.html: / http.title: entries (retained unchanged) ──────
-    'http.html:"api.telegram.org/bot"',
-    'http.html:"bot_token"',
-    'http.html:"TELEGRAM_BOT_TOKEN"',
-    'http.html:"TELEGRAM_TOKEN"',
-    'http.html:"Telegram Bot"',
-    'http.html:"https://api.telegram.org"',
-    'http.title:"Telegram Bot"',
-    'http.title:"Telegram Login"',
-]
-
-
 # ── FOFA default query list ───────────────────────────────────────────────────
 # Replaces the inline COMMON_QUERIES construction in _scan_fofa_async.
 # Ordered by tier: existing entries first, then Tier 1 t.me, Tier 2 C2 payloads, Tier 3 malware.
-# FOFA does not support negation in the same way as Shodan/Netlas; exclusions are omitted.
+# FOFA does not support negation in the same way as Netlas; exclusions are omitted.
 FOFA_DEFAULT_QUERIES = [
     # ── Tier 1: Direct structural matches (highest yield) ─────────────────
     # These anchor on the actual API path, not keyword soup.

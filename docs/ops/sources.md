@@ -28,7 +28,6 @@ upstream is unavailable. Ingestion narrows; the pipeline keeps running.
 
 | Key | Used by | Check |
 |---|---|---|
-| `SHODAN_KEY` | Shodan | credits visible in `--only shodan` output |
 | `EXA_API_KEY(_2/_3)` | Exa + PyPI discovery | rotates across keys |
 | `NETLAS_API_KEY_1/_2` | Netlas | daily budget, per-key limits |
 | `URLSCAN_KEY` | URLScan | 1000/day search quota |

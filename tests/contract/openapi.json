@@ -1348,7 +1348,7 @@
             "type": "string"
           },
           "source": {
-            "default": "shodan",
+            "default": "github",
             "title": "Source",
             "type": "string"
           }
@@ -3194,7 +3194,7 @@
     },
     "/monitor/operators": {
       "get": {
-        "description": "Third-party operator identification via webhook fingerprints.\n\nClusters captured webhook URLs by:\n- Root TLS SAN pattern (e.g. *.up.railway.app, *.onrender.com)\n- Shodan organization (from IP resolution)\n- URL path pattern (e.g. /hook/{id}/*, /webhook/bot/*)\n- Hostname base (e.g. ssh.inkognit.org for :port variants)\n\nReturns clusters ranked by member bot count \u2014 largest cluster = most\nprolific third-party operator.",
+        "description": "Third-party operator identification via webhook fingerprints.\n\nClusters captured webhook URLs by:\n- Root TLS SAN pattern (e.g. *.up.railway.app, *.onrender.com)\n- URL path pattern (e.g. /hook/{id}/*, /webhook/bot/*)\n- Hostname base (e.g. ssh.inkognit.org for :port variants)\n\nReturns clusters ranked by member bot count \u2014 largest cluster = most\nprolific third-party operator.",
         "operationId": "get_c2_operators_monitor_operators_get",
         "parameters": [
           {
@@ -4096,7 +4096,7 @@
     },
     "/scan/trigger": {
       "post": {
-        "description": "Manually trigger an OSINT scan task.\nRequires X-Monitor-Key header (enforced via router dependency).\nValid sources: shodan, fofa, github, urlscan, sourcegraph, searchcode",
+        "description": "Manually trigger an OSINT scan task.\nRequires X-Monitor-Key header (enforced via router dependency).\nValid sources: fofa, github, urlscan, sourcegraph, searchcode",
         "operationId": "trigger_scan_scan_trigger_post",
         "parameters": [
           {
