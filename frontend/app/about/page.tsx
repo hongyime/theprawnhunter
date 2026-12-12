@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "About · The Prawn Hunter",
@@ -137,18 +138,18 @@ export default function AboutPage() {
             <span className="hidden rounded bg-slate-200 px-1.5 py-0.5 font-mono text-xs font-bold uppercase tracking-[0.16em] text-slate-600 md:inline">
               Operator console
             </span>
-            <a
+            <Link
               href="/"
               className="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Back to the app
-            </a>
-            <a
+            </Link>
+            <Link
               href="/signin"
               className="inline-flex items-center justify-center rounded-md bg-accent px-2.5 py-1.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Sign in
-            </a>
+            </Link>
           </div>
         </div>
       </header>
