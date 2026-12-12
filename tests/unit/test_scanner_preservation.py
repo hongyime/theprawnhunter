@@ -26,7 +26,7 @@ _SCANNER_TASK_PATHS = [
         os.path.dirname(__file__), "..", "..", "app", "workers", "tasks", "scanners",
         "providers", provider
     )
-    for provider in ("shodan.py", "fofa.py", "netlas.py")
+    for provider in ("fofa.py", "netlas.py")
 ]
 _QUERIES_PATH = os.path.join(
     os.path.dirname(__file__), "..", "..", "app", "workers", "tasks", "_scanner", "queries.py"
@@ -64,10 +64,6 @@ def _extract_single_quoted_strings(block: str) -> list:
     return [m.group(1) for m in re.finditer(r"'([^']+)'", block)]
 
 
-def _extract_c2_queries(src: str) -> list:
-    """Extract the C2_QUERIES list from _scan_shodan_c2_async."""
-    block = _extract_bracket_block(src, "C2_QUERIES = [")
-    return _extract_single_quoted_strings(block)
 
 
 def _extract_netlas_queries(src: str) -> list:
@@ -109,18 +105,6 @@ def _extract_fofa_queries(src: str) -> list:
     return _extract_single_quoted_strings(fofa_block)
 
 
-def _get_shodan_query_list(src: str, query: str) -> list:
-    """
-    Simulate what _scan_shodan_async does with a caller-supplied query.
-    The logic is: `queries = [query] if query else default_queries`
-    Returns [query] for any non-None, non-empty query.
-    """
-    # Verify the pass-through pattern exists in source
-    assert "queries = [query] if query else" in src, (
-        "Could not find caller pass-through pattern in _scan_shodan_async. "
-        "Expected: `queries = [query] if query else ...`"
-    )
-    return [query]
 
 
 def _get_fofa_query_list(src: str, query: str) -> list:
@@ -157,7 +141,6 @@ def _get_netlas_query_list(src: str, query: str) -> list:
 # extraction helpers cover the split source layout.
 _scanner_src = "\n".join(_read_source(path) for path in _SCANNER_TASK_PATHS)
 _scanner_src += "\n" + _read_source(_QUERIES_PATH)
-_c2_queries = _extract_c2_queries(_scanner_src)
 _netlas_queries = _extract_netlas_queries(_scanner_src)
 _fofa_queries = _extract_fofa_queries(_scanner_src)
 
@@ -168,40 +151,7 @@ _fofa_queries = _extract_fofa_queries(_scanner_src)
 # After the fix, all of these must still be present (additions only).
 # ===========================================================================
 
-# All 29 entries in C2_QUERIES (updated to reflect fixed strings with exclusion filters).
-# The fix adds -http.body:"telegram.org" -http.body:"github.com" to all http.body: entries.
-# Preservation means all keywords/payloads are still present — no entries removed.
-PRE_FIX_C2_QUERIES = [
-    'http.headers:"X-Telegram-Bot-Api"',
-    'http.body:"api.telegram.org/bot" http.body:"malware" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"rat" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"remote access" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"spyware" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"stealer" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"keylogger" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"c2 server" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"command and control" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"exploit" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"bypass" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"inject" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"persistence" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"privilege escalation" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start payload=" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start token=" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start cmd=" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start c2=" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start key=" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start id=" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start /bin/bash" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start /powershell" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start download" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start /exec" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start /run" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start /invoke" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start /script" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start http://" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-    'http.body:"api.telegram.org/bot" http.body:"/start https://" -http.body:"telegram.org" -http.body:"github.com" http.status:200',
-]
+
 
 # All entries in NETLAS_QUERIES (updated to reflect fixed strings with exclusion filters).
 # The fix adds NOT http.body:"telegram.org" NOT http.body:"github.com" to all http.body: entries
@@ -280,22 +230,6 @@ class TestCallerQueryPassThrough:
 
     @given(q=_non_empty_query)
     @h_settings(max_examples=100)
-    def test_shodan_uses_exactly_caller_query(self, q):
-        """
-        For any non-empty query string q, _scan_shodan_async uses exactly [q]
-        as its query list when query=q is supplied.
-
-        **Validates: Requirements 3.1**
-        """
-        result = _get_shodan_query_list(_scanner_src, q)
-        assert result == [q], (
-            f"Shodan did not use caller-supplied query as sole entry.\n"
-            f"Expected: [{q!r}]\n"
-            f"Got: {result}"
-        )
-
-    @given(q=_non_empty_query)
-    @h_settings(max_examples=100)
     def test_fofa_uses_exactly_caller_query(self, q):
         """
         For any non-empty query string q, _scan_fofa_async uses exactly [q]
@@ -326,16 +260,6 @@ class TestCallerQueryPassThrough:
             f"Got: {result}"
         )
 
-    def test_shodan_pass_through_with_concrete_query(self):
-        """
-        Concrete example: _scan_shodan_async with query='my_custom_query'
-        uses exactly ['my_custom_query'].
-
-        **Validates: Requirements 3.1**
-        """
-        result = _get_shodan_query_list(_scanner_src, "my_custom_query")
-        assert result == ["my_custom_query"]
-
     def test_fofa_pass_through_with_concrete_query(self):
         """
         Concrete example: _scan_fofa_async with query='my_custom_query'
@@ -355,74 +279,6 @@ class TestCallerQueryPassThrough:
         """
         result = _get_netlas_query_list(_scanner_src, "my_custom_query")
         assert result == ["my_custom_query"]
-
-
-# ===========================================================================
-# Property 2b: No Existing C2_QUERIES Entries Removed (Requirements 3.2)
-#
-# All pre-fix C2_QUERIES entries must still be present in the (possibly fixed)
-# C2_QUERIES list. The fix is additive only — no removals.
-#
-# Validates: Requirements 3.2
-# ===========================================================================
-
-
-class TestC2QueriesPreservation:
-    """
-    Example-based tests asserting all pre-fix C2_QUERIES entries are still present.
-
-    **Validates: Requirements 3.2**
-    """
-
-    def test_all_pre_fix_c2_entries_present(self):
-        """
-        All entries observed in C2_QUERIES before the fix must still be present
-        after the fix. The fix is additive only — no entries may be removed.
-
-        **Validates: Requirements 3.2**
-        """
-        missing = [e for e in PRE_FIX_C2_QUERIES if e not in _c2_queries]
-        assert not missing, (
-            "The following pre-fix C2_QUERIES entries are missing from the current list:\n"
-            + "\n".join(f"  - {e!r}" for e in missing)
-            + f"\n\nCurrent C2_QUERIES ({len(_c2_queries)} entries):\n"
-            + "\n".join(f"  - {e!r}" for e in _c2_queries)
-        )
-
-    def test_c2_header_entry_preserved(self):
-        """The header-based entry must be preserved."""
-        assert 'http.headers:"X-Telegram-Bot-Api"' in _c2_queries
-
-    def test_c2_malware_entries_preserved(self):
-        """All 13 malware keyword entries must be preserved."""
-        malware_keywords = [
-            "malware", "rat", "remote access", "spyware", "stealer", "keylogger",
-            "c2 server", "command and control", "exploit", "bypass", "inject",
-            "persistence", "privilege escalation",
-        ]
-        missing = [
-            kw for kw in malware_keywords
-            if not any(kw in q for q in _c2_queries)
-        ]
-        assert not missing, (
-            f"C2_QUERIES missing malware keyword entries: {missing}"
-        )
-
-    def test_c2_start_payload_entries_preserved(self):
-        """All /start payload entries that were present pre-fix must be preserved."""
-        pre_fix_payloads = [
-            "/start payload=", "/start token=", "/start cmd=", "/start c2=",
-            "/start key=", "/start id=", "/start /bin/bash", "/start /powershell",
-            "/start download", "/start /exec", "/start /run", "/start /invoke",
-            "/start /script", "/start http://", "/start https://",
-        ]
-        missing = [
-            p for p in pre_fix_payloads
-            if not any(p in q for q in _c2_queries)
-        ]
-        assert not missing, (
-            f"C2_QUERIES missing /start payload entries: {missing}"
-        )
 
 
 # ===========================================================================

@@ -92,7 +92,7 @@ PROTECTED_ENDPOINTS = [
     ("GET",  "/health/quotas"),
     ("GET",  "/health/bot-pool"),
     ("GET",  "/health/circuit-breakers"),
-    ("POST", "/health/circuit-breakers/shodan/reset"),
+    ("POST", "/health/circuit-breakers/github/reset"),
     ("GET",  "/media/00000000-0000-0000-0000-000000000000"),
 ]
 

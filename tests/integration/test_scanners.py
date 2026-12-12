@@ -59,7 +59,7 @@ async def test_all_configured_scanners_are_reachable(monkeypatch):
     monkeypatch.setattr("app.workers.tasks.scanners.common._save_credentials_async", save_credentials)
     for provider in (
         "bitbucket", "fofa", "github", "github_gist", "google", "grepapp",
-        "netlas", "publicwww", "shodan", "urlscan",
+        "netlas", "publicwww", "urlscan",
     ):
         module = f"app.workers.tasks.scanners.providers.{provider}"
         monkeypatch.setattr(f"{module}.redis_client", redis_client)
@@ -99,12 +99,6 @@ async def test_all_configured_scanners_are_reachable(monkeypatch):
             lambda: scanner_tasks._scan_fofa_async(None, 'body="api.telegram.org/bot"'),
             45,
         ),
-        (
-            "Shodan",
-            lambda: scanner_tasks._scan_shodan_async('http.html:"api.telegram.org/bot"'),
-            45,
-        ),
-        ("Shodan C2", scanner_tasks._scan_shodan_c2_async, 45),
         ("Netlas", scanner_tasks._scan_netlas_async, 45),
     ]
 

@@ -353,3 +353,9 @@ async def test_default_search_keeps_list_return_for_username_pivot(monkeypatch):
     assert isinstance(results, list) and results[0]["token"] == TOKEN
     assert snapshot_id not in redis.hashes[service.PENDING_KEY]
     assert f"wayback:seen:{snapshot_id}" in redis.values
+
+
+def test_error_text_includes_exception_type_and_repr():
+    error = ValueError("boom")
+
+    assert wayback_provider._error_text(error) == "ValueError: ValueError('boom')"

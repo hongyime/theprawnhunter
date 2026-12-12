@@ -658,3 +658,13 @@ async def test_github_scanner_waits_and_stops_after_rate_limit(monkeypatch, requ
     assert redis_client.retry_queries == {query_a}
     assert sleeps == [3.0]
     assert "Waiting 3.0s, then stopping this scan" in caplog.text
+
+
+def test_github_code_search_gap_scales_with_configured_token_pool(monkeypatch):
+    from app.infrastructure.scanners.providers import github as github_provider
+
+    monkeypatch.setattr(github_provider.settings, "GITHUB_TOKENS", "one,two,three,four,five", raising=False)
+    monkeypatch.setattr(github_provider.settings, "GITHUB_TOKEN", "", raising=False)
+
+    assert github_provider._code_search_token_count() == 5
+    assert github_provider._code_search_gap_ms() == 1220

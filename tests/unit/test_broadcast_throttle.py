@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from app.workers.tasks.flows import broadcast as b
 
 
@@ -42,3 +44,38 @@ def test_restricted_sender_count_survives_redis_errors(monkeypatch):
     b._SENDER_HEALTH_CACHE.update(checked_at=0.0, restricted=42.0)
 
     assert b._restricted_sender_count(ttl_seconds=0) == 42
+
+
+@pytest.mark.asyncio
+async def test_max_parallel_scales_to_bot_count_and_configured_floor(monkeypatch):
+    captured = {}
+
+    class _Semaphore:
+        def __init__(self, value):
+            captured["value"] = value
+
+    class _Broadcaster:
+        bot_tokens = ["one", "two", "three"]
+
+    async def _fetch_pending_broadcast_messages(_size, _now_iso):
+        return [{"id": "m1", "credential_id": "c1"}]
+
+    async def _gather(*coros, return_exceptions=False):
+        for coro in coros:
+            coro.close()
+        return []
+
+    monkeypatch.setenv("BROADCAST_MAX_PARALLEL_TOPICS", "1")
+    monkeypatch.setattr(b.settings, "ENABLE_RAW_MESSAGE_BROADCAST", True)
+    monkeypatch.setattr(b.settings, "MONITOR_GROUP_ID", 1)
+    monkeypatch.setattr(b, "get_broadcaster", lambda: _Broadcaster())
+    monkeypatch.setattr(b, "_fetch_pending_broadcast_messages", _fetch_pending_broadcast_messages)
+    monkeypatch.setattr(b, "_restricted_sender_count", lambda: 0)
+    monkeypatch.setattr(b.asyncio, "Semaphore", _Semaphore)
+    monkeypatch.setattr(b.asyncio, "gather", _gather)
+    monkeypatch.setattr(b.redis_client, "get", lambda _key: None)
+    monkeypatch.setattr(b.redis_client, "setex", lambda *_args, **_kwargs: None)
+
+    await b._broadcast_logic()
+
+    assert captured["value"] == 3

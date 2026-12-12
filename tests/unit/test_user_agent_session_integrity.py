@@ -38,3 +38,19 @@ def test_valid_telethon_session_remains_discoverable(tmp_path):
 
     assert _is_session_file_healthy(str(session)) is True
     assert session.exists()
+
+
+def test_lock_owner_is_rebuilt_after_fork(monkeypatch):
+    from app.services.user_agent_srv import user_agent
+
+    monkeypatch.setattr(user_agent, "_lock_owner", "parent-owner")
+    monkeypatch.setattr(user_agent, "_lock_owner_pid", 111)
+    monkeypatch.setattr(
+        "app.services._user_agent.session_lifecycle.os.getpid", lambda: 222
+    )
+
+    user_agent._ensure_process_lock_owner()
+
+    assert user_agent._lock_owner != "parent-owner"
+    assert ":222:" in user_agent._lock_owner
+    assert user_agent._lock_owner_pid == 222

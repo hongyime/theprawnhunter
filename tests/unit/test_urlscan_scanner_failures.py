@@ -90,6 +90,18 @@ def query_records(redis):
     }
 
 
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("api.telegram.org/bot", r"api.telegram.org\/bot"),
+        ("https://api.telegram.org", r"https\:\/\/api.telegram.org"),
+        ("x*y?z", r"x\*y\?z"),
+    ],
+)
+def test_urlscan_reserved_characters_are_escaped(value, expected):
+    assert urlscan_provider._escape_urlscan_query_value(value) == expected
+
+
 @pytest.mark.asyncio
 async def test_provider_down_saves_search_and_retries_it_on_next_scan(
     monkeypatch, urlscan_env, caplog
@@ -251,7 +263,7 @@ async def test_one_search_failure_does_not_stop_other_searches(monkeypatch, urls
     def handler(request):
         query = request.url.params["q"]
         queries.append(query)
-        if query == "page.url:*api.telegram.org/bot*":
+        if query == r"page.url:*api.telegram.org\/bot*":
             return reply(request, 401, {"error": "bad key"})
         return reply(request, payload={"results": []})
 
@@ -261,7 +273,7 @@ async def test_one_search_failure_does_not_stop_other_searches(monkeypatch, urls
     result = await urlscan_tasks._scan_urlscan_async()
 
     assert len(queries) == 6
-    assert "page.url:*api.telegram.org/bot*" in queries
+    assert r"page.url:*api.telegram.org\/bot*" in queries
     assert len(set(queries)) == 6
     assert query_records(redis) == {"api.telegram.org/bot"}
     assert "continuing with the other searches" in caplog.text

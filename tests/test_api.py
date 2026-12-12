@@ -186,7 +186,7 @@ def test_monitor_stats_fallback_uses_narrow_counts(monkeypatch):
 def test_trigger_scan(mock_send_task, client):
     mock_task = type("obj", (object,), {"id": "task-123"})
     mock_send_task.return_value = mock_task
-    payload = {"source": "shodan", "query": "telegram"}
+    payload = {"source": "github", "query": "telegram"}
     response = client.post("/scan/trigger", json=payload, headers=AUTH)
     assert response.status_code == 200
     assert response.json()["task_id"] == "task-123"

@@ -27,7 +27,7 @@ _SCANNER_TASK_PATHS = [
         os.path.dirname(__file__), "..", "..", "app", "workers", "tasks", "scanners",
         "providers", provider
     )
-    for provider in ("shodan.py", "fofa.py", "netlas.py")
+    for provider in ("fofa.py", "netlas.py")
 ]
 _QUERIES_PATH = os.path.join(
     os.path.dirname(__file__), "..", "..", "app", "workers", "tasks", "_scanner", "queries.py"
@@ -45,75 +45,8 @@ def _read_source(path: str) -> str:
         return fh.read()
 
 
-def _extract_shodan_default_queries(src: str) -> list[str]:
-    """
-    Extract the inline `default_queries` list from `_scan_shodan_async`.
-    After the fix this will be `SHODAN_DEFAULT_QUERIES`; before the fix it is
-    built inline.  We collect every string literal that ends up in the list.
-    """
-    queries: list[str] = []
-
-    # 1. Collect the COMMON_QUERIES strings used to build http.html: entries
-    common_match = re.search(
-        r"COMMON_QUERIES\s*=\s*\[(.*?)\]",
-        src,
-        re.DOTALL,
-    )
-    if common_match:
-        for m in re.finditer(r'"([^"]+)"', common_match.group(1)):
-            queries.append(f'http.html:"{m.group(1)}"')
-
-    # 2. Collect the extend() / literal entries in default_queries
-    # Find the block between `default_queries = [` and the matching `]`
-    dq_start = src.find("default_queries = [")
-    if dq_start == -1:
-        # Post-fix: look for SHODAN_DEFAULT_QUERIES module-level constant
-        dq_start = src.find("SHODAN_DEFAULT_QUERIES = [")
-    if dq_start != -1:
-        # Walk forward to find the closing bracket at the same nesting level
-        depth = 0
-        i = src.index("[", dq_start)
-        block_start = i
-        while i < len(src):
-            if src[i] == "[":
-                depth += 1
-            elif src[i] == "]":
-                depth -= 1
-                if depth == 0:
-                    break
-            i += 1
-        block = src[block_start : i + 1]
-        for m in re.finditer(r"'([^']+)'", block):
-            queries.append(m.group(1))
-
-    # 3. Collect entries added via default_queries.extend([...])
-    for extend_match in re.finditer(
-        r"default_queries\.extend\(\s*\[(.*?)\]\s*\)", src, re.DOTALL
-    ):
-        for m in re.finditer(r"'([^']+)'", extend_match.group(1)):
-            queries.append(m.group(1))
-
-    return queries
 
 
-def _extract_c2_queries(src: str) -> list[str]:
-    """Extract the C2_QUERIES list from `_scan_shodan_c2_async`."""
-    # Find C2_QUERIES = [ ... ]
-    start = src.find("C2_QUERIES = [")
-    if start == -1:
-        return []
-    depth = 0
-    i = src.index("[", start)
-    while i < len(src):
-        if src[i] == "[":
-            depth += 1
-        elif src[i] == "]":
-            depth -= 1
-            if depth == 0:
-                break
-        i += 1
-    block = src[start : i + 1]
-    return [m.group(1) for m in re.finditer(r"'([^']+)'", block)]
 
 
 def _extract_netlas_queries(src: str) -> list[str]:
@@ -188,8 +121,6 @@ _scanner_src += "\n" + _read_source(_QUERIES_PATH)
 _js_src = _read_source(_BACKGROUND_JS_PATH)
 
 
-_shodan_default = _extract_shodan_default_queries(_scanner_src)
-_c2_queries = _extract_c2_queries(_scanner_src)
 _netlas_queries = _extract_netlas_queries(_scanner_src)
 _fofa_queries = _extract_fofa_queries(_scanner_src)
 _base_query_template = _extract_base_query_template(_js_src)
@@ -199,201 +130,6 @@ _base_query_template = _extract_base_query_template(_js_src)
 # TIER DEFINITIONS
 # ===========================================================================
 
-TIER1_SHODAN = [
-    'http.headers:"X-Telegram-Bot-Api"',
-    # body queries — checked by substring presence
-    'http.body:"api.telegram.org/bot"',
-    'http.body:"http://t.me/bot"',
-    'http.body:"https://t.me"',  # combined with /start
-]
-
-TIER2_PAYLOADS = [
-    "payload=",
-    "token=",
-    "cmd=",
-    "c2=",
-    "key=",
-    "id=",
-    "/bin/bash",
-    "/powershell",
-    "download",
-    "/exec",
-    "/run",
-    "/invoke",
-    "/script",
-    "http://",
-    "https://",
-]
-
-TIER3_KEYWORDS = [
-    "malware",
-    "rat",
-    "remote access",
-    "spyware",
-    "stealer",
-    "keylogger",
-    "c2 server",
-    "command and control",
-    "exploit",
-    "bypass",
-    "inject",
-    "persistence",
-    "privilege escalation",
-]
-
-
-# ===========================================================================
-# SHODAN GENERAL — default_queries / SHODAN_DEFAULT_QUERIES
-# ===========================================================================
-
-
-class TestShodanDefaultQueries:
-    """Validates: Requirements 1.1–1.6 / 2.1–2.5"""
-
-    def test_tier1_header_entry_present(self):
-        """Tier 1: X-Telegram-Bot-Api header query must be an independent entry."""
-        assert any(
-            'http.headers:"X-Telegram-Bot-Api"' in q for q in _shodan_default
-        ), (
-            "MISSING Tier 1 entry: 'http.headers:\"X-Telegram-Bot-Api\"' not found in "
-            f"Shodan default queries.\nCurrent list: {_shodan_default}"
-        )
-
-    def test_tier1_body_api_telegram_entry_present(self):
-        """Tier 1: api.telegram.org/bot body query must be an independent entry."""
-        assert any(
-            'http.body:"api.telegram.org/bot"' in q and "/start" not in q and "malware" not in q
-            for q in _shodan_default
-        ), (
-            "MISSING Tier 1 entry: standalone 'http.body:\"api.telegram.org/bot\"' not found "
-            f"(must not be joined with /start or malware).\nCurrent list: {_shodan_default}"
-        )
-
-    def test_tier1_body_tme_http_entry_present(self):
-        """Tier 1: http://t.me/bot body query must be present."""
-        assert any('http.body:"http://t.me/bot"' in q for q in _shodan_default), (
-            "MISSING Tier 1 entry: 'http.body:\"http://t.me/bot\"' not found in "
-            f"Shodan default queries.\nCurrent list: {_shodan_default}"
-        )
-
-    def test_tier1_body_tme_https_with_start_entry_present(self):
-        """Tier 1: https://t.me + /start body query must be present."""
-        assert any(
-            'http.body:"https://t.me"' in q and 'http.body:"/start"' in q
-            for q in _shodan_default
-        ), (
-            "MISSING Tier 1 entry: combined 'http.body:\"https://t.me\"' + "
-            "'http.body:\"/start\"' not found in Shodan default queries.\n"
-            f"Current list: {_shodan_default}"
-        )
-
-    def test_tier2_all_payload_variants_present(self):
-        """Tier 2: all 15 /start payload variants must be independent entries."""
-        missing = []
-        for payload in TIER2_PAYLOADS:
-            found = any(
-                "api.telegram.org/bot" in q and f"/start {payload}" in q
-                for q in _shodan_default
-            )
-            if not found:
-                missing.append(payload)
-        assert not missing, (
-            f"MISSING Tier 2 entries in Shodan default queries for payloads: {missing}\n"
-            f"Current list: {_shodan_default}"
-        )
-
-    def test_tier3_all_keywords_present(self):
-        """Tier 3: all 13 malware keywords must be independent entries."""
-        missing = []
-        for kw in TIER3_KEYWORDS:
-            found = any(
-                "api.telegram.org/bot" in q and kw in q
-                for q in _shodan_default
-            )
-            if not found:
-                missing.append(kw)
-        assert not missing, (
-            f"MISSING Tier 3 entries in Shodan default queries for keywords: {missing}\n"
-            f"Current list: {_shodan_default}"
-        )
-
-    def test_all_body_queries_have_status_200(self):
-        """Every http.body: entry must include http.status:200."""
-        bad = [
-            q for q in _shodan_default
-            if "http.body:" in q and "http.status:200" not in q
-        ]
-        assert not bad, (
-            "Shodan default queries missing http.status:200 on body entries:\n"
-            + "\n".join(f"  - {q}" for q in bad)
-        )
-
-    def test_all_body_queries_have_exclusion_filter_telegram(self):
-        """Every http.body: entry must include -http.body:\"telegram.org\"."""
-        bad = [
-            q for q in _shodan_default
-            if "http.body:" in q and '-http.body:"telegram.org"' not in q
-        ]
-        assert not bad, (
-            "Shodan default queries missing -http.body:\"telegram.org\" exclusion:\n"
-            + "\n".join(f"  - {q}" for q in bad)
-        )
-
-    def test_all_body_queries_have_exclusion_filter_github(self):
-        """Every http.body: entry must include -http.body:\"github.com\"."""
-        bad = [
-            q for q in _shodan_default
-            if "http.body:" in q and '-http.body:"github.com"' not in q
-        ]
-        assert not bad, (
-            "Shodan default queries missing -http.body:\"github.com\" exclusion:\n"
-            + "\n".join(f"  - {q}" for q in bad)
-        )
-
-
-# ===========================================================================
-# SHODAN C2 — C2_QUERIES
-# ===========================================================================
-
-
-class TestC2Queries:
-    """Validates: Requirements 1.7–1.8 / 2.6–2.7"""
-
-    def test_start_key_entry_present(self):
-        """/start key= must be present in C2_QUERIES."""
-        assert any("/start key=" in q for q in _c2_queries), (
-            "MISSING: '/start key=' not found in C2_QUERIES.\n"
-            f"Current C2_QUERIES: {_c2_queries}"
-        )
-
-    def test_start_id_entry_present(self):
-        """/start id= must be present in C2_QUERIES."""
-        assert any("/start id=" in q for q in _c2_queries), (
-            "MISSING: '/start id=' not found in C2_QUERIES.\n"
-            f"Current C2_QUERIES: {_c2_queries}"
-        )
-
-    def test_all_body_queries_have_exclusion_filter_telegram(self):
-        """Every http.body: entry in C2_QUERIES must include -http.body:\"telegram.org\"."""
-        bad = [
-            q for q in _c2_queries
-            if "http.body:" in q and '-http.body:"telegram.org"' not in q
-        ]
-        assert not bad, (
-            "C2_QUERIES body entries missing -http.body:\"telegram.org\" exclusion:\n"
-            + "\n".join(f"  - {q}" for q in bad)
-        )
-
-    def test_all_body_queries_have_exclusion_filter_github(self):
-        """Every http.body: entry in C2_QUERIES must include -http.body:\"github.com\"."""
-        bad = [
-            q for q in _c2_queries
-            if "http.body:" in q and '-http.body:"github.com"' not in q
-        ]
-        assert not bad, (
-            "C2_QUERIES body entries missing -http.body:\"github.com\" exclusion:\n"
-            + "\n".join(f"  - {q}" for q in bad)
-        )
 
 
 # ===========================================================================
