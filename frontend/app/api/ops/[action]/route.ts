@@ -155,7 +155,7 @@ export async function POST(
       return proxy(action, { service });
     }
     const { source, query } = body as { source?: unknown; query?: unknown };
-    const sources = ["shodan", "fofa", "github", "urlscan", "sourcegraph", "searchcode"];
+    const sources = ["fofa", "github", "urlscan", "sourcegraph", "searchcode"];
     if (typeof source !== "string" || !sources.includes(source) || typeof query !== "string" || !query.trim()) return errorResponse("invalid scan request", 400, "invalid_body");
     return proxy(action, { source, query: query.trim() });
   }

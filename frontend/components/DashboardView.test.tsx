@@ -26,9 +26,9 @@ type QueryResult = {
 const EMPTY_RESULT: QueryResult = { data: [], error: null };
 
 const CAPTURES: CaptureRow[] = [
-  { day: "2026-10-20", source: "shodan", credentials: 3, messages: 10 },
+  { day: "2026-10-20", source: "github", credentials: 3, messages: 10 },
   { day: "2026-10-21", source: "github", credentials: 2, messages: 5 },
-  { day: "2026-10-21", source: "shodan", credentials: 1, messages: 2 },
+  { day: "2026-10-21", source: "github", credentials: 1, messages: 2 },
 ];
 
 const VOLUMES: VolumeRow[] = [
@@ -59,7 +59,7 @@ const FIXTURE: Record<string, QueryResult> = {
 const BUG_FIXTURE: Record<string, QueryResult> = {
   metrics_capture_daily: {
     data: [
-      { day: "2026-10-20", source: "shodan", credentials: 140, messages: 140 },
+      { day: "2026-10-20", source: "github", credentials: 140, messages: 140 },
       { day: "2026-10-21", source: "github", credentials: 7, messages: 7 },
     ],
     error: null,
@@ -83,7 +83,7 @@ const BUG_FIXTURE: Record<string, QueryResult> = {
 
 const ZERO_FIXTURE: Record<string, QueryResult> = {
   metrics_capture_daily: {
-    data: [{ day: "2026-10-20", source: "shodan", credentials: 0, messages: 0 }],
+    data: [{ day: "2026-10-20", source: "github", credentials: 0, messages: 0 }],
     error: null,
   },
   metrics_message_volume_daily: {

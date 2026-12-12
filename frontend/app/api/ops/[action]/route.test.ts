@@ -152,7 +152,7 @@ describe("/api/ops/[action]", () => {
     const response = await POST(
       authedRequest("http://dashboard.test/api/ops/scan", {
         method: "POST",
-        body: JSON.stringify({ source: "shodan", query: "telegram" }),
+        body: JSON.stringify({ source: "github", query: "telegram" }),
       }),
       context("scan"),
     );
@@ -160,14 +160,14 @@ describe("/api/ops/[action]", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("http://api.test/scan/trigger");
     expect(init.headers["X-Monitor-Key"]).toBe("server-only-secret");
-    expect(init.body).toBe(JSON.stringify({ source: "shodan", query: "telegram" }));
+    expect(init.body).toBe(JSON.stringify({ source: "github", query: "telegram" }));
   });
 
   it("rejects blank manual scan queries before proxying", async () => {
     const response = await POST(
       authedRequest("http://dashboard.test/api/ops/scan", {
         method: "POST",
-        body: JSON.stringify({ source: "shodan", query: "  " }),
+        body: JSON.stringify({ source: "github", query: "  " }),
       }),
       context("scan"),
     );

@@ -42,7 +42,7 @@ const ROWS: SidebarCredential[] = [
   {
     id: "11111111-1111-1111-1111-111111111111",
     created_at: "2026-10-01T00:00:00Z",
-    source: "shodan",
+    source: "github",
     status: "active",
     collection_yield_score: 0.9,
     chat_member_count: 1200,
