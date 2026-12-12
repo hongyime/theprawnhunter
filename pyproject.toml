@@ -38,6 +38,8 @@ ignore = [
     "E501",   # Line too long (handled by formatter)
     "B008",   # Do not perform function calls in argument defaults
     "N812",   # Lowercase imported as non-lowercase (for TYPE_PATTERN etc)
+    "F403",   # Star imports are the established intra-package pattern
+    "F405",   # (see above; full star-import rewrite is a tracked non-goal)
 ]
 
 # Allow autofix for specific rules
@@ -48,7 +50,7 @@ unfixable = []
 # Ignore import errors in __init__.py
 "__init__.py" = ["F401"]
 # Allow print in scripts
-"scripts/*.py" = ["T201"]
+"scripts/*.py" = ["T201", "E402"]  # E402: sys.path bootstrap before app imports
 "tests/*.py" = ["T201"]
 
 [tool.ruff.format]
