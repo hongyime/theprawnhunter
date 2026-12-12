@@ -756,12 +756,15 @@ async def _broadcast_logic():
     # messages stay sequential (Telegram flood-wait is per-chat/topic), but up
     # to BROADCAST_MAX_PARALLEL_TOPICS distinct topics run concurrently. The
     # bot pool has itertools.cycle rotation, so effective concurrency is bounded
-    # by min(MAX_PARALLEL_TOPICS, len(bot_pool)).
+    # by min(MAX_PARALLEL_TOPICS, len(bot_pool)); MAX_PARALLEL_TOPICS auto-scales
+    # upward to match len(bot_pool) when monitor bots are added.
     #
     # On single-bot deployments (MONITOR_BOT_TOKEN=<one>) set
     # BROADCAST_MAX_PARALLEL_TOPICS=1 so we stay serial and avoid tripping
     # per-bot flood_wait. The adaptive delay below handles the pacing.
-    _max_parallel = int(os.getenv("BROADCAST_MAX_PARALLEL_TOPICS", 5))
+    _configured_parallel = int(os.getenv("BROADCAST_MAX_PARALLEL_TOPICS", 5))
+    _bot_count = max(1, len(getattr(broadcaster, "bot_tokens", []) or []))
+    _max_parallel = max(1, _configured_parallel, _bot_count)
     _base_delay = float(os.getenv("BROADCAST_INTER_MESSAGE_DELAY_SECONDS", 0.5))
     _topic_semaphore = asyncio.Semaphore(_max_parallel)
 
@@ -1063,7 +1066,7 @@ async def _broadcast_logic():
                                     logger.error(f"    ❌ Failed after topic recreation: {retry_e}")
                                     await _mark_broadcast_failure(msg, retry_e, claim_token=claim_time)
                             else:
-                                logger.error(f"    ❌ Send failed: {e}")
+                                logger.error(f"    ❌ Send failed [{type(e).__name__}]: {e!r}")
                                 await _mark_broadcast_failure(msg, e, claim_token=claim_time)
 
                     if send_success:

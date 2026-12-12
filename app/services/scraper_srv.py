@@ -630,7 +630,13 @@ class ScraperService:
 
                 return await user_agent.get_history(chat_id, limit) or []
 
-            logger.error(f"❌ [Scraper] Telethon history error: {e}")
+            safe_error = repr(e) or type(e).__name__
+            if bot_token:
+                safe_error = safe_error.replace(bot_token, "[REDACTED]")
+            logger.error(
+                f"❌ [Scraper] Telethon history error "
+                f"(chat_id={chat_id}, type={type(e).__name__}): {safe_error}"
+            )
             raise
         return msgs
 
@@ -1081,7 +1087,12 @@ class ScraperService:
 
             return (formatted_updates, meta_dict, False)
         except Exception as e:
-            logger.error(f"❌ [Scraper] Preflight check error: {e}")
+            safe_error = repr(e) or type(e).__name__
+            if auth_token:
+                safe_error = safe_error.replace(auth_token, "[REDACTED]")
+            logger.error(
+                f"❌ [Scraper] Preflight check error (type={type(e).__name__}): {safe_error}"
+            )
             return ([], {}, False)
 
     async def _kickstart_bot(self, bot_token: str) -> int:

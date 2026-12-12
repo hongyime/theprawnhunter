@@ -140,6 +140,8 @@ async def close_unmonitorable_topic(credential_id: str) -> bool:
         since = datetime.fromisoformat(str(meta["first_unmonitorable_at"]).replace("Z", "+00:00"))
     except (KeyError, TypeError, ValueError):
         return False
+    if since.tzinfo is None:
+        since = since.replace(tzinfo=UTC)
     if datetime.now(UTC) - since < timedelta(days=30):
         return False
     topic_id = coerce_topic_id(meta)

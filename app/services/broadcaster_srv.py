@@ -526,7 +526,10 @@ class BroadcasterService:
         if media_type == "text" and not str(content or "").strip():
             raise BroadcastSendError(
                 "empty_content",
-                "Message has no text, caption, or media",
+                "Message has no text, caption, or media"
+                f" (db_id={msg_obj.get('id')}, credential_id={msg_obj.get('credential_id')}, "
+                f"telegram_msg_id={msg_obj.get('telegram_msg_id')}, media_type={media_type!r}, "
+                f"sender={sender!r})",
                 retryable=False,
             )
 
@@ -936,7 +939,7 @@ class BroadcasterService:
     def _warn_system_log_failure(self, exc: BaseException) -> None:
         warn_interval = int(getattr(settings, "TELEGRAM_LOG_FAILURE_WARN_INTERVAL_SECONDS", 60) or 0)
         if warn_interval <= 0:
-            logger.warning(f"Failed to send log: {exc}")
+            logger.warning(f"Failed to send log [{type(exc).__name__}]: {exc!r}")
             return
 
         try:
@@ -944,17 +947,17 @@ class BroadcasterService:
 
             client = redis.from_url(settings.REDIS_URL, decode_responses=True)
             if client.set("telegram:system_log:failure_warning_cooldown", "1", nx=True, ex=warn_interval):
-                logger.warning(f"Failed to send log: {exc}")
+                logger.warning(f"Failed to send log [{type(exc).__name__}]: {exc!r}")
             else:
-                logger.debug(f"Suppressed repeated Telegram log send failure: {exc}")
+                logger.debug(f"Suppressed repeated Telegram log send failure [{type(exc).__name__}]: {exc!r}")
             return
         except Exception:
             now = time.monotonic()
             if now - self._last_log_failure_warning >= warn_interval:
                 self._last_log_failure_warning = now
-                logger.warning(f"Failed to send log: {exc}")
+                logger.warning(f"Failed to send log [{type(exc).__name__}]: {exc!r}")
             else:
-                logger.debug(f"Suppressed repeated Telegram log send failure: {exc}")
+                logger.debug(f"Suppressed repeated Telegram log send failure [{type(exc).__name__}]: {exc!r}")
 
     async def _send_control_message(
         self,
@@ -993,7 +996,10 @@ class BroadcasterService:
                 logger.warning(f"⚠️ Control message bot {token[:10]}... kicked. Rotating...")
             except Exception as exc:
                 last_exc = exc
-                logger.warning(f"⚠️ Control message bot {token[:10]}... failed: {exc}")
+                logger.warning(
+                    f"⚠️ Control message bot {token[:10]}... failed "
+                    f"[{type(exc).__name__}]: {exc!r}"
+                )
 
         if last_exc is not None:
             self._warn_system_log_failure(last_exc)

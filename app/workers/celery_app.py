@@ -247,7 +247,6 @@ app.conf.update(
         "app.workers.tasks.flows.watchlist_backfill",
         "app.workers.tasks.flows.heavy",
         "app.workers.tasks.flow_tasks",  # stable import facade for existing callers
-        "app.workers.tasks.scanners.providers.shodan",
         "app.workers.tasks.scanners.providers.urlscan",
         "app.workers.tasks.scanners.providers.github",
         "app.workers.tasks.scanners.providers.fofa",
@@ -468,7 +467,7 @@ app.conf.update(
             "schedule": crontab(minute=30, hour="*/6"),  # Every 6h @ :30
         },
         # C2 operator clusters — daily @ 08:00 UTC. Ranks hosted-service
-        # tenants (railway/onrender/etc), Shodan orgs, and hostname operators.
+        # tenants (railway/onrender/etc) and hostname operators.
         "cluster-c2-operators-daily": {
             "task": "flow.cluster_c2_operators",
             "schedule": crontab(minute=0, hour=8),
@@ -549,10 +548,6 @@ app.conf.update(
         "scan-github-4hours": {
             "task": "scanner.scan_github",
             "schedule": crontab(minute=3, hour=f"*/{int(os.getenv('SCAN_INTERVAL_HOURS', 4))}"),
-        },
-        "scan-shodan-4hours": {
-            "task": "scanner.scan_shodan",
-            "schedule": crontab(minute=23, hour=f"*/{int(os.getenv('SCAN_INTERVAL_HOURS', 4))}"),
         },
         "scan-urlscan-4hours": {
             "task": "scanner.scan_urlscan",
@@ -636,10 +631,6 @@ app.conf.update(
         "scan-publicwww-12hours": {
             "task": "scanner.scan_publicwww",
             "schedule": crontab(minute=19, hour="*/12"),
-        },
-        "scan-shodan-c2-6hours": {
-            "task": "scanner.scan_shodan_c2",
-            "schedule": crontab(minute=53, hour="*/6"),
         },
         # scan-replit-12hours: DISABLED — Replit now requires Apollo persisted
         # query hashes + session cookie. Public GraphQL search no longer works.
@@ -788,7 +779,6 @@ _BEAT_EXPIRY_SECONDS: dict[str, int] = {
     "scan-searxng-2hours": 900,
     "membership-rotation-15min": 1800,
     "scan-github-4hours": 900,
-    "scan-shodan-4hours": 900,
     "scan-urlscan-4hours": 900,
     "scan-grepapp-6hours": 900,
     "scan-gist-6hours": 900,
@@ -803,7 +793,6 @@ _BEAT_EXPIRY_SECONDS: dict[str, int] = {
     "scan-searchcode-every-8-hours": 900,
     "scan-fofa-4hours": 900,
     "scan-publicwww-12hours": 1800,
-    "scan-shodan-c2-6hours": 900,
     "scan-postman-12hours": 1800,
     "scan-netlas-daily": 7200,
     "scan-npm-3hours": 900,
@@ -818,14 +807,17 @@ for _beat_name, _expires in _BEAT_EXPIRY_SECONDS.items():
 # The task's internal skip (redirect_bot_not_configured) remains as defense in depth.
 if not (settings.HONEYPOT_REDIRECT_BOT or "").strip():
     app.conf.beat_schedule.pop("honeypot-redirect-sweep-30s", None)
+    _BEAT_EXPIRY_SECONDS.pop("honeypot-redirect-sweep-30s", None)
 
 # Disabled-schedule gate: omit finding-alert tasks when FINDING_ALERTS_ENABLED is false.
 # The in-task skips in findings.py remain as defense in depth.
 if not settings.FINDING_ALERTS_ENABLED:
     for _key in ("route-finding-deltas-5min", "daily-top-findings-0805-utc", "weekly-finding-alert-coverage"):
         app.conf.beat_schedule.pop(_key, None)
+        _BEAT_EXPIRY_SECONDS.pop(_key, None)
 
 # Disabled-schedule gate: omit broadcast-every-minute when ENABLE_RAW_MESSAGE_BROADCAST is false.
 # The in-task skip in broadcast.py remains as defense in depth.
 if not settings.ENABLE_RAW_MESSAGE_BROADCAST:
     app.conf.beat_schedule.pop("broadcast-every-minute", None)
+    _BEAT_EXPIRY_SECONDS.pop("broadcast-every-minute", None)

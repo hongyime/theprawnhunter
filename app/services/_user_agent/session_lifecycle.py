@@ -33,10 +33,11 @@ class UserAgentSessionLifecycle:
         # Unique lock owner for fencing — hostname:pid:uuid means release_lock
         # is a CAS on THIS instance, preventing cross-worker steals when TTL
         # expires mid-session.
-        import uuid as _uuid
-        self._lock_owner = f"{self._instance_id}:{_os.getpid()}:{_uuid.uuid4().hex[:8]}"
+        self._lock_owner = ""
+        self._lock_owner_pid = None
         self._current_phone = None
         self._tmp_archive_sweep_done = False
+        self._ensure_process_lock_owner()
         # In-memory session cooldown diagnostics. Redis remains the cross-worker
         # source of truth; these dicts give operators a per-process view and
         # drive the 5min/30min escalating local cooldown enforced in start().
@@ -46,6 +47,16 @@ class UserAgentSessionLifecycle:
         self._session_cooldown_started: dict = {}   # session_path -> datetime when cooldown began
         self._last_failure_reason: str | None = None
         self._all_on_cooldown_warned_at = None      # datetime | None, for warning rate-limit
+
+    def _ensure_process_lock_owner(self) -> None:
+        pid = os.getpid()
+        if self._lock_owner and self._lock_owner_pid == pid:
+            return
+        import uuid as _uuid
+
+        instance_id = os.getenv("WORKER_INSTANCE_ID", self._instance_id or "worker-scrape")
+        self._lock_owner = f"{instance_id}:{pid}:{_uuid.uuid4().hex[:8]}"
+        self._lock_owner_pid = pid
 
     def _discover_sessions(self):
         """Scans BASE_DIR and telegram_accounts DB for valid .session files."""
@@ -265,6 +276,7 @@ class UserAgentSessionLifecycle:
         Rotates through available sessions to find a usable one.
         On-demand pattern: caller MUST call _disconnect() when done.
         """
+        self._ensure_process_lock_owner()
         if not self._tmp_archive_sweep_done:
             await asyncio.to_thread(self._cleanup_stale_tmp_archives)
             self._tmp_archive_sweep_done = True
