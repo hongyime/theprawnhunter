@@ -237,6 +237,7 @@ class Settings(BaseSettings):
     # Account 1: 50 req/day, 2500 search coins  Account 2: 100 req/day, 5000 search coins
     NETLAS_API_KEY_1: str | None = None
     NETLAS_API_KEY_2: str | None = None
+    NETLAS_API_KEY_3: str | None = None
 
     # Proxy Configuration — optional SOCKS5/HTTP proxies for external connections
     TELETHON_PROXY_URL: str | None = None

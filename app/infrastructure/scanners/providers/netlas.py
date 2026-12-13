@@ -42,7 +42,7 @@ class NetlasService:
     """
 
     # Daily limits per account (conservative — leave headroom)
-    DAILY_LIMITS = {1: 45, 2: 90}   # slightly under 50/100 to be safe
+    DAILY_LIMITS = {1: 45, 2: 90, 3: 45}   # acct3 is Community free (50/day)
     MAX_REQUESTS_PER_RUN = 45
     RESULTS_PER_REQUEST = 20
     REDIS_KEY_PREFIX = "netlas:daily_requests"
@@ -53,6 +53,8 @@ class NetlasService:
             self.keys.append((1, settings.NETLAS_API_KEY_1))
         if settings.NETLAS_API_KEY_2:
             self.keys.append((2, settings.NETLAS_API_KEY_2))
+        if getattr(settings, "NETLAS_API_KEY_3", None):
+            self.keys.append((3, settings.NETLAS_API_KEY_3))
 
     @property
     def has_api_keys(self) -> bool:
