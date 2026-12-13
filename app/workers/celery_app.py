@@ -249,7 +249,6 @@ app.conf.update(
         "app.workers.tasks.flow_tasks",  # stable import facade for existing callers
         "app.workers.tasks.scanners.providers.urlscan",
         "app.workers.tasks.scanners.providers.github",
-        "app.workers.tasks.scanners.providers.fofa",
         "app.workers.tasks.scanners.providers.bitbucket",
         "app.workers.tasks.scanners.providers.github_gist",
         "app.workers.tasks.scanners.providers.grepapp",
@@ -258,12 +257,10 @@ app.conf.update(
         "app.workers.tasks.scanners.providers.hastebin",
         "app.workers.tasks.scanners.providers.exa",
         "app.workers.tasks.scanners.providers.cold",
-        "app.workers.tasks.scanners.providers.google",
         "app.workers.tasks.scanners.providers.netlas",
         "app.workers.tasks.scanners.providers.wayback",
         "app.workers.tasks.scanners.providers.telegram_search",
         "app.workers.tasks.scanners.providers.commoncrawl",
-        "app.workers.tasks.scanners.providers.sourcegraph",
         "app.workers.tasks.scanners.providers.replit",
         "app.workers.tasks.scanners.providers.postman",
         "app.workers.tasks.scanners.providers.dockerhub",
@@ -553,12 +550,6 @@ app.conf.update(
             "task": "scanner.scan_urlscan",
             "schedule": crontab(minute=33, hour=f"*/{int(os.getenv('SCAN_INTERVAL_HOURS', 4))}"),
         },
-        # FOFA — key-gated: FofaService returns [] with no FOFA_EMAIL/FOFA_KEY,
-        # so this entry is inert until a key is configured.
-        "scan-fofa-4hours": {
-            "task": "scanner.scan_fofa",
-            "schedule": crontab(minute=51, hour="*/4"),
-        },
         "scan-grepapp-6hours": {
             "task": "scanner.scan_grepapp",
             "schedule": crontab(minute=27, hour="*/6"),
@@ -615,14 +606,6 @@ app.conf.update(
             "task": "scanner.scan_dockerhub",
             "schedule": crontab(minute=5),
         },
-        # Sourcegraph — public code search over ~91k indexed repos with
-        # api.telegram.org. Free, no auth. SSE stream search.
-        "scan-sourcegraph-12hours": {
-            "task": "scanner.scan_sourcegraph",
-            "schedule": crontab(minute=11, hour="*/12"),
-        },
-        # scan-google-12hours: DISABLED — GCP project access issue, replaced by Exa.
-        # Re-enable by uncommenting once Custom Search API is properly bound to billing.
         "scan-searchcode-every-8-hours": {
             "task": "scanner.scan_searchcode",
             "schedule": crontab(minute=5, hour="*/8"),
@@ -789,9 +772,7 @@ _BEAT_EXPIRY_SECONDS: dict[str, int] = {
     "scan-telegram-search-12hours": 1800,
     "scan-commoncrawl-daily": 7200,
     "scan-dockerhub-hourly": 600,
-    "scan-sourcegraph-12hours": 1800,
     "scan-searchcode-every-8-hours": 900,
-    "scan-fofa-4hours": 900,
     "scan-publicwww-12hours": 1800,
     "scan-postman-12hours": 1800,
     "scan-netlas-daily": 7200,

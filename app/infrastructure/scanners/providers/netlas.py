@@ -42,7 +42,7 @@ class NetlasService:
     """
 
     # Daily limits per account (conservative — leave headroom)
-    DAILY_LIMITS = {1: 45, 2: 90, 3: 45}   # acct3 is Community free (50/day)
+    DAILY_LIMITS = {1: 45, 2: 45, 3: 45}   # all Community free: 50/day cap, 45 safe margin
     MAX_REQUESTS_PER_RUN = 45
     RESULTS_PER_REQUEST = 20
     REDIS_KEY_PREFIX = "netlas:daily_requests"

@@ -309,7 +309,6 @@ class CircuitBreakerError(Exception):
 _circuit_breakers = {
     "github": CircuitBreaker("github", failure_threshold=5, recovery_timeout=60),
     "urlscan": CircuitBreaker("urlscan", failure_threshold=5, recovery_timeout=60),
-    "fofa": CircuitBreaker("fofa", failure_threshold=5, recovery_timeout=60),
 }
 
 

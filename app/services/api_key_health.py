@@ -108,29 +108,6 @@ async def check_virustotal(client: httpx.AsyncClient) -> list[dict]:
     return [{"provider": "virustotal", "ok": response.status_code == 200, "detail": f"HTTP {response.status_code}"}]
 
 
-async def check_google(client: httpx.AsyncClient) -> list[dict]:
-    key = getattr(settings, "GOOGLE_SEARCH_KEY", None)
-    cx = getattr(settings, "GOOGLE_CSE_ID", None)
-    if not key or not cx:
-        return [{"provider": "google_cse", "ok": False, "detail": "not configured"}]
-    response = await _get(
-        client,
-        f"https://www.googleapis.com/customsearch/v1?key={key}&cx={cx}&q=test&num=1",
-    )
-    detail = "ok" if response.status_code == 200 else response.text[:80]
-    return [{"provider": "google_cse", "ok": response.status_code == 200, "detail": detail}]
-
-
-async def check_fofa(client: httpx.AsyncClient) -> list[dict]:
-    email = getattr(settings, "FOFA_EMAIL", None)
-    key = getattr(settings, "FOFA_KEY", None)
-    if not email or not key:
-        return [{"provider": "fofa", "ok": False, "detail": "not configured"}]
-    response = await _get(client, f"https://fofa.info/api/v1/info/my?email={email}&key={key}")
-    ok = response.status_code == 200 and "error" not in response.text.lower()
-    return [{"provider": "fofa", "ok": ok, "detail": response.text[:80]}]
-
-
 async def check_bitbucket(client: httpx.AsyncClient) -> list[dict]:
     user = getattr(settings, "BITBUCKET_USER", None)
     token = getattr(settings, "BITBUCKET_API_TOKEN", None)
@@ -149,8 +126,6 @@ CHECKS = (
     check_postman,
     check_publicwww,
     check_virustotal,
-    check_google,
-    check_fofa,
     check_bitbucket,
 )
 

@@ -197,8 +197,6 @@ class Settings(BaseSettings):
     TELEGRAM_API_HASH: str
 
     # OSINT KeysAPI Keys
-    FOFA_EMAIL: str | None = None
-    FOFA_KEY: str | None = None
     URLSCAN_KEY: str | None = None
     GITHUB_TOKEN: str | None = None  # Also accepts GH_OSINT_TOKEN (GitHub Actions reserves the name GITHUB_TOKEN for its own token)
     # Multi-token rotation for GitHub code search.
@@ -211,13 +209,13 @@ class Settings(BaseSettings):
     EXA_API_KEY: str | None = None
     EXA_API_KEY_2: str | None = None
     EXA_API_KEY_3: str | None = None
+    EXA_API_KEY_4: str | None = None
+    EXA_API_KEY_5: str | None = None
     # DEAD-001 / DEAD-002 / DRIFT-005: SERPER_API_KEY, CENSYS_ID,
     # CENSYS_SECRET, HYBRID_ANALYSIS_KEY were removed 2026-09-06 — the
     # corresponding scanner classes are gone (SerperService) or never existed.
     # Kept `extra="ignore"` in model_config so operators with these vars still
     # in .env don't hit validation errors.
-    GOOGLE_SEARCH_KEY: str | None = None
-    GOOGLE_CSE_ID: str | None = None
     PUBLICWWW_KEY: str | None = None
     POSTMAN_API_KEY: str | None = None
     # VirusTotal host reputation. Limits are per plan: free tier is 4/min and

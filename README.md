@@ -166,15 +166,12 @@ All degrade gracefully when absent.
 
 | Variable | Scanner |
 |---|---|
-| `FOFA_EMAIL` + `FOFA_KEY` | FOFA (paid plan only) |
 | `URLSCAN_KEY` | URLScan.io |
 | `GITHUB_TOKEN` or `GITHUB_TOKENS` | GitHub Code Search + Gists (comma-separated pool) |
 | `BITBUCKET_USER` + `BITBUCKET_API_TOKEN` | Bitbucket workspace |
 | `EXA_API_KEY`, `EXA_API_KEY_2`, `EXA_API_KEY_3` | Exa (keys rotated per request) |
 | `PUBLICWWW_KEY` | PublicWWW |
-| `GOOGLE_SEARCH_KEY` + `GOOGLE_CSE_ID` | Google Custom Search |
-| `NETLAS_API_KEY_1` | Netlas account 1 (50 req/day) |
-| `NETLAS_API_KEY_2` | Netlas account 2 (100 req/day) |
+| `NETLAS_API_KEY_1`, `NETLAS_API_KEY_2`, `NETLAS_API_KEY_3` | Netlas accounts (free Community, 50 req/day each) |
 | `POSTMAN_API_KEY` | Postman public workspaces |
 
 ---

@@ -1,37 +1,12 @@
 """
 Scanner query constants — extracted from scanner_tasks.py.
 
+FOFA API queries were removed with the FOFA API lane; the browser lane
+(scripts/ops/fofa_browser.py) carries its own query file.
+
 Public API (re-exported via scanner_tasks.py):
-    FOFA_DEFAULT_QUERIES
     NETLAS_QUERIES
 """
-
-# ── FOFA default query list ───────────────────────────────────────────────────
-# Replaces the inline COMMON_QUERIES construction in _scan_fofa_async.
-# Ordered by tier: existing entries first, then Tier 1 t.me, Tier 2 C2 payloads, Tier 3 malware.
-# FOFA does not support negation in the same way as Netlas; exclusions are omitted.
-FOFA_DEFAULT_QUERIES = [
-    # ── Tier 1: Direct structural matches (highest yield) ─────────────────
-    # These anchor on the actual API path, not keyword soup.
-    'body="api.telegram.org/bot" && status_code="200"',
-    'body="TELEGRAM_BOT_TOKEN" && status_code="200"',
-    'body="bot_token" && status_code="200"',
-    # ── Tier 2: Bot UI fingerprints ────────────────────────────────────────
-    'title="Telegram Bot" && status_code="200"',
-    'body="sendMessage" && body="chat_id" && status_code="200"',
-    # ── Tier 3: t.me URL patterns ──────────────────────────────────────────
-    'body="http://t.me/bot" && status_code="200"',
-    'body="https://t.me" && body="/start" && status_code="200"',
-    # ── Removed ────────────────────────────────────────────────────────────
-    # All 13 Tier-2/3 C2 keyword queries (c2 server, exploit, bypass, inject,
-    # persistence, malware, rat, spyware, stealer, keylogger, remote access,
-    # command and control, privilege escalation) returned 0 results across
-    # every run for 7+ hours. FOFA does not index live C2 page body content
-    # against these terms with status_code=200. Removed to cut cycle from
-    # ~84s (30 queries × 2s) down to ~14s (7 queries × 2s).
-    # Re-add if you want to experiment: each costs ~2s + FOFA API quota.
-]
-
 
 # ── Shared query bank ─────────────────────────────────────────────────────────
 # All Netlas queries live here. Ordered by expected yield (highest first).

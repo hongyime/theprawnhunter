@@ -16,15 +16,15 @@ async def trigger_scan(request: ScanRequest):
     """
     Manually trigger an OSINT scan task.
     Requires X-Monitor-Key header (enforced via router dependency).
-    Valid sources: fofa, github, urlscan, sourcegraph, searchcode
+    Valid sources: github, urlscan, searchcode
     """
     task_name = f"scanner.scan_{request.source.lower()}"
 
     # Valid sources — censys and hybrid removed (no tasks exist for them)
-    if request.source.lower() not in ["fofa", "github", "urlscan", "sourcegraph", "searchcode"]:
+    if request.source.lower() not in ["github", "urlscan", "searchcode"]:
         raise HTTPException(
             status_code=400,
-            detail="Unsupported source. Use 'fofa', 'github', 'urlscan', 'sourcegraph', or 'searchcode'."
+            detail="Unsupported source. Use 'github', 'urlscan', or 'searchcode'."
         )
 
     try:

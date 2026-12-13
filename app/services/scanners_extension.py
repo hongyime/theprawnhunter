@@ -6,7 +6,6 @@ from app.infrastructure.scanners import common as _common
 from app.infrastructure.scanners.providers import bitbucket as _provider_4
 from app.infrastructure.scanners.providers import ci_logs as _provider_13
 from app.infrastructure.scanners.providers import github_gist as _provider_0
-from app.infrastructure.scanners.providers import google as _provider_3
 from app.infrastructure.scanners.providers import grepapp as _provider_1
 from app.infrastructure.scanners.providers import hastebin as _provider_6
 from app.infrastructure.scanners.providers import netlas as _provider_7
@@ -22,7 +21,6 @@ _IMPLEMENTATIONS = (_common,
     _provider_0,
     _provider_1,
     _provider_2,
-    _provider_3,
     _provider_4,
     _provider_5,
     _provider_6,

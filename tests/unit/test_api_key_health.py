@@ -34,9 +34,9 @@ async def test_alerts_only_on_transitions(monkeypatch):
     monkeypatch.setattr(flow_tasks, "get_broadcaster", lambda: broadcaster)
 
     rows = [
-        {"provider": "google_cse", "ok": False, "detail": "HTTP 403"},
+        {"provider": "netlas", "ok": False, "detail": "HTTP 403"},
         {"provider": "exa", "ok": True, "detail": "HTTP 200"},
-        {"provider": "fofa", "ok": False, "detail": "not configured"},
+        {"provider": "github", "ok": False, "detail": "not configured"},
     ]
 
     async def fake_check_all():
@@ -49,7 +49,7 @@ async def test_alerts_only_on_transitions(monkeypatch):
     first = await task._api_key_health_async()
     assert first == "api_key_health:checked=2,failing=1"
     assert len(broadcaster.logs) == 1
-    assert "google_cse" in broadcaster.logs[0]
+    assert "netlas" in broadcaster.logs[0]
 
     second = await task._api_key_health_async()
     assert second == "api_key_health:checked=2,failing=1"

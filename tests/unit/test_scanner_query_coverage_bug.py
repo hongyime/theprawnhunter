@@ -27,7 +27,7 @@ _SCANNER_TASK_PATHS = [
         os.path.dirname(__file__), "..", "..", "app", "workers", "tasks", "scanners",
         "providers", provider
     )
-    for provider in ("fofa.py", "netlas.py")
+    for provider in ("netlas.py",)
 ]
 _QUERIES_PATH = os.path.join(
     os.path.dirname(__file__), "..", "..", "app", "workers", "tasks", "_scanner", "queries.py"
@@ -68,37 +68,6 @@ def _extract_netlas_queries(src: str) -> list[str]:
     return [m.group(1) for m in re.finditer(r"'([^']+)'", block)]
 
 
-def _extract_fofa_queries(src: str) -> list[str]:
-    """
-    Extract the FOFA default query list.
-    Before the fix: inline COMMON_QUERIES inside `_scan_fofa_async`.
-    After the fix: FOFA_DEFAULT_QUERIES module-level constant.
-    """
-    # Try module-level constant first (post-fix)
-    start = src.find("FOFA_DEFAULT_QUERIES = [")
-    if start == -1:
-        # Pre-fix: find the COMMON_QUERIES inside _scan_fofa_async
-        # There are two COMMON_QUERIES blocks; we want the one inside _scan_fofa_async
-        fofa_func_start = src.find("async def _scan_fofa_async")
-        if fofa_func_start == -1:
-            return []
-        start = src.find("COMMON_QUERIES = [", fofa_func_start)
-        if start == -1:
-            return []
-    depth = 0
-    i = src.index("[", start)
-    while i < len(src):
-        if src[i] == "[":
-            depth += 1
-        elif src[i] == "]":
-            depth -= 1
-            if depth == 0:
-                break
-        i += 1
-    block = src[start : i + 1]
-    return [m.group(1) for m in re.finditer(r"'([^']+)'", block)]
-
-
 def _extract_base_query_template(js_src: str) -> str:
     """Extract BASE_QUERY_TEMPLATE value from background.js."""
     m = re.search(r"const\s+BASE_QUERY_TEMPLATE\s*=\s*'([^']+)'", js_src)
@@ -122,7 +91,6 @@ _js_src = _read_source(_BACKGROUND_JS_PATH)
 
 
 _netlas_queries = _extract_netlas_queries(_scanner_src)
-_fofa_queries = _extract_fofa_queries(_scanner_src)
 _base_query_template = _extract_base_query_template(_js_src)
 
 
@@ -201,48 +169,6 @@ class TestNetlasQueries:
 # ===========================================================================
 # FOFA — COMMON_QUERIES / FOFA_DEFAULT_QUERIES
 # ===========================================================================
-
-
-class TestFofaQueries:
-    """Validates: Requirements 1.11–1.14 / 2.10–2.13"""
-
-    def test_tier2_at_least_one_payload_entry_present(self):
-        """FOFA Tier-2 /start payload= queries were intentionally removed after
-        7+ hours of zero results across all runs — FOFA does not index live C2
-        body content matching these patterns with status_code=200.
-        Instead, verify the replacement Tier-2 bot UI fingerprint queries are present."""
-        tier2_present = any(
-            "sendMessage" in q and "chat_id" in q
-            for q in _fofa_queries
-        ) or any(
-            'title="Telegram Bot"' in q
-            for q in _fofa_queries
-        )
-        assert tier2_present, (
-            "FOFA Tier-2 bot UI fingerprint queries missing. "
-            f"Current queries: {_fofa_queries}"
-        )
-
-    def test_tier3_at_least_one_malware_keyword_entry_present(self):
-        """FOFA Tier-3 malware-keyword queries were intentionally removed after
-        7+ hours of zero results — FOFA does not index such body content with
-        status_code=200. Instead, verify at least one t.me URL pattern is present."""
-        tier3_present = any(
-            "t.me" in q or "/start" in q
-            for q in _fofa_queries
-        )
-        assert tier3_present, (
-            "FOFA Tier-3 t.me / /start URL pattern queries missing. "
-            f"Current queries: {_fofa_queries}"
-        )
-
-    def test_all_fofa_queries_have_status_code_200(self):
-        """Every FOFA query must include status_code=\"200\"."""
-        bad = [q for q in _fofa_queries if 'status_code="200"' not in q]
-        assert not bad, (
-            "FOFA queries missing status_code=\"200\":\n"
-            + "\n".join(f"  - {q}" for q in bad)
-        )
 
 
 # ===========================================================================

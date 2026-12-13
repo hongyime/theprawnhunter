@@ -26,7 +26,7 @@ _SCANNER_TASK_PATHS = [
         os.path.dirname(__file__), "..", "..", "app", "workers", "tasks", "scanners",
         "providers", provider
     )
-    for provider in ("fofa.py", "netlas.py")
+    for provider in ("netlas.py",)
 ]
 _QUERIES_PATH = os.path.join(
     os.path.dirname(__file__), "..", "..", "app", "workers", "tasks", "_scanner", "queries.py"
@@ -72,54 +72,6 @@ def _extract_netlas_queries(src: str) -> list:
     return _extract_single_quoted_strings(block)
 
 
-def _extract_fofa_queries(src: str) -> list:
-    """
-    Extract the FOFA default query list.
-    Pre-fix: inline COMMON_QUERIES inside _scan_fofa_async.
-    Post-fix: FOFA_DEFAULT_QUERIES module-level constant.
-    """
-    # Try module-level constant first (post-fix)
-    if "FOFA_DEFAULT_QUERIES = [" in src:
-        block = _extract_bracket_block(src, "FOFA_DEFAULT_QUERIES = [")
-        return _extract_single_quoted_strings(block)
-    # Pre-fix: find COMMON_QUERIES inside _scan_fofa_async
-    fofa_func_start = src.find("async def _scan_fofa_async")
-    if fofa_func_start == -1:
-        return []
-    start = src.find("COMMON_QUERIES = [", fofa_func_start)
-    if start == -1:
-        return []
-    block = _extract_bracket_block(src, "COMMON_QUERIES = [")
-    # Use the one after fofa_func_start
-    i = src.index("[", src.find("COMMON_QUERIES = [", fofa_func_start))
-    depth = 0
-    while i < len(src):
-        if src[i] == "[":
-            depth += 1
-        elif src[i] == "]":
-            depth -= 1
-            if depth == 0:
-                break
-        i += 1
-    fofa_block = src[src.find("COMMON_QUERIES = [", fofa_func_start) : i + 1]
-    return _extract_single_quoted_strings(fofa_block)
-
-
-
-
-def _get_fofa_query_list(src: str, query: str) -> list:
-    """
-    Simulate what _scan_fofa_async does with a caller-supplied query.
-    The logic is: `queries = [query] if query else COMMON_QUERIES`
-    Returns [query] for any non-None, non-empty query.
-    """
-    assert "queries = [query] if query else" in src, (
-        "Could not find caller pass-through pattern in _scan_fofa_async. "
-        "Expected: `queries = [query] if query else ...`"
-    )
-    return [query]
-
-
 def _get_netlas_query_list(src: str, query: str) -> list:
     """
     Simulate what _scan_netlas_async does with a caller-supplied query.
@@ -142,9 +94,6 @@ def _get_netlas_query_list(src: str, query: str) -> list:
 _scanner_src = "\n".join(_read_source(path) for path in _SCANNER_TASK_PATHS)
 _scanner_src += "\n" + _read_source(_QUERIES_PATH)
 _netlas_queries = _extract_netlas_queries(_scanner_src)
-_fofa_queries = _extract_fofa_queries(_scanner_src)
-
-
 # ===========================================================================
 # PRE-FIX SNAPSHOTS
 # These are the exact entries observed in the unfixed code.
@@ -192,16 +141,6 @@ PRE_FIX_NETLAS_QUERIES = [
     'http.body:"http://t.me/bot" http.status_code:200 NOT http.body:"telegram.org" NOT http.body:"github.com"',
 ]
 
-# All 5 entries in _scan_fofa_async's COMMON_QUERIES (updated to reflect fixed strings with status_code="200").
-# The fix adds && status_code="200" to all entries and promotes them to FOFA_DEFAULT_QUERIES.
-PRE_FIX_FOFA_QUERIES = [
-    'body="api.telegram.org/bot" && status_code="200"',
-    'body="bot_token" && status_code="200"',
-    'body="TELEGRAM_BOT_TOKEN" && status_code="200"',
-    'title="Telegram Bot" && status_code="200"',
-    'body="sendMessage" && body="chat_id" && status_code="200"',
-]
-
 
 # ===========================================================================
 # Property 2a: Caller-Supplied Query Pass-Through (Requirements 3.1)
@@ -230,22 +169,6 @@ class TestCallerQueryPassThrough:
 
     @given(q=_non_empty_query)
     @h_settings(max_examples=100)
-    def test_fofa_uses_exactly_caller_query(self, q):
-        """
-        For any non-empty query string q, _scan_fofa_async uses exactly [q]
-        as its query list when query=q is supplied.
-
-        **Validates: Requirements 3.1**
-        """
-        result = _get_fofa_query_list(_scanner_src, q)
-        assert result == [q], (
-            f"FOFA did not use caller-supplied query as sole entry.\n"
-            f"Expected: [{q!r}]\n"
-            f"Got: {result}"
-        )
-
-    @given(q=_non_empty_query)
-    @h_settings(max_examples=100)
     def test_netlas_uses_exactly_caller_query(self, q):
         """
         For any non-empty query string q, _scan_netlas_async uses exactly [q]
@@ -259,16 +182,6 @@ class TestCallerQueryPassThrough:
             f"Expected: [{q!r}]\n"
             f"Got: {result}"
         )
-
-    def test_fofa_pass_through_with_concrete_query(self):
-        """
-        Concrete example: _scan_fofa_async with query='my_custom_query'
-        uses exactly ['my_custom_query'].
-
-        **Validates: Requirements 3.1**
-        """
-        result = _get_fofa_query_list(_scanner_src, "my_custom_query")
-        assert result == ["my_custom_query"]
 
     def test_netlas_pass_through_with_concrete_query(self):
         """
@@ -353,74 +266,3 @@ class TestNetlasQueriesPreservation:
         )
 
 
-# ===========================================================================
-# Property 2d: No Existing FOFA COMMON_QUERIES Entries Removed (Requirements 3.4)
-#
-# All 5 pre-fix FOFA COMMON_QUERIES entries must still be present in the
-# (possibly fixed) FOFA query list. The fix is additive only — no removals.
-#
-# Validates: Requirements 3.4
-# ===========================================================================
-
-
-class TestFofaQueriesPreservation:
-    """
-    Example-based tests asserting all 5 pre-fix FOFA COMMON_QUERIES entries
-    are still present.
-
-    **Validates: Requirements 3.4**
-    """
-
-    def test_all_pre_fix_fofa_entries_present(self):
-        """
-        All 5 entries observed in _scan_fofa_async's COMMON_QUERIES before the fix
-        must still be present after the fix. The fix is additive only — no entries
-        may be removed.
-
-        **Validates: Requirements 3.4**
-        """
-        missing = [e for e in PRE_FIX_FOFA_QUERIES if e not in _fofa_queries]
-        assert not missing, (
-            "The following pre-fix FOFA COMMON_QUERIES entries are missing from the current list:\n"
-            + "\n".join(f"  - {e!r}" for e in missing)
-            + f"\n\nCurrent FOFA queries ({len(_fofa_queries)} entries):\n"
-            + "\n".join(f"  - {e!r}" for e in _fofa_queries)
-        )
-
-    def test_fofa_api_telegram_bot_entry_preserved(self):
-        """body=\"api.telegram.org/bot\" entry must be preserved."""
-        assert any('body="api.telegram.org/bot"' in q for q in _fofa_queries), (
-            f"FOFA queries missing 'body=\"api.telegram.org/bot\"' entry.\n"
-            f"Current FOFA queries: {_fofa_queries}"
-        )
-
-    def test_fofa_bot_token_entry_preserved(self):
-        """body=\"bot_token\" entry must be preserved."""
-        assert any('body="bot_token"' in q for q in _fofa_queries), (
-            f"FOFA queries missing 'body=\"bot_token\"' entry.\n"
-            f"Current FOFA queries: {_fofa_queries}"
-        )
-
-    def test_fofa_telegram_bot_token_entry_preserved(self):
-        """body=\"TELEGRAM_BOT_TOKEN\" entry must be preserved."""
-        assert any('body="TELEGRAM_BOT_TOKEN"' in q for q in _fofa_queries), (
-            f"FOFA queries missing 'body=\"TELEGRAM_BOT_TOKEN\"' entry.\n"
-            f"Current FOFA queries: {_fofa_queries}"
-        )
-
-    def test_fofa_title_telegram_bot_entry_preserved(self):
-        """title=\"Telegram Bot\" entry must be preserved."""
-        assert any('title="Telegram Bot"' in q for q in _fofa_queries), (
-            f"FOFA queries missing 'title=\"Telegram Bot\"' entry.\n"
-            f"Current FOFA queries: {_fofa_queries}"
-        )
-
-    def test_fofa_send_message_chat_id_entry_preserved(self):
-        """body=\"sendMessage\" && body=\"chat_id\" entry must be preserved."""
-        assert any(
-            'body="sendMessage"' in q and 'body="chat_id"' in q
-            for q in _fofa_queries
-        ), (
-            f"FOFA queries missing 'body=\"sendMessage\" && body=\"chat_id\"' entry.\n"
-            f"Current FOFA queries: {_fofa_queries}"
-        )

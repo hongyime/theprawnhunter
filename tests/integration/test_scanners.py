@@ -58,7 +58,7 @@ async def test_all_configured_scanners_are_reachable(monkeypatch):
     save_credentials = AsyncMock(return_value=0)
     monkeypatch.setattr("app.workers.tasks.scanners.common._save_credentials_async", save_credentials)
     for provider in (
-        "bitbucket", "fofa", "github", "github_gist", "google", "grepapp",
+        "bitbucket", "github", "github_gist", "grepapp",
         "netlas", "publicwww", "urlscan",
     ):
         module = f"app.workers.tasks.scanners.providers.{provider}"
@@ -80,23 +80,11 @@ async def test_all_configured_scanners_are_reachable(monkeypatch):
             ),
             20,
         ),
-        (
-            "Google",
-            lambda: scanner_tasks._scan_google_async(
-                'site:pastebin.com "api.telegram.org/bot"'
-            ),
-            20,
-        ),
         ("Bitbucket", scanner_tasks._scan_bitbucket_async, 30),
         ("PublicWWW", scanner_tasks._scan_publicwww_async, 20),
         (
             "URLScan",
             lambda: scanner_tasks._scan_urlscan_async("api.telegram.org/bot"),
-            45,
-        ),
-        (
-            "FOFA",
-            lambda: scanner_tasks._scan_fofa_async(None, 'body="api.telegram.org/bot"'),
             45,
         ),
         ("Netlas", scanner_tasks._scan_netlas_async, 45),
