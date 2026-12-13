@@ -4096,7 +4096,7 @@
     },
     "/scan/trigger": {
       "post": {
-        "description": "Manually trigger an OSINT scan task.\nRequires X-Monitor-Key header (enforced via router dependency).\nValid sources: github, urlscan, searchcode",
+        "description": "Manually trigger an OSINT scan task.\nRequires X-Monitor-Key header (enforced via router dependency).\nValid sources: github, urlscan",
         "operationId": "trigger_scan_scan_trigger_post",
         "parameters": [
           {
