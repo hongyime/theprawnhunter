@@ -73,6 +73,8 @@ def _set_keys(monkeypatch, first="exa-key", second=None, third=None):
     monkeypatch.setattr(exa_provider.settings, "EXA_API_KEY", first)
     monkeypatch.setattr(exa_provider.settings, "EXA_API_KEY_2", second)
     monkeypatch.setattr(exa_provider.settings, "EXA_API_KEY_3", third)
+    monkeypatch.setattr(exa_provider.settings, "EXA_API_KEY_4", None, raising=False)
+    monkeypatch.setattr(exa_provider.settings, "EXA_API_KEY_5", None, raising=False)
 
 
 def _prepare(monkeypatch, responder, queries, *, pending=None):

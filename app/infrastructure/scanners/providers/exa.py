@@ -74,6 +74,8 @@ class ExaService:
                 settings.EXA_API_KEY,
                 getattr(settings, "EXA_API_KEY_2", None),
                 getattr(settings, "EXA_API_KEY_3", None),
+                getattr(settings, "EXA_API_KEY_4", None),
+                getattr(settings, "EXA_API_KEY_5", None),
             )
             if isinstance(key, str) and key.strip()
         ]
@@ -207,6 +209,18 @@ class ExaService:
         for index, key in enumerate(ordered_keys, start=1):
             try:
                 return await self._request_with_retries(query, key, include_domains)
+            except ExaQuotaError:
+                # Per-key credits (multi-team pools): one exhausted key must
+                # not fail the search while another key still has grant left.
+                if index < len(ordered_keys):
+                    logger.warning(
+                        "[Exa] Search %r exhausted key %s/%s (402). Trying the next configured key.",
+                        query,
+                        index,
+                        len(ordered_keys),
+                    )
+                    continue
+                raise
             except _ExaKeyRejectedError as error:
                 rejected.append(error.status_code)
                 if index < len(ordered_keys):

@@ -99,6 +99,8 @@ def _prepare(monkeypatch, exa_responder, raw_responder):
     monkeypatch.setattr(exa_provider.settings, "EXA_API_KEY", "test-exa-key", raising=False)
     monkeypatch.setattr(exa_provider.settings, "EXA_API_KEY_2", "", raising=False)
     monkeypatch.setattr(exa_provider.settings, "EXA_API_KEY_3", "", raising=False)
+    monkeypatch.setattr(exa_provider.settings, "EXA_API_KEY_4", "", raising=False)
+    monkeypatch.setattr(exa_provider.settings, "EXA_API_KEY_5", "", raising=False)
     monkeypatch.setattr(
         exa_provider,
         "get_async_http_client",
@@ -307,6 +309,10 @@ async def test_missing_exa_key_is_logged_and_returns_without_requests(monkeypatc
         lambda *_: _response(404),
     )
     monkeypatch.setattr(exa_provider.settings, "EXA_API_KEY", "", raising=False)
+    monkeypatch.setattr(exa_provider.settings, "EXA_API_KEY_2", "", raising=False)
+    monkeypatch.setattr(exa_provider.settings, "EXA_API_KEY_3", "", raising=False)
+    monkeypatch.setattr(exa_provider.settings, "EXA_API_KEY_4", "", raising=False)
+    monkeypatch.setattr(exa_provider.settings, "EXA_API_KEY_5", "", raising=False)
     caplog.set_level(logging.INFO, logger="scanners")
 
     result = await rentry_task._scan_rentry_async()
