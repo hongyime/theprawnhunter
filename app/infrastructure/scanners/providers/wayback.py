@@ -37,19 +37,25 @@ class WaybackService:
     # Bounded CDX query templates. `{username}` is resolved by the pivot layer;
     # the scheduled scan uses the wildcard form. Keep this list short — every
     # extra entry costs one CDX request per run.
+    # (url, matchType, extra CDX filters) — wildcard-domain templates
+    # ("*/raw/*", "*env*") need archive.org authorization (HTTP 403), so
+    # every entry is a concrete host/prefix the CDX API accepts anonymously.
     DEFAULT_QUERY_TEMPLATES = (
-        "api.telegram.org",
-        "t.me/{username}",
-        "*/raw/*",
-        "*config*.json",
-        "*env*",
+        ("api.telegram.org", "domain", ("urlkey:.*bot.*",)),
+        ("t.me/{username}", "domain", ("urlkey:.*bot.*",)),
+        ("pastebin.com/raw/", "prefix", ()),
+        ("raw.githubusercontent.com", "domain", ("urlkey:.*telegram.*",)),
+        ("gist.githubusercontent.com", "domain", ("urlkey:.*telegram.*",)),
     )
 
     @classmethod
-    def default_queries(cls, username: str | None = None) -> list[str]:
-        """Return the default query set with the pivot placeholder resolved."""
+    def default_queries(cls, username: str | None = None) -> list[tuple[str, str, tuple[str, ...]]]:
+        """Return the default query specs with the pivot placeholder resolved."""
         account = username or "*"
-        return [template.format(username=account) for template in cls.DEFAULT_QUERY_TEMPLATES]
+        return [
+            (url.format(username=account), match_type, filters)
+            for url, match_type, filters in cls.DEFAULT_QUERY_TEMPLATES
+        ]
 
     def __init__(self):
         self.timeout = httpx.Timeout(20.0, connect=10.0)
@@ -139,11 +145,12 @@ class WaybackService:
             return False
 
     async def _search_cdx(
-        self, client: httpx.AsyncClient, query: str, limit: int, batch: WaybackScanBatch,
+        self, client: httpx.AsyncClient, spec: tuple[str, str, tuple[str, ...]], limit: int, batch: WaybackScanBatch,
     ) -> tuple[list[Any] | None, bool]:
+        query, match_type, extra_filters = spec
         params = {
-            "url": query, "matchType": "domain", "output": "json", "limit": limit,
-            "filter": ["statuscode:200", "urlkey:.*bot.*"],
+            "url": query, "matchType": match_type, "output": "json", "limit": limit,
+            "filter": ["statuscode:200", *extra_filters],
         }
         for attempt in range(1, self.MAX_RETRIES + 1):
             try:
@@ -282,7 +289,11 @@ class WaybackService:
         if safe_limit != requested_limit:
             logger.warning("[Wayback] Search %r limit %d is outside 1-%d; using %d.", query_pattern, requested_limit, self.MAX_RESULTS, safe_limit)
 
-        queries = [query_pattern] if query_pattern else self.default_queries()
+        queries = (
+            [(query_pattern, "domain", ("urlkey:.*bot.*",))]
+            if query_pattern
+            else self.default_queries()
+        )
         per_query_items = max(1, safe_limit // len(queries))
 
         pending = self._load_pending(redis_client, batch)
@@ -307,13 +318,14 @@ class WaybackService:
             request_budget = min(safe_limit, self.MAX_REQUESTS)
             requests_used = 0
             fetch_stopped = False
-            for query in queries:
+            for spec in queries:
+                query = spec[0]
                 if requests_used >= request_budget:
                     batch.failures += 1
                     logger.warning("[Wayback] Search %r reached the %d-request cap; remaining searches stay for next scan.", query, request_budget)
                     break
 
-                rows, stop = await self._search_cdx(client, query, safe_limit, batch)
+                rows, stop = await self._search_cdx(client, spec, safe_limit, batch)
                 if rows is None:
                     logger.warning("[Wayback] Search %r has no new rows this run; saved snapshots remain available.", query)
                 elif len(rows) < 2:

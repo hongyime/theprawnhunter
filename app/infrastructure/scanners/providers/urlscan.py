@@ -40,7 +40,9 @@ class UrlScanService:
     """Search URLScan and inspect its saved page data."""
 
     SEARCH_URL = "https://urlscan.io/api/v1/search/"
-    MAX_RESULTS = 100
+    PAGE_SIZE = 100
+    MAX_PAGES = 3
+    MAX_RESULTS = 300
     MAX_RETRIES = 3
     MAX_INLINE_WAIT = 60
 
@@ -66,17 +68,22 @@ class UrlScanService:
         chat_id = chat_ids[0] if chat_ids else None
         return [{"token": token, "chat_id": chat_id} for token in tokens]
 
-    async def _search_request(self, query: str, api_query: str, headers: dict) -> dict:
+    async def _search_request(
+        self, query: str, api_query: str, headers: dict, search_after=None
+    ) -> dict:
         delay = 2
         for attempt in range(self.MAX_RETRIES + 1):
             try:
                 async with get_async_http_client(
                     timeout=30.0, follow_redirects=False
                 ) as client:
+                    params = {"q": api_query, "size": self.PAGE_SIZE}
+                    if search_after is not None:
+                        params["search_after"] = search_after
                     response = await client.get(
                         self.SEARCH_URL,
                         headers=headers,
-                        params={"q": api_query, "size": self.MAX_RESULTS},
+                        params=params,
                     )
             except (httpx.TimeoutException, httpx.RequestError) as error:
                 if attempt == self.MAX_RETRIES:
@@ -174,8 +181,25 @@ class UrlScanService:
             api_query = f'({api_query}) AND page.country:"{country_code}"'
         headers = {"API-Key": self.api_key, "Content-Type": "application/json"}
         logger.info("[URLScan] Searching query %r.", query)
-        data = await self._search_request(query, api_query, headers)
-        items = data["results"][: self.MAX_RESULTS]
+        items: list[dict] = []
+        seen_ids: set[str] = set()
+        search_after = None
+        for _page in range(self.MAX_PAGES):
+            data = await self._search_request(query, api_query, headers, search_after)
+            page_items = data["results"]
+            for item in page_items:
+                scan_id = item.get("_id")
+                if scan_id and scan_id in seen_ids:
+                    continue
+                if scan_id:
+                    seen_ids.add(scan_id)
+                items.append(item)
+            if len(page_items) < self.PAGE_SIZE or len(items) >= self.MAX_RESULTS:
+                break
+            search_after = page_items[-1].get("sort")
+            if not search_after:
+                break
+        items = items[: self.MAX_RESULTS]
         logger.info("[URLScan] Search %r returned %s hits.", query, len(items))
         return await self._process_items(
             query, country_code, items, headers, exclude_scan_ids=exclude_scan_ids or set()

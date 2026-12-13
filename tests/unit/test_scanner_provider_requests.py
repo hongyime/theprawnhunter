@@ -546,6 +546,13 @@ async def test_github_scanner_passes_rolling_cutoff_to_every_dork(monkeypatch, r
     monkeypatch.setenv("GITHUB_DORK_CAP", "2")
     monkeypatch.setenv("GITHUB_QUERY_SLEEP", "0")
     monkeypatch.setenv("GITHUB_PUSHED_WITHIN_DAYS", "1")
+    class _FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 1, 1, tzinfo=UTC)
+
+    monkeypatch.setattr(github_task, "datetime", _FrozenDateTime)
+
     breaker = github_task._cb("github")
     breaker.reset()
     request.addfinalizer(breaker.reset)
@@ -557,7 +564,7 @@ async def test_github_scanner_passes_rolling_cutoff_to_every_dork(monkeypatch, r
 
     assert search_queries == [
         'filename:.env "TELEGRAM_BOT_TOKEN"',
-        'filename:.env "TG_BOT_TOKEN"',
+        'filename:.env.sample "TELEGRAM_BOT_TOKEN"',
     ]
     assert raw_urls == []
     breaker.reset()
@@ -569,7 +576,7 @@ async def test_github_scanner_retries_failed_search_and_carries_on(monkeypatch, 
     from app.workers.tasks.scanners.providers import github as github_task
 
     query_a = 'filename:.env "TELEGRAM_BOT_TOKEN"'
-    query_b = 'filename:.env "TG_BOT_TOKEN"'
+    query_b = 'filename:.env.sample "TELEGRAM_BOT_TOKEN"'
     redis_client = _GithubRedis()
     _install_github_redis(monkeypatch, redis_client, github_task)
     search_queries = []
@@ -598,6 +605,13 @@ async def test_github_scanner_retries_failed_search_and_carries_on(monkeypatch, 
 
     monkeypatch.setenv("GITHUB_DORK_CAP", "2")
     monkeypatch.setenv("GITHUB_QUERY_SLEEP", "0")
+
+    class _FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 1, 1, tzinfo=UTC)
+
+    monkeypatch.setattr(github_task, "datetime", _FrozenDateTime)
     monkeypatch.setattr(github_task, "github", service)
     monkeypatch.setattr(github_task, "_send_log_async", no_op)
     monkeypatch.setattr(github_task.asyncio, "sleep", no_op)
@@ -647,6 +661,13 @@ async def test_github_scanner_waits_and_stops_after_rate_limit(monkeypatch, requ
 
     monkeypatch.setenv("GITHUB_DORK_CAP", "2")
     monkeypatch.setenv("GITHUB_QUERY_SLEEP", "0")
+
+    class _FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 1, 1, tzinfo=UTC)
+
+    monkeypatch.setattr(github_task, "datetime", _FrozenDateTime)
     monkeypatch.setattr(github_task, "github", service)
     monkeypatch.setattr(github_task, "_send_log_async", no_op)
     monkeypatch.setattr(github_task.asyncio, "sleep", record_sleep)

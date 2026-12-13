@@ -16,9 +16,13 @@ class SearxngService:
         '"TELEGRAM_BOT_TOKEN"',
         'telegram bot token pastebin',
         'telegram bot token site:github.com',
+        '"bot_token" "api.telegram.org"',
+        '"TELEGRAM_TOKEN"',
+        'telegram bot token gist',
+        '"t.me/bot" token',
     ]
-    MAX_RESULTS_PER_QUERY = 20
-    MAX_QUERIES_PER_RUN = 4
+    MAX_RESULTS_PER_QUERY = 50
+    MAX_QUERIES_PER_RUN = 8
 
     def __init__(self):
         base = getattr(settings, "SEARXNG_URL", "http://searxng:8080") or "http://searxng:8080"

@@ -1,6 +1,7 @@
 """Scanner task implementations for github."""
 
 import math
+from datetime import UTC, datetime
 
 from app.infrastructure.scanners.providers.github import GithubRateLimitError
 
@@ -29,20 +30,43 @@ async def _scan_github_async(query: str = None):
     # GitHub code search allows up to 10 requests per minute.
     # GITHUB_DORK_CAP can lower the per-run cap; it cannot raise it.
     # GITHUB_QUERY_SLEEP can add more time between searches, but not less than 6.1s.
+    # 30-dork bank, stride-rotated hourly (see selection below): each run
+    # takes every 3rd dork, so the full bank cycles every 3 hours while
+    # staying inside the 10/min code_search bucket.
     default_dorks = [
         # Tier 1 — highest precision: explicit var name in .env files
         'filename:.env "TELEGRAM_BOT_TOKEN"',
-        'filename:.env "TG_BOT_TOKEN"',
-        'filename:.env "BOT_TOKEN"',
-        # Tier 2 — config files
         'filename:config.json "bot_token"',
-        'filename:docker-compose.yml "TELEGRAM_BOT_TOKEN"',
-        'filename:.env.production "TELEGRAM"',
-        'filename:.env.local "TELEGRAM"',
-        # Tier 3 — direct token pattern in source, scoped by extension
         '"api.telegram.org/bot" extension:py',
+        'filename:.env "TG_BOT_TOKEN"',
+        'filename:docker-compose.yml "TELEGRAM_BOT_TOKEN"',
         '"api.telegram.org/bot" extension:js',
+        'filename:.env "BOT_TOKEN"',
+        'filename:.env.production "TELEGRAM"',
         '"api.telegram.org/bot" extension:php',
+        'filename:.env "TELEGRAM_TOKEN"',
+        'filename:.env.local "TELEGRAM"',
+        '"api.telegram.org/bot" extension:go',
+        # Tier 2 — config files by name
+        'filename:.env.example "TELEGRAM_BOT_TOKEN"',
+        'filename:config.py "TELEGRAM_BOT_TOKEN"',
+        '"api.telegram.org/bot" extension:rb',
+        'filename:.env.sample "TELEGRAM_BOT_TOKEN"',
+        'filename:settings.py "BOT_TOKEN" "telegram"',
+        '"api.telegram.org/bot" extension:java',
+        'filename:config.js "TELEGRAM_BOT_TOKEN"',
+        'filename:docker-compose.yml "BOT_TOKEN" "telegram"',
+        '"api.telegram.org/bot" filename:Dockerfile',
+        # Tier 3 — bundled-frontend shapes (tokens inlined into JS bundles)
+        '"VITE_TELEGRAM_BOT_TOKEN" extension:js',
+        '"NEXT_PUBLIC_TELEGRAM_BOT_TOKEN" extension:js',
+        '"REACT_APP_TELEGRAM_BOT_TOKEN" extension:js',
+        '"TELEGRAM_BOT_TOKEN" extension:json',
+        '"api.telegram.org/bot" path:dist',
+        'filename:.env "TELEGRAM" "TOKEN"',
+        '"bot_token" "api.telegram.org" extension:md',
+        '"TELEGRAM_BOT_TOKEN" extension:yml',
+        '"api.telegram.org/bot" extension:sh',
     ]
 
     try:
@@ -84,7 +108,12 @@ async def _scan_github_async(query: str = None):
     if query:
         queued_queries = [query, *retry_queries]
     else:
-        queued_queries = [*retry_queries, *default_dorks[:DORK_CAP]]
+        # Stride rotation: hour N takes dorks[N::3] (10 of 30), so hourly
+        # runs cycle the whole bank every 3 hours with mixed tiers per run.
+        stride = max(1, math.ceil(len(default_dorks) / max(DORK_CAP, 1)))
+        offset = datetime.now(UTC).hour % stride
+        bank_slice = default_dorks[offset::stride][:DORK_CAP]
+        queued_queries = [*retry_queries, *bank_slice]
     queries = list(dict.fromkeys(queued_queries))[:DORK_CAP]
 
     total_saved = 0

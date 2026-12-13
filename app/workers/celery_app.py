@@ -541,13 +541,13 @@ app.conf.update(
         # ============================================
         # STAGGERED SCANS
         # ============================================
-        "scan-github-4hours": {
+        "scan-github-hourly": {
             "task": "scanner.scan_github",
-            "schedule": crontab(minute=3, hour=f"*/{int(os.getenv('SCAN_INTERVAL_HOURS', 4))}"),
+            "schedule": crontab(minute=3),
         },
-        "scan-urlscan-4hours": {
+        "scan-urlscan-2hours": {
             "task": "scanner.scan_urlscan",
-            "schedule": crontab(minute=33, hour=f"*/{int(os.getenv('SCAN_INTERVAL_HOURS', 4))}"),
+            "schedule": crontab(minute=33, hour="*/2"),
         },
         "scan-grepapp-6hours": {
             "task": "scanner.scan_grepapp",
@@ -557,9 +557,9 @@ app.conf.update(
             "task": "scanner.scan_gist",
             "schedule": crontab(minute=43, hour="*/6"),
         },
-        "scan-exa-12hours": {
+        "scan-exa-6hours": {
             "task": "scanner.scan_exa",
-            "schedule": crontab(minute=31, hour="*/12"),
+            "schedule": crontab(minute=31, hour="*/6"),
         },
         "scan-rentry-12hours": {
             "task": "scanner.scan_rentry",
@@ -572,9 +572,9 @@ app.conf.update(
         # Wayback Machine — historical URL scanner (free, no key)
         # 04:00 UTC slot avoids overlap with regular scanners + quietest period
         # for archive.org's ~1 req/sec courtesy budget.
-        "scan-wayback-daily": {
+        "scan-wayback-2daily": {
             "task": "scanner.scan_wayback",
-            "schedule": crontab(minute=21, hour=4),
+            "schedule": crontab(minute=21, hour="4,16"),
         },
         # Telegram MTProto self-search — uses UserAgent session to query
         # Telegram's own message index. 12h cadence respects per-account
@@ -617,10 +617,11 @@ app.conf.update(
             "task": "scanner.scan_postman",
             "schedule": crontab(minute=57, hour="*/12"),
         },
-        # Netlas — once daily (budget: 45+90=135 req/day across 2 accounts)
-        "scan-netlas-daily": {
+        # Netlas — twice daily; per-account Redis counters enforce the free
+        # daily cap (45/account/day) across both runs.
+        "scan-netlas-2daily": {
             "task": "scanner.scan_netlas",
-            "schedule": crontab(minute=44, hour=3),
+            "schedule": crontab(minute=44, hour="3,15"),
         },
         # npm registry — key-free tarball sweep. Every 6h at :10.
         "scan-npm-3hours": {
@@ -756,20 +757,20 @@ _BEAT_EXPIRY_SECONDS: dict[str, int] = {
     "retry-cold-12hours": 1800,
     "scan-searxng-2hours": 900,
     "membership-rotation-15min": 1800,
-    "scan-github-4hours": 900,
-    "scan-urlscan-4hours": 900,
+    "scan-github-hourly": 900,
+    "scan-urlscan-2hours": 1800,
     "scan-grepapp-6hours": 900,
     "scan-gist-6hours": 900,
-    "scan-exa-12hours": 1800,
+    "scan-exa-6hours": 1800,
     "scan-rentry-12hours": 1800,
     "scan-hastebin-12hours": 1800,
-    "scan-wayback-daily": 7200,
+    "scan-wayback-2daily": 7200,
     "scan-telegram-search-12hours": 1800,
     "scan-commoncrawl-daily": 7200,
     "scan-dockerhub-hourly": 600,
     "scan-publicwww-12hours": 1800,
     "scan-postman-12hours": 1800,
-    "scan-netlas-daily": 7200,
+    "scan-netlas-2daily": 7200,
     "scan-npm-3hours": 900,
     "scan-pypi-3hours": 900,
     "scan-ci-logs-daily": 7200,

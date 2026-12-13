@@ -168,7 +168,10 @@ class GithubGistService:
             "Authorization": f"{scheme} {token}",
             "Accept": "application/vnd.github.v3+json",
         }
-        params = {"per_page": 100, "page": 1}
+        # Rotate through pages 1-5 by day-of-year: public gists churn fast,
+        # so page 1 alone re-reads mostly the same newest-100 every run.
+        page = (datetime.now(UTC).timetuple().tm_yday % 5) + 1
+        params = {"per_page": 100, "page": page}
         rate_retried = False
         async with get_async_http_client(timeout=30.0, follow_redirects=False) as client:
             while True:

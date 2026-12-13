@@ -116,27 +116,23 @@ def test_default_query_set_holds_the_bounded_archive_patterns():
     service = wayback_provider.WaybackService()
 
     assert service.DEFAULT_QUERY_TEMPLATES == (
-        "api.telegram.org",
-        "t.me/{username}",
-        "*/raw/*",
-        "*config*.json",
-        "*env*",
+        ("api.telegram.org", "domain", ("urlkey:.*bot.*",)),
+        ("t.me/{username}", "domain", ("urlkey:.*bot.*",)),
+        ("pastebin.com/raw/", "prefix", ()),
+        ("raw.githubusercontent.com", "domain", ("urlkey:.*telegram.*",)),
+        ("gist.githubusercontent.com", "domain", ("urlkey:.*telegram.*",)),
     )
     assert len(service.DEFAULT_QUERY_TEMPLATES) <= 6
     assert service.default_queries() == [
-        "api.telegram.org",
-        "t.me/*",
-        "*/raw/*",
-        "*config*.json",
-        "*env*",
+        ("api.telegram.org", "domain", ("urlkey:.*bot.*",)),
+        ("t.me/*", "domain", ("urlkey:.*bot.*",)),
+        ("pastebin.com/raw/", "prefix", ()),
+        ("raw.githubusercontent.com", "domain", ("urlkey:.*telegram.*",)),
+        ("gist.githubusercontent.com", "domain", ("urlkey:.*telegram.*",)),
     ]
-    assert service.default_queries("prawnbot") == [
-        "api.telegram.org",
-        "t.me/prawnbot",
-        "*/raw/*",
-        "*config*.json",
-        "*env*",
-    ]
+    assert service.default_queries("prawnbot")[1] == (
+        "t.me/prawnbot", "domain", ("urlkey:.*bot.*",)
+    )
 
 
 def test_per_run_request_cap_and_pacing_constants_are_unchanged():
@@ -157,7 +153,12 @@ async def test_default_search_runs_every_template_once(monkeypatch):
     await service.search(return_batch=True)
 
     cdx_params = [params for url, params in http.calls if CDX_URL in url]
-    assert [params["url"] for params in cdx_params] == service.default_queries()
+    assert [params["url"] for params in cdx_params] == [
+        spec[0] for spec in service.default_queries()
+    ]
+    assert [params["matchType"] for params in cdx_params] == [
+        spec[1] for spec in service.default_queries()
+    ]
 
 
 @pytest.mark.asyncio
