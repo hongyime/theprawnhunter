@@ -227,14 +227,22 @@ def _notify(message: str, dedupe_key: str | None = None) -> bool:
 
 
 def _token_expiry(context) -> float | None:
-    """Return ``fofa_token`` expiry (epoch seconds) or None when absent."""
-    try:
-        for cookie in context.cookies(["https://fofa.info/"]):
-            if cookie.get("name") == "fofa_token":
-                return cookie.get("expires")
-    except Exception:  # noqa: BLE001 - a cookie read failure must not crash the lane
-        return None
-    return None
+    """Return ``fofa_token`` expiry (epoch seconds) or None when absent.
+
+    Both domains are checked: the account may be logged in on fofa.info
+    (CN) or en.fofa.info (EN) depending on which the extension/lane
+    picked — the cookie is domain-scoped, so a CN-only lookup misses an
+    EN login (the failure seen 2026-12-13 after a successful EN login).
+    """
+    expiries = []
+    for url in ("https://fofa.info/", "https://en.fofa.info/"):
+        try:
+            for cookie in context.cookies([url]):
+                if cookie.get("name") == "fofa_token" and cookie.get("expires"):
+                    expiries.append(cookie["expires"])
+        except Exception:  # noqa: BLE001 - a cookie read failure must not crash the lane
+            continue
+    return max(expiries) if expiries else None
 
 
 def _session_issue(expires: float | None, warn_days: float, now: float | None = None) -> str | None:
