@@ -6,3 +6,16 @@ body="bot_token" && status_code="200"
 body="TELEGRAM_TOKEN" && status_code="200"
 body="tg_bot_token" && status_code="200"
 body="setWebhook" && body="api.telegram.org" && status_code="200"
+
+# Country slices of the top-2 queries: free accounts only see page 1
+# (50 rows), so slicing by country multiplies distinct first-page coverage.
+body="TELEGRAM_BOT_TOKEN" && status_code="200" && country="US"
+body="TELEGRAM_BOT_TOKEN" && status_code="200" && country="DE"
+body="TELEGRAM_BOT_TOKEN" && status_code="200" && country="NL"
+body="TELEGRAM_BOT_TOKEN" && status_code="200" && country="GB"
+body="TELEGRAM_BOT_TOKEN" && status_code="200" && country="CN"
+body="bot_token" && status_code="200" && country="US"
+body="bot_token" && status_code="200" && country="DE"
+body="bot_token" && status_code="200" && country="NL"
+body="bot_token" && status_code="200" && country="GB"
+body="bot_token" && status_code="200" && country="CN"

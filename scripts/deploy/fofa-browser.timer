@@ -1,8 +1,8 @@
 [Unit]
-Description=Run the FOFA browser lane every 4 hours
+Description=Run the FOFA browser lane every 2 hours
 
 [Timer]
-OnCalendar=*-*-* 02/4:20:00
+OnCalendar=*-*-* 02/2:20:00
 RandomizedDelaySec=300
 Unit=fofa-browser.service
 

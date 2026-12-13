@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import base64
 import contextlib
+import hashlib
 import json
 import math
 import os
@@ -30,6 +31,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -50,6 +52,45 @@ CDP_CONNECT_RETRY_SECONDS = 10
 
 def _jitter(low: float = 2.5, high: float = 7.0) -> None:
     time.sleep(random.uniform(low, high))
+
+
+_redis_client = None
+_redis_unavailable = False
+
+
+def _get_redis():
+    global _redis_client, _redis_unavailable
+    if _redis_client is not None or _redis_unavailable:
+        return _redis_client
+    try:
+        import redis
+
+        url = os.environ.get("FOFA_REDIS_URL") or settings.REDIS_URL
+        _redis_client = redis.from_url(url, socket_connect_timeout=2, decode_responses=True)
+        _redis_client.ping()
+    except Exception:
+        _redis_unavailable = True
+        _redis_client = None
+    return _redis_client
+
+
+def _host_seen(url: str) -> bool:
+    client = _get_redis()
+    if client is None:
+        return False
+    key = "fofa:seen_host:" + hashlib.sha256(url.encode()).hexdigest()[:16]
+    with contextlib.suppress(Exception):
+        return bool(client.exists(key))
+    return False
+
+
+def _host_mark(url: str) -> None:
+    client = _get_redis()
+    if client is None:
+        return
+    key = "fofa:seen_host:" + hashlib.sha256(url.encode()).hexdigest()[:16]
+    with contextlib.suppress(Exception):
+        client.setex(key, 7 * 86400, "1")
 
 
 def _connect_over_cdp(connect, url: str):
@@ -503,7 +544,9 @@ def main(argv: list[str] | None = None) -> int:
                 if not session_gate(f"before query {query!r}"):
                     return 3
                 encoded = base64.b64encode(query.encode()).decode()
-                url = f"https://{domain}/result?qbase64={encoded}"
+                # page_size=50: free accounts cannot paginate past page 1,
+                # so serve the largest first page instead of the ~10-row UI default.
+                url = f"https://{domain}/result?qbase64={encoded}&page_size=50"
                 print(f"[fofa] opening {url}")
                 try:
                     page.goto(url, wait_until="commit", timeout=120000)
@@ -573,12 +616,18 @@ def main(argv: list[str] | None = None) -> int:
                 if args.fetch_hosts:
                     seen = {row["token"] for row in results}
                     urls = _result_urls(page, args.fetch_hosts)
-                    print(f"[fofa] fetching {len(urls)} host page(s)")
-                    for host_url in urls:
-                        for row in _sweep_host(host_url, args.fetch_timeout):
-                            if row["token"] not in seen:
-                                seen.add(row["token"])
-                                results.append(row)
+                    fresh_urls = [u for u in urls if not _host_seen(u)]
+                    print(f"[fofa] fetching {len(fresh_urls)} host page(s) ({len(urls) - len(fresh_urls)} seen before)")
+                    fetched: list[dict] = []
+                    with ThreadPoolExecutor(max_workers=5) as pool:
+                        for rows in pool.map(lambda u: _sweep_host(u, args.fetch_timeout), fresh_urls):
+                            fetched.extend(rows)
+                    for host_url in fresh_urls:
+                        _host_mark(host_url)
+                    for row in fetched:
+                        if row["token"] not in seen:
+                            seen.add(row["token"])
+                            results.append(row)
                 print(f"[fofa] query {query!r}: {len(results)} token(s)")
                 total += len(results)
                 completed += 1
