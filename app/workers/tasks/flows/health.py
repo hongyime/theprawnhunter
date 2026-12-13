@@ -163,6 +163,14 @@ async def _probe_scanner_yield() -> dict[str, Any]:
     """Check per-lane yield from scanner_run audit rows over the window."""
     from datetime import UTC, datetime, timedelta
 
+    # Cold start: metrics emission began with this code, so an all-time
+    # empty table means "not deployed long enough yet", not dead lanes.
+    any_rows = await async_execute(
+        db.table("audit_logs").select("event_type").eq("event_type", "scanner_run").limit(1)
+    )
+    if not (any_rows.data or []):
+        return {"healthy": True, "detail": "scanner yield metrics cold start (no rows yet)"}
+
     since = (datetime.now(UTC) - timedelta(hours=SCANNER_YIELD_WINDOW_HOURS)).isoformat()
     response = await async_execute(
         db.table("audit_logs")
