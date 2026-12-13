@@ -26,7 +26,6 @@ async def _scan_dockerhub_async():
     queries = ["telegram bot", "telegram-bot", "tgbot", "tg-bot"]
     seen_images = set()
 
-    # Free, unauthenticated Docker registry API endpoints
     SEARCH_URL = "https://hub.docker.com/v2/search/repositories"  # noqa: N806 — function-scoped constant
     AUTH_URL = "https://auth.docker.io/token"  # noqa: N806 — function-scoped constant
     REGISTRY_URL = "https://registry-1.docker.io/v2"  # noqa: N806 — function-scoped constant
@@ -48,74 +47,80 @@ async def _scan_dockerhub_async():
 
         logger.info(f"    [DockerHub] Found {len(seen_images)} repositories to inspect.")
 
-        # Step 2: Fetch manifest config for each image
-        for img_name in list(seen_images)[:50]:  # Cap at 50 per run to respect pull rate limits
-            if "/" not in img_name:
-                img_name = f"library/{img_name}" # Official images
+        # Step 2: Fetch manifest config for each image (bounded concurrency)
+        semaphore = asyncio.Semaphore(5)
 
-            # Dedup check
+        async def process_image(raw_img_name: str) -> None:
+            img_name = raw_img_name
+            if "/" not in img_name:
+                img_name = f"library/{img_name}"  # Official images
+
             seen_key = f"dockerhub:seen:{img_name}"
             try:
                 if redis_client.exists(seen_key):
-                    continue
+                    return
             except Exception as _swallowed:
                 logger.debug(f"[suppressed] {_swallowed}")
 
-            try:
-                # 2a. Get anonymous bearer token for the specific repo
-                auth_res = await client.get(AUTH_URL, params={"service": "registry.docker.io", "scope": f"repository:{img_name}:pull"})
-                if auth_res.status_code != 200:
-                    continue
-                token = auth_res.json().get("token")
-                if not token:
-                    continue
+            async with semaphore:
+                try:
+                    auth_res = await client.get(
+                        AUTH_URL,
+                        params={"service": "registry.docker.io", "scope": f"repository:{img_name}:pull"},
+                    )
+                    if auth_res.status_code != 200:
+                        return
+                    token = auth_res.json().get("token")
+                    if not token:
+                        return
 
-                headers = {
-                    "Authorization": f"Bearer {token}",
-                    "Accept": "application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.manifest.v1+json"
-                }
+                    headers = {
+                        "Authorization": f"Bearer {token}",
+                        "Accept": "application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.manifest.v1+json",
+                    }
 
-                # 2b. Get manifest for the 'latest' tag
-                manifest_res = await client.get(f"{REGISTRY_URL}/{img_name}/manifests/latest", headers=headers)
-                if manifest_res.status_code != 200:
-                    continue
-                manifest_data = manifest_res.json()
+                    manifest_res = await client.get(
+                        f"{REGISTRY_URL}/{img_name}/manifests/latest", headers=headers
+                    )
+                    if manifest_res.status_code != 200:
+                        return
+                    manifest_data = manifest_res.json()
 
-                # 2c. Extract config digest
-                config_digest = manifest_data.get("config", {}).get("digest")
-                if not config_digest:
-                    continue
+                    config_digest = manifest_data.get("config", {}).get("digest")
+                    if not config_digest:
+                        return
 
-                # 2d. Fetch the config blob
-                blob_res = await client.get(f"{REGISTRY_URL}/{img_name}/blobs/{config_digest}", headers=headers)
-                if blob_res.status_code != 200:
-                    continue
-                config_data = blob_res.json()
+                    blob_res = await client.get(
+                        f"{REGISTRY_URL}/{img_name}/blobs/{config_digest}", headers=headers
+                    )
+                    if blob_res.status_code != 200:
+                        return
+                    config_data = blob_res.json()
 
-                # 2e. Search the 'Env' and 'Cmd' arrays in the container config
-                container_config = config_data.get("config", {})
-                env_vars = container_config.get("Env", [])
-                cmds = container_config.get("Cmd", [])
+                    container_config = config_data.get("config", {})
+                    env_vars = container_config.get("Env", [])
+                    cmds = container_config.get("Cmd", [])
 
-                text_to_scan = "\n".join(
-                    part
-                    for part in (env_vars or []) + (cmds or [])
-                    if isinstance(part, str) and part
-                )
+                    text_to_scan = "\n".join(
+                        part
+                        for part in (env_vars or []) + (cmds or [])
+                        if isinstance(part, str) and part
+                    )
 
-                for hit in sweep_text_for_tokens(text_to_scan, "dockerhub"):
-                    results.append({
-                        "token": hit["token"],
-                        "meta": {"source": "dockerhub", "image": img_name}
-                    })
+                    for hit in sweep_text_for_tokens(text_to_scan, "dockerhub"):
+                        results.append({
+                            "token": hit["token"],
+                            "meta": {"source": "dockerhub", "image": img_name},
+                        })
 
-                with contextlib.suppress(Exception):
-                    redis_client.setex(seen_key, 7 * 86400, "1")
+                    with contextlib.suppress(Exception):
+                        redis_client.setex(seen_key, 7 * 86400, "1")
 
-            except Exception as e:
-                logger.debug(f"    [DockerHub] manifest pull failed for {img_name}: {e}")
+                except Exception as e:
+                    logger.debug(f"    [DockerHub] manifest pull failed for {img_name}: {e}")
 
-            await asyncio.sleep(1) # Courtesy delay
+        # Cap at 50 per run to respect pull rate limits
+        await asyncio.gather(*(process_image(name) for name in list(seen_images)[:50]))
 
     if results:
         saved = await _save_credentials_async(results, "dockerhub")

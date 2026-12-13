@@ -428,7 +428,7 @@ class GithubService:
             results = []
             async with httpx.AsyncClient(verify=False, timeout=10.0) as raw_client:
                 tasks = []
-                sem = asyncio.Semaphore(3)
+                sem = asyncio.Semaphore(8)
                 stop_raw_fetches = asyncio.Event()
 
                 async def fetch_raw(item):

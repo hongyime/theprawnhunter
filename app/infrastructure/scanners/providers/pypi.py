@@ -289,26 +289,38 @@ class PypiService:
                         )
                         continue
 
-                    for name in names:
-                        if name in seen_packages:
-                            continue
-                        seen_packages.add(name)
-                        if downloads >= self.MAX_SDISTS_PER_RUN:
-                            break
-                        package_results, stop_run, downloaded = await self._scan_package(
-                            client, name
-                        )
-                        if downloaded:
-                            downloads += 1
-                        if stop_run:
-                            return results
-                        if package_results:
-                            for item in package_results:
+                    semaphore = asyncio.Semaphore(5)
+                    stop_requested = False
+
+                    async def process_package(name: str, _semaphore=semaphore) -> None:
+                        nonlocal downloads, stop_requested
+                        if stop_requested or downloads >= self.MAX_SDISTS_PER_RUN:
+                            return
+                        async with _semaphore:
+                            package_results, stop_run, downloaded = await self._scan_package(
+                                client, name
+                            )
+                            if downloaded:
+                                downloads += 1
+                            if stop_run:
+                                stop_requested = True
+                                return
+                            for item in package_results or []:
                                 token = item["token"]
                                 if token in seen_tokens:
                                     continue
                                 seen_tokens.add(token)
                                 results.append(item)
+
+                    unique_names = []
+                    for name in names:
+                        if name in seen_packages:
+                            continue
+                        seen_packages.add(name)
+                        unique_names.append(name)
+                    await asyncio.gather(*(process_package(n) for n in unique_names))
+                    if stop_requested:
+                        return results
                     if downloads >= self.MAX_SDISTS_PER_RUN:
                         break
         except Exception as error:

@@ -28,6 +28,7 @@ class NpmService:
     MAX_TARBALLS_PER_RUN = 50
     MAX_TARBALL_BYTES = 2_000_000
     SEARCH_RESULTS_SIZE = 20
+    FETCH_CONCURRENCY = 8
 
     def __init__(self):
         self.timeout = httpx.Timeout(20.0, connect=10.0)
@@ -44,30 +45,27 @@ class NpmService:
         stop = False
 
         async with httpx.AsyncClient(timeout=self.timeout, follow_redirects=True) as client:
-            for search_query in queries:
+            semaphore = asyncio.Semaphore(self.FETCH_CONCURRENCY)
+
+            async def process_package(package: dict[str, Any]) -> None:
+                nonlocal fetched, stop
                 if stop or fetched >= self.MAX_TARBALLS_PER_RUN:
-                    break
-
-                packages, stop = await self._search_packages(client, search_query)
-                if stop:
-                    break
-
-                for package in packages:
-                    if fetched >= self.MAX_TARBALLS_PER_RUN:
-                        break
-
+                    return
+                async with semaphore:
                     tarball_url = await self._resolve_tarball_url(client, package)
                     if not tarball_url or tarball_url in seen_tarballs:
-                        continue
-
+                        return
                     seen_tarballs.add(tarball_url)
+                    if fetched >= self.MAX_TARBALLS_PER_RUN:
+                        return
                     fetched += 1
 
-                    body, stop = await self._fetch_tarball(client, tarball_url)
-                    if stop:
-                        break
+                    body, should_stop = await self._fetch_tarball(client, tarball_url)
+                    if should_stop:
+                        stop = True
+                        return
                     if body is None:
-                        continue
+                        return
 
                     name = str(package.get("name") or "")
                     version = str(package.get("version") or "")
@@ -90,6 +88,16 @@ class NpmService:
                             if hit.get("chat_id"):
                                 meta["chat_id"] = hit["chat_id"]
                             results.append({"token": token, "meta": meta})
+
+            for search_query in queries:
+                if stop or fetched >= self.MAX_TARBALLS_PER_RUN:
+                    break
+
+                packages, stop = await self._search_packages(client, search_query)
+                if stop:
+                    break
+
+                await asyncio.gather(*(process_package(pkg) for pkg in packages))
 
                 if stop:
                     break
