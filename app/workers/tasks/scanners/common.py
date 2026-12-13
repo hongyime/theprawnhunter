@@ -178,6 +178,20 @@ async def _save_credentials_async(results, source_name: str):
             f"(staged {enqueued}, soft-deduped {skipped_dedup}, failed {failed}) "
             f"queued for priority validation"
         )
+
+    # Persistent per-lane yield metrics (audit_logs scanner_run rows) so lane
+    # health survives log rotation and feeds the scanner_yield health signal.
+    with contextlib.suppress(Exception):
+        from app.core.audit import audit_scanner_run
+
+        audit_scanner_run(
+            source_name,
+            len(results),
+            success=failed == 0,
+            staged=enqueued,
+            deduped=skipped_dedup,
+            failed=failed,
+        )
     if failed and first_error is not None:
         raise first_error
     return enqueued

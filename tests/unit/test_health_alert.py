@@ -78,6 +78,10 @@ def _seed_healthy(fake):
 
 
 def _run(monkeypatch, fake, broadcaster):
+    async def _yield_ok():
+        return {"healthy": True, "detail": "stubbed"}
+
+    monkeypatch.setattr(health, "_probe_scanner_yield", _yield_ok)
     monkeypatch.setattr(health, "redis_client", fake)
     monkeypatch.setattr(health, "get_broadcaster", lambda: broadcaster)
     return asyncio.run(health._health_alert_logic())

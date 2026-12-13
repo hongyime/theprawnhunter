@@ -156,6 +156,7 @@ class AuditLogger:
             # AuditEvent.SCRAPE_STRATEGY_ATTEMPT intentionally excluded — see DATA-002 above.
             AuditEvent.BROADCAST_FAILED,
             AuditEvent.BROADCAST_RETRY_REQUESTED,
+            AuditEvent.SCANNER_RUN,
             AuditEvent.CANARY_FLOW_CHECK,
             AuditEvent.WEBHOOK_PROBED,
             AuditEvent.WEBHOOK_TAKEOVER,
@@ -248,12 +249,26 @@ def audit_credential_access(credential_id: str, operation: str):
     )
 
 
-def audit_scanner_run(scanner: str, results_count: int, success: bool = True):
-    """Audit scanner execution."""
+def audit_scanner_run(
+    scanner: str,
+    results_count: int,
+    success: bool = True,
+    staged: int | None = None,
+    deduped: int | None = None,
+    failed: int | None = None,
+):
+    """Audit scanner execution with per-run yield metrics."""
+    details: dict[str, Any] = {"scanner": scanner, "results": results_count}
+    if staged is not None:
+        details["staged"] = staged
+    if deduped is not None:
+        details["deduped"] = deduped
+    if failed is not None:
+        details["failed"] = failed
     AuditLogger.log(
         AuditEvent.SCANNER_RUN,
         user="celery_worker",
-        details={"scanner": scanner, "results": results_count},
+        details=details,
         success=success
     )
 

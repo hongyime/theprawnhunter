@@ -230,3 +230,28 @@ def test_thresholds_are_5_and_10():
 
     assert settings.BROADCAST_FAILURE_ALERT_THRESHOLD == 5
     assert settings.SCRAPE_REASON_ALERT_THRESHOLD == 10
+
+
+def test_scanner_yield_verdict_flags_dead_and_silent_lanes():
+    from app.workers.tasks.flows.health import (
+        SCANNER_YIELD_EXPECTED,
+        _scanner_yield_verdict,
+    )
+
+    rows = [{"details": {"scanner": name, "results": 3}} for name in SCANNER_YIELD_EXPECTED]
+    healthy = _scanner_yield_verdict(rows)
+    assert healthy["healthy"] is True and healthy["dead"] == []
+
+    zeroed = [
+        {"details": {"scanner": name, "results": (0 if name == "github" else 1)}}
+        for name in SCANNER_YIELD_EXPECTED
+    ]
+    verdict = _scanner_yield_verdict(zeroed)
+    assert verdict["healthy"] is False
+    assert verdict["dead"] == ["github"]
+    assert "never ran" not in verdict["detail"]
+
+    silent = _scanner_yield_verdict([])
+    assert silent["healthy"] is False
+    assert silent["dead"] == list(SCANNER_YIELD_EXPECTED)
+    assert "never ran" in silent["detail"]

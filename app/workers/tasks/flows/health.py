@@ -13,7 +13,15 @@ from .common import *
 # has been evaluated. States are keyed per signal so a flapping signal cannot
 # suppress a different signal's transition.
 HEALTH_ALERT_STATE_PREFIX = "health:alert:state:"
-HEALTH_ALERT_SIGNALS = ("bot_listener_lock", "heartbeat", "api_detailed")
+HEALTH_ALERT_SIGNALS = ("bot_listener_lock", "heartbeat", "api_detailed", "scanner_yield")
+# Lanes expected to surface at least one raw candidate inside the window at
+# current scale. Low-yield lanes (npm/pypi/dockerhub/…) are deliberately not
+# alerted on — their zero days are normal, not signal.
+SCANNER_YIELD_EXPECTED = (
+    "github", "netlas", "exa", "urlscan", "wayback", "gist", "grepapp",
+    "firehose_gh_events", "fofa_browser", "extension",
+)
+SCANNER_YIELD_WINDOW_HOURS = 72
 HEALTH_ALERT_STATE_TTL_SECONDS = 30 * 24 * 3600
 HEALTH_HEARTBEAT_KEY = "system:heartbeat:last_seen"
 HEALTH_HEARTBEAT_STALE_SECONDS = 35 * 60
@@ -123,6 +131,51 @@ async def _probe_api_detailed() -> dict[str, Any]:
     }
 
 
+def _scanner_yield_verdict(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """Pure aggregation: which expected lanes found nothing in the window."""
+    found: dict[str, int] = {}
+    ran: set[str] = set()
+    for row in rows:
+        details = row.get("details") or {}
+        scanner = details.get("scanner")
+        if not isinstance(scanner, str):
+            continue
+        ran.add(scanner)
+        try:
+            found[scanner] = found.get(scanner, 0) + int(details.get("results") or 0)
+        except (TypeError, ValueError):
+            continue
+    dead = [s for s in SCANNER_YIELD_EXPECTED if found.get(s, 0) <= 0]
+    silent = [s for s in dead if s not in ran]
+    return {
+        "healthy": not dead,
+        "detail": (
+            "all expected lanes yielded"
+            if not dead
+            else f"zero yield in window: {', '.join(dead)}"
+            + (f" (never ran: {', '.join(silent)})" if silent else "")
+        ),
+        "dead": dead,
+    }
+
+
+async def _probe_scanner_yield() -> dict[str, Any]:
+    """Check per-lane yield from scanner_run audit rows over the window."""
+    from datetime import UTC, datetime, timedelta
+
+    since = (datetime.now(UTC) - timedelta(hours=SCANNER_YIELD_WINDOW_HOURS)).isoformat()
+    response = await async_execute(
+        db.table("audit_logs")
+        .select("details")
+        .eq("event_type", "scanner_run")
+        .gte("timestamp", since)
+        .order("timestamp", desc=True)
+        .limit(2000)
+    )
+    rows = response.data or []
+    return _scanner_yield_verdict(rows)
+
+
 async def _run_health_probe(name: str, probe) -> dict[str, Any]:
     """Run one probe defensively — a single failure never aborts the others."""
     try:
@@ -160,6 +213,7 @@ async def _health_alert_logic() -> dict[str, Any]:
         "bot_listener_lock": _probe_bot_listener_lock,
         "heartbeat": _probe_heartbeat,
         "api_detailed": _probe_api_detailed,
+        "scanner_yield": _probe_scanner_yield,
     }
     names = list(HEALTH_ALERT_SIGNALS)
     results = await asyncio.gather(
