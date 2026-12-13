@@ -24,7 +24,6 @@ from app.services.scanners_extension import (
     PostmanService,
     PublicWwwService,
     ReplitService,
-    SearchcodeService,
 )
 from app.workers.celery_app import app
 from app.workers.tasks.flow_tasks import (  # Import for triggering and DB
@@ -58,8 +57,6 @@ publicwww_srv = PublicWwwService()  # BUG-002: was missing, caused NameError in 
 replit_srv = ReplitService()
 
 postman_srv = PostmanService()
-
-searchcode_srv = SearchcodeService()
 
 def _calculate_hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
@@ -210,4 +207,4 @@ from app.workers.tasks._scanner.queries import (  # noqa: F401, E402
     NETLAS_QUERIES,
 )
 
-__all__ = ['BitbucketService', 'CommonCrawlService', 'ExaService', 'GithubGistService', 'GithubService', 'GrepAppService', 'MAX_ERRORS_BUFFER', 'NETLAS_QUERIES', 'NetlasService', 'PostmanService', 'PublicWwwService', 'ReplitService', 'SearchcodeService', 'UTC', 'UrlScanService', 'WaybackService', '_calculate_hash', '_cb', '_is_own_bot_token', '_run_scanner', '_run_sync', '_save_credentials', '_save_credentials_async', '_send_log_async', '_token_already_validated', 'app', 'asyncio', 'bitbucket_srv', 'commoncrawl_srv', 'contextlib', 'db', 'exa_srv', 'gist_srv', 'github', 'grepapp_srv', 'hashlib', 'logger', 'logging', 'netlas_srv', 'os', 'postman_srv', 'publicwww_srv', 'random', 're', 'redis_client', 'replit_srv', 'searchcode_srv', 'settings', 'time', 'urlscan', 'wayback_srv']
+__all__ = ['BitbucketService', 'CommonCrawlService', 'ExaService', 'GithubGistService', 'GithubService', 'GrepAppService', 'MAX_ERRORS_BUFFER', 'NETLAS_QUERIES', 'NetlasService', 'PostmanService', 'PublicWwwService', 'ReplitService', 'UTC', 'UrlScanService', 'WaybackService', '_calculate_hash', '_cb', '_is_own_bot_token', '_run_scanner', '_run_sync', '_save_credentials', '_save_credentials_async', '_send_log_async', '_token_already_validated', 'app', 'asyncio', 'bitbucket_srv', 'commoncrawl_srv', 'contextlib', 'db', 'exa_srv', 'gist_srv', 'github', 'grepapp_srv', 'hashlib', 'logger', 'logging', 'netlas_srv', 'os', 'postman_srv', 'publicwww_srv', 'random', 're', 'redis_client', 'replit_srv', 'settings', 'time', 'urlscan', 'wayback_srv']

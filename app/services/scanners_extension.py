@@ -15,7 +15,6 @@ from app.infrastructure.scanners.providers import publicwww as _provider_2
 from app.infrastructure.scanners.providers import pypi as _provider_12
 from app.infrastructure.scanners.providers import rentry as _provider_5
 from app.infrastructure.scanners.providers import replit as _provider_8
-from app.infrastructure.scanners.providers import searchcode as _provider_10
 
 _IMPLEMENTATIONS = (_common,
     _provider_0,
@@ -27,7 +26,6 @@ _IMPLEMENTATIONS = (_common,
     _provider_7,
     _provider_8,
     _provider_9,
-    _provider_10,
     _provider_11,
     _provider_12,
     _provider_13)

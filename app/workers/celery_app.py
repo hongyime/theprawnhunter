@@ -264,7 +264,6 @@ app.conf.update(
         "app.workers.tasks.scanners.providers.replit",
         "app.workers.tasks.scanners.providers.postman",
         "app.workers.tasks.scanners.providers.dockerhub",
-        "app.workers.tasks.scanners.providers.searchcode",
         "app.workers.tasks.scanners.providers.searxng",
         "app.workers.tasks.scanners.providers.npm",
         "app.workers.tasks.scanners.providers.pypi",
@@ -606,10 +605,6 @@ app.conf.update(
             "task": "scanner.scan_dockerhub",
             "schedule": crontab(minute=5),
         },
-        "scan-searchcode-every-8-hours": {
-            "task": "scanner.scan_searchcode",
-            "schedule": crontab(minute=5, hour="*/8"),
-        },
         # PublicWWW — HTML source code search (free tier 200 req/day)
         "scan-publicwww-12hours": {
             "task": "scanner.scan_publicwww",
@@ -772,7 +767,6 @@ _BEAT_EXPIRY_SECONDS: dict[str, int] = {
     "scan-telegram-search-12hours": 1800,
     "scan-commoncrawl-daily": 7200,
     "scan-dockerhub-hourly": 600,
-    "scan-searchcode-every-8-hours": 900,
     "scan-publicwww-12hours": 1800,
     "scan-postman-12hours": 1800,
     "scan-netlas-daily": 7200,
