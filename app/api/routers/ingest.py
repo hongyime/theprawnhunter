@@ -1,3 +1,4 @@
+import contextlib
 import hashlib
 import logging
 from typing import Any
@@ -208,6 +209,20 @@ async def ingest_extension_credentials(payload: ExtensionIngestRequest):
             # Usually unique constraint on token_hash or other transient errors
             logger.warning(f"Supabase insert failed for token_hash {token_hash[:12]}...: {e}")
             skipped += 1
+
+    # Yield metrics for the scanner_yield health signal: this endpoint
+    # bypasses _save_credentials_async, so emit the scanner_run row here.
+    with contextlib.suppress(Exception):
+        from app.core.audit import audit_scanner_run
+
+        audit_scanner_run(
+            payload.source or "extension",
+            len(payload.results),
+            success=skipped == 0,
+            staged=inserted,
+            deduped=skipped,
+            failed=0,
+        )
 
     return ExtensionIngestResponse(inserted=inserted, updated=updated, skipped=skipped)
 
