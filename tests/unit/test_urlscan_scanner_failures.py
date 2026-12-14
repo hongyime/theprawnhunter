@@ -280,6 +280,34 @@ async def test_one_search_failure_does_not_stop_other_searches(monkeypatch, urls
     assert "need another try" in result
 
 
+def test_urlscan_key_pool_rotates_via_redis_incr(monkeypatch):
+    import sys
+    import types
+
+    counter = {"n": 0}
+
+    class _FakeRedis:
+        def incr(self, _key):
+            counter["n"] += 1
+            return counter["n"]
+
+    fake = types.ModuleType("redis")
+    fake.from_url = lambda _url: _FakeRedis()
+    monkeypatch.setitem(sys.modules, "redis", fake)
+    monkeypatch.setattr(urlscan_provider.settings, "URLSCAN_KEYS", "key-one, key-two", raising=False)
+
+    service = urlscan_provider.UrlScanService()
+    assert service._key_pool() == ["key-one", "key-two"]
+    assert [service._next_key() for _ in range(4)] == ["key-two", "key-one", "key-two", "key-one"]
+
+
+def test_urlscan_key_pool_falls_back_to_single_key(monkeypatch):
+    monkeypatch.setattr(urlscan_provider.settings, "URLSCAN_KEYS", None, raising=False)
+    service = urlscan_provider.UrlScanService()
+    service.api_key = "only-key"
+    assert service._next_key() == "only-key"
+
+
 @pytest.mark.asyncio
 async def test_missing_api_key_logs_and_returns_without_a_request(monkeypatch, urlscan_env, caplog):
     redis, service, _waits = urlscan_env

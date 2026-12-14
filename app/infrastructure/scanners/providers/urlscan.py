@@ -49,6 +49,27 @@ class UrlScanService:
     def __init__(self):
         self.api_key = settings.URLSCAN_KEY
 
+    def _key_pool(self) -> list[str]:
+        pooled = getattr(settings, "URLSCAN_KEYS", None)
+        keys = [k.strip() for k in pooled.split(",") if k.strip()] if pooled else []
+        if keys:
+            return keys
+        return [self.api_key] if self.api_key else []
+
+    def _next_key(self) -> str | None:
+        pool = self._key_pool()
+        if not pool:
+            return None
+        if len(pool) == 1:
+            return pool[0]
+        try:
+            import redis as _redis
+
+            idx = int(_redis.from_url(settings.REDIS_URL).incr("urlscan_key_rotation")) % len(pool)
+            return pool[idx]
+        except Exception:
+            return random.choice(pool)
+
     @staticmethod
     def _retry_after(response) -> int:
         value = response.headers.get("Retry-After", "")
@@ -169,7 +190,8 @@ class UrlScanService:
         raise UrlScanError(f"search {query!r} stopped without a reply")
 
     async def search(self, query: str, country_code: str = None, *, exclude_scan_ids=None):
-        if not self.api_key:
+        api_key = self._next_key()
+        if not api_key:
             logger.warning(
                 "[URLScan] API key is missing or empty for search %r; "
                 "no request was sent. The worker will retry it later.", query,
@@ -179,7 +201,7 @@ class UrlScanService:
         api_query = f"page.url:*{_escape_urlscan_query_value(query)}*"
         if country_code:
             api_query = f'({api_query}) AND page.country:"{country_code}"'
-        headers = {"API-Key": self.api_key, "Content-Type": "application/json"}
+        headers = {"API-Key": api_key, "Content-Type": "application/json"}
         logger.info("[URLScan] Searching query %r.", query)
         items: list[dict] = []
         seen_ids: set[str] = set()
@@ -208,7 +230,8 @@ class UrlScanService:
     async def process_pending_scans(self, pending_scans: list[dict]) -> UrlScanResults:
         if not pending_scans:
             return UrlScanResults()
-        if not self.api_key:
+        api_key = self._next_key()
+        if not api_key:
             logger.warning(
                 "[URLScan] API key is missing or empty; keeping %s scan lookups for later.",
                 len(pending_scans),
@@ -218,7 +241,7 @@ class UrlScanService:
         work, deferred = pending_scans[: self.MAX_RESULTS], pending_scans[self.MAX_RESULTS :]
         if deferred:
             logger.info("[URLScan] Leaving %s scan lookups for a later run.", len(deferred))
-        headers = {"API-Key": self.api_key, "Content-Type": "application/json"}
+        headers = {"API-Key": api_key, "Content-Type": "application/json"}
         groups = {}
         for record in work:
             if not record.get("query") or not isinstance(record.get("item"), dict):

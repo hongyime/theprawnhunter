@@ -198,6 +198,9 @@ class Settings(BaseSettings):
 
     # OSINT KeysAPI Keys
     URLSCAN_KEY: str | None = None
+    # Comma-separated URLScan key pool (mirrors GITHUB_TOKENS). When set,
+    # overrides URLSCAN_KEY; provider rotates per run via Redis INCR.
+    URLSCAN_KEYS: str | None = None
     GITHUB_TOKEN: str | None = None  # Also accepts GH_OSINT_TOKEN (GitHub Actions reserves the name GITHUB_TOKEN for its own token)
     # Multi-token rotation for GitHub code search.
     # Comma-separated list of PATs from different accounts. If set, overrides
