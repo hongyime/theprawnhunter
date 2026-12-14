@@ -1,13 +1,24 @@
 import asyncio
+import hmac
 import logging
+import os
 import sys
 import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import (
+    SlowAPIMiddleware,
+    _find_route_handler,
+    _should_exempt,
+    sync_check_limits,
+)
+from slowapi.util import get_remote_address
 
-from app.api.routers import ingest, monitor, scan
+from app.api.routers import health, honeypot, ingest, media, monitor, scan
 from app.core.config import settings
 
 # ==============================================
@@ -102,20 +113,6 @@ app = FastAPI(
 # ── Rate limiting ─────────────────────────────────────────────────────
 # Uses Redis for cross-worker limits (all uvicorn workers share the same
 # counters). Keyed on X-Monitor-Key when present, else remote IP.
-import hmac  # noqa: E402 — intentional deferred import
-
-from slowapi import (  # noqa: E402 — intentional deferred import
-    Limiter,
-    _rate_limit_exceeded_handler,
-)
-from slowapi.errors import RateLimitExceeded  # noqa: E402 — intentional deferred import
-from slowapi.middleware import (  # noqa: E402 — intentional deferred import
-    SlowAPIMiddleware,
-    _find_route_handler,
-    _should_exempt,
-    sync_check_limits,
-)
-from slowapi.util import get_remote_address  # noqa: E402 — intentional deferred import
 
 
 def _rate_key(request):
@@ -176,9 +173,7 @@ app.add_middleware(RedisTolerantSlowAPIMiddleware)
 # CORS: always use an explicit allowlist — never wildcard, even in dev.
 # Dev origins are included by default; add extra domains via EXTRA_CORS_ORIGINS
 # in .env (comma-separated, e.g. "https://my-tunnel.ngrok.io").
-import os as _os  # noqa: E402 — intentional deferred import
-
-_extra_origins = [o.strip() for o in _os.getenv("EXTRA_CORS_ORIGINS", "").split(",") if o.strip()]
+_extra_origins = [o.strip() for o in os.getenv("EXTRA_CORS_ORIGINS", "").split(",") if o.strip()]
 _cors_origins = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
@@ -201,19 +196,12 @@ app.include_router(monitor.router)
 app.include_router(scan.router)
 app.include_router(ingest.router)
 
-# Health check endpoints
-from app.api.routers import health  # noqa: E402 — intentional deferred import
-
 app.include_router(health.router)
 
 # Media proxy endpoint
-from app.api.routers import media  # noqa: E402 — intentional deferred import
-
 app.include_router(media.router, prefix="/media", tags=["media"])
 
 # Honeypot webhook receiver — only active when HONEYPOT_MODE=True
-from app.api.routers import honeypot  # noqa: E402 — intentional deferred import
-
 app.include_router(honeypot.router)
 
 @app.get("/")
