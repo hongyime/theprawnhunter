@@ -1,6 +1,6 @@
 # Current Task: Full-send spec batch T0-T6 (urlscan pool, plaintext tokens, kickstart kick+evict, honeypot activation, worker split, imports, frontend fail-fast)
 
-**Status**: COMPLETE - 8 commits pushed to `main` (bb3c83a..d2f387a); lean stack rebuilt+recreated healthy on new code without crypto env vars; heavy images rebuilding in background at last check (see JOURNAL 2026-12-15)
+**Status**: COMPLETE - 9 commits pushed to `main` (bb3c83a..3e28ee6); lean stack rebuilt+recreated healthy on new code without crypto env vars; honeypot sweep unblocked (redirect_1_sent 0->142, pending 5411->~2.3k draining); heavy containers running manually (--network-alias embed-api/worker-heavy) because docker daemon wedged compose container names after killed recreates - reclaim via compose recreate once daemon names clear
 
 **Started**: 2026-12-15
 **Last Updated**: 2026-12-15
