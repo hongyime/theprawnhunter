@@ -521,6 +521,10 @@ app.conf.update(
             "task": "flow.ensure_session_admins",
             "schedule": crontab(minute=39, hour="*/6"),
         },
+        "evict-foreign-bots-weekly": {
+            "task": "flow.evict_foreign_bots_from_monitor_group",
+            "schedule": crontab(minute=5, hour=5, day_of_week=1),
+        },
         "api-key-health-daily": {
             "task": "flow.api_key_health",
             "schedule": crontab(minute=15, hour=7),

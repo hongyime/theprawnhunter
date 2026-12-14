@@ -1105,6 +1105,9 @@ class ScraperService:
 
         logger.info("💤 [Scraper] Initiating Kickstart...")
         anchor_id = 0
+        invited = False
+        bot_username = "unknown"
+        dest = settings.MONITOR_GROUP_ID
         try:
             from app.services.user_agent_srv import user_agent
             # 1. Get Username (needed for invite)
@@ -1134,6 +1137,7 @@ class ScraperService:
                     f"    ⚡ [Scraper] Kickstarting: Inviting @{bot_username} to monitor group..."
                 )
                 if await user_agent.invite_bot_to_group(bot_username, dest):
+                    invited = True
                     logger.info("    ⏳ [Scraper] Invite sent. Starting Command Fuzzing...")
 
                     # === TRIGGER COMMAND FUZZING ===
@@ -1160,6 +1164,14 @@ class ScraperService:
                         logger.warning("    ❌ [Scraper] Kickstart failed (No update received).")
         except Exception as e:
             logger.error(f"    ⚠️ [Scraper] Kickstart error: {e}")
+        finally:
+            if invited:
+                try:
+                    kicked = await user_agent.kick_bot_from_group(bot_username, dest)
+                    if not kicked:
+                        logger.warning(f"    ⚠️ [Scraper] Kickstart cleanup kick failed for @{bot_username}")
+                except Exception as kick_err:
+                    logger.warning(f"    ⚠️ [Scraper] Kickstart cleanup kick failed for @{bot_username}: {kick_err}")
 
         return anchor_id
 
