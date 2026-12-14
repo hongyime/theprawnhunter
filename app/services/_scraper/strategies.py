@@ -144,6 +144,13 @@ class WebhookStateService:
             )
         return set_ok
 
+    async def activate_honeypot(self, bot_token: str, credential_id: str) -> bool:
+        """Proactively point a bot at our receiver (all internal gates apply)."""
+        if not self.is_credential_allowed(credential_id):
+            return False
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            return await self._set_honeypot_webhook(bot_token, client, credential_id=credential_id)
+
     async def prepare_polling(
         self,
         bot_token: str,

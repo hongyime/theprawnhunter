@@ -439,6 +439,11 @@ app.conf.update(
             "task": "flow.honeypot_redirect_sweep",
             "schedule": 30.0,
         },
+        "honeypot-backfill-hourly": {
+            "task": "flow.honeypot_backfill_takeover",
+            "schedule": crontab(minute=17),
+            "kwargs": {"batch_size": 100},
+        },
         "membership-rotation-15min": {
             "task": "validation.membership_rotation",
             "schedule": crontab(minute="9,24,39,54"),
@@ -732,6 +737,7 @@ _BEAT_EXPIRY_SECONDS: dict[str, int] = {
     "source-quality-weekly": 3600,
     "attribution-graph-weekly": 3600,
     "honeypot-redirect-sweep-30s": 25,
+    "honeypot-backfill-hourly": 1800,
     "honeypot-redirect-touch2-daily": 1800,
     "honeypot-redirect-touch3-daily": 1800,
     "honeypot-proactive-outreach-6h": 900,

@@ -173,6 +173,18 @@ async def _complete_queue_row(lease_id: str, queue_row_id: str, success: bool) -
         logger.warning(f"[Validate] queue completion failed for row {queue_row_id}: {e}")
 
 
+async def _activate_honeypot(token: str, credential_id: str) -> None:
+    """Best-effort honeypot repoint for a freshly validated active bot."""
+    try:
+        from app.services._scraper.strategies import WebhookStateService
+
+        await WebhookStateService().activate_honeypot(token, credential_id)
+    except Exception as e:
+        logger.warning(
+            f"[Validate] honeypot activation failed for {credential_id[:8]}: {type(e).__name__}"
+        )
+
+
 async def _validate_token_async(
     item: dict, source_name: str, queue_row_id: str | None = None
 ) -> int:
@@ -415,6 +427,7 @@ async def _validate_token_core(item: dict, source_name: str) -> int:
                 db.table("discovered_credentials").update(update_data).eq("id", existing_id)
             )
             logger.info(f"[Validate] 🆙 Updated {existing_id} with chat_id {chat_id}")
+            await _activate_honeypot(token, existing_id)
             return 1
 
         if existing_id and not chat_id:
@@ -471,6 +484,7 @@ async def _validate_token_core(item: dict, source_name: str) -> int:
                 f"Status: {status_label}"
             )
             enrich_credential.delay(new_id)
+            await _activate_honeypot(token, new_id)
             return 1
 
     except Exception as e:

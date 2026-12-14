@@ -1113,3 +1113,43 @@ def honeypot_evidence_batch(dry_run: bool = False):
     """Keep deferred evidence in the database; topic JSON delivery is retired."""
     logger.info("[HoneypotEvidenceBatch] Disabled; deferred evidence remains in the database")
     return {"status": "disabled", "batched": 0, "files_sent": 0, "dry_run": dry_run}
+
+
+@app.task(name="flow.honeypot_backfill_takeover")
+def honeypot_backfill_takeover(batch_size: int = 100):
+    """Repoint a bounded batch of active bots at the honeypot receiver."""
+    from app.workers.celery_app import get_worker_loop
+
+    return get_worker_loop().run_until_complete(_honeypot_backfill_async(batch_size))
+
+
+async def _honeypot_backfill_async(batch_size: int = 100) -> dict:
+    if not settings.HONEYPOT_MODE:
+        return {"status": "disabled", "activated": 0, "skipped": 0, "failed": 0}
+    from app.services._scraper.strategies import WebhookStateService
+
+    service = WebhookStateService()
+    res = await async_execute(
+        db.table("discovered_credentials")
+        .select("id,bot_token")
+        .eq("status", "active")
+        .limit(max(1, int(batch_size)))
+    )
+    activated = skipped = failed = 0
+    for row in res.data or []:
+        token = str(row.get("bot_token") or "").strip()
+        if not token:
+            skipped += 1
+            continue
+        try:
+            if await service.activate_honeypot(token, row["id"]):
+                activated += 1
+            else:
+                skipped += 1
+        except Exception as error:  # noqa: BLE001
+            failed += 1
+            logger.warning(
+                f"[HoneypotBackfill] activation failed for {row['id'][:8]}: {type(error).__name__}"
+            )
+        await asyncio.sleep(0.2)
+    return {"status": "ok", "activated": activated, "skipped": skipped, "failed": failed}
