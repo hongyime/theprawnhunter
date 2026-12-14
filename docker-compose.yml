@@ -104,7 +104,34 @@ services:
     mem_limit: "${WORKER_MEM_LIMIT:-4g}"
     mem_reservation: "${WORKER_MEM_RESERVATION:-1g}"
     env_file: .env
-    command: celery -A app.workers.celery_app worker -Q celery,scanners,scrape,validation --loglevel=${CELERY_LOG_LEVEL:-info} --concurrency=${WORKER_CONCURRENCY:-6}
+    command: celery -A app.workers.celery_app worker -Q celery,scanners,validation --loglevel=${CELERY_LOG_LEVEL:-info} --concurrency=${WORKER_CONCURRENCY:-6}
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - sessions:/app/sessions
+      - imports:/app/imports
+      - media_archive:/data/media-archive
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import redis,os; r=redis.from_url(os.environ.get('REDIS_URL','redis://redis:6379/0')); r.ping()"]
+      interval: 60s
+      timeout: 60s
+      retries: 3
+      start_period: 60s
+    logging: *default-logging
+
+  # Scrape-only worker — consumes the `scrape` queue in isolation so long-running
+  # Telethon history reads never starve the scanners/validation queues.
+  worker-scrape:
+    <<: *app-build
+    container_name: theprawnhunter_worker_scrape
+    restart: unless-stopped
+    init: true
+    cpus: "${SCRAPE_CPUS:-2.00}"
+    mem_limit: "${SCRAPE_MEM_LIMIT:-2g}"
+    mem_reservation: "${SCRAPE_MEM_RESERVATION:-512m}"
+    env_file: .env
+    command: celery -A app.workers.celery_app worker -Q scrape --loglevel=${CELERY_LOG_LEVEL:-info} --concurrency=${SCRAPE_CONCURRENCY:-4}
     depends_on:
       redis:
         condition: service_healthy

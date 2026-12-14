@@ -23,9 +23,16 @@ services:
   worker:
     command: >-
       celery -A app.workers.celery_app worker
-      -Q celery,scanners,scrape,validation
+      -Q celery,scanners,validation
       --loglevel=${CELERY_LOG_LEVEL:-info}
       --concurrency=${WORKER_CONCURRENCY:-6}
+
+  worker-scrape:
+    command: >-
+      celery -A app.workers.celery_app worker
+      -Q scrape
+      --loglevel=${CELERY_LOG_LEVEL:-info}
+      --concurrency=${SCRAPE_CONCURRENCY:-4}
 
   frontend:
     environment:
