@@ -328,6 +328,21 @@ def _safe_release_redis_reservation(client, key: str, token: str) -> None:
     except Exception as _swallowed:
         logger.debug(f"[suppressed] {_swallowed}")
 
+async def _finalize_sweep_skip(update_id: str, label: str) -> None:
+    from datetime import datetime
+
+    with contextlib.suppress(Exception):
+        await async_execute(
+            db.table("honeypot_updates")
+            .update({
+                "redirected_at": datetime.now(UTC).isoformat(),
+                "redirect_claimed_at": None,
+                "redirected_bot": label,
+            })
+            .eq("id", update_id)
+        )
+
+
 async def _honeypot_redirect_sweep_logic() -> dict:
     if not settings.HONEYPOT_REDIRECT_MODE:
         return {"status": "disabled", "reason": "mode_disabled"}
@@ -406,11 +421,14 @@ async def _honeypot_redirect_sweep_logic() -> dict:
             user_id = from_user.get("id") if not from_user.get("is_bot") else None
             chat_id = msg.get("chat", {}).get("id")
 
-        # Skip bots, missing data
+        # Skip bots, missing data. Finalize the row so bot-sender backlog
+        # cannot head-of-line block newer human updates forever.
         if not user_id or not chat_id or not credential_id:
+            await _finalize_sweep_skip(row["id"], "skipped_no_user")
             skipped += 1
             continue
         if from_user.get("is_bot"):
+            await _finalize_sweep_skip(row["id"], "skipped_bot_sender")
             skipped += 1
             continue
 

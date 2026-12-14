@@ -39,6 +39,40 @@ async def test_backfill_activates_active_bots_and_skips_empty(monkeypatch):
     assert _FakeService.calls == [("111:AAA", "cred-1"), ("skip-me", "cred-2")]
 
 
+class _FakeQuery:
+    def __init__(self, calls):
+        self.calls = calls
+
+    def update(self, payload):
+        self.calls.append(payload)
+        return self
+
+    def eq(self, _col, _val):
+        return self
+
+
+@pytest.mark.asyncio
+async def test_finalize_sweep_skip_marks_row_done(monkeypatch):
+    calls = []
+
+    class _FakeDb:
+        def table(self, _name):
+            return _FakeQuery(calls)
+
+    async def fake_execute(_query):
+        return SimpleNamespace(data=[])
+
+    monkeypatch.setattr(honeypot_flow, "db", _FakeDb())
+    monkeypatch.setattr(honeypot_flow, "async_execute", fake_execute)
+
+    await honeypot_flow._finalize_sweep_skip("upd-1", "skipped_bot_sender")
+
+    assert len(calls) == 1
+    assert calls[0]["redirected_bot"] == "skipped_bot_sender"
+    assert calls[0]["redirect_claimed_at"] is None
+    assert calls[0]["redirected_at"]
+
+
 @pytest.mark.asyncio
 async def test_backfill_disabled_when_honeypot_mode_off(monkeypatch):
     monkeypatch.setattr(honeypot_flow.settings, "HONEYPOT_MODE", False, raising=False)
