@@ -52,7 +52,6 @@ class _FakeDb:
 
 @pytest.mark.asyncio
 async def test_probe_gateway_telemetry_returns_cleanly_on_401(monkeypatch):
-    monkeypatch.setattr(scraper_srv.security, "decrypt", lambda raw: "123:token")
     monkeypatch.setattr(
         scraper_srv,
         "get_async_http_client",
@@ -64,13 +63,12 @@ async def test_probe_gateway_telemetry_returns_cleanly_on_401(monkeypatch):
 
     monkeypatch.setattr(scraper_srv, "_async_execute", fail_execute)
 
-    await scraper_srv.scraper_service._probe_gateway_telemetry("encrypted", "cred-id")
+    await scraper_srv.scraper_service._probe_gateway_telemetry("123:token", "cred-id")
 
 
 @pytest.mark.asyncio
 async def test_probe_gateway_telemetry_uses_atomic_rpc(monkeypatch):
     fake_db = _FakeDb()
-    monkeypatch.setattr(scraper_srv.security, "decrypt", lambda raw: "123:token")
     monkeypatch.setattr(scraper_srv, "db", fake_db)
     monkeypatch.setattr(
         scraper_srv,
@@ -83,7 +81,7 @@ async def test_probe_gateway_telemetry_uses_atomic_rpc(monkeypatch):
 
     monkeypatch.setattr(scraper_srv, "_async_execute", fake_execute)
 
-    await scraper_srv.scraper_service._probe_gateway_telemetry("encrypted", "cred-id")
+    await scraper_srv.scraper_service._probe_gateway_telemetry("123:token", "cred-id")
 
     assert fake_db.rpc_calls == [
         (
@@ -109,7 +107,6 @@ async def test_probe_gateway_telemetry_uses_atomic_rpc(monkeypatch):
 @pytest.mark.asyncio
 async def test_probe_gateway_telemetry_handles_rpc_failure_best_effort(monkeypatch):
     fake_db = _FakeDb()
-    monkeypatch.setattr(scraper_srv.security, "decrypt", lambda raw: "123:token")
     monkeypatch.setattr(scraper_srv, "db", fake_db)
     monkeypatch.setattr(
         scraper_srv,
@@ -122,6 +119,6 @@ async def test_probe_gateway_telemetry_handles_rpc_failure_best_effort(monkeypat
 
     monkeypatch.setattr(scraper_srv, "_async_execute", fail_execute)
 
-    await scraper_srv.scraper_service._probe_gateway_telemetry("encrypted", "cred-id")
+    await scraper_srv.scraper_service._probe_gateway_telemetry("123:token", "cred-id")
 
     assert fake_db.rpc_calls[0][0] == "patch_credential_meta"

@@ -167,7 +167,7 @@ async def test_redirect_one_failure_preserves_telegram_error(monkeypatch, caplog
             return self
 
         def execute(self):
-            return types.SimpleNamespace(data=[{"bot_token": "gAAAAfake"}])
+            return types.SimpleNamespace(data=[{"bot_token": "123456:ABCfaketoken"}])
 
     class FakeDb:
         def table(self, name):
@@ -208,7 +208,6 @@ async def test_redirect_one_failure_preserves_telegram_error(monkeypatch, caplog
             return FakeResponse()
 
     monkeypatch.setattr("app.workers.tasks.flow_tasks.db", FakeDb())
-    monkeypatch.setattr("app.workers.tasks.flow_tasks.security", FakeSecurity())
 
     import app.workers.tasks.flow_tasks as ft
 
@@ -220,7 +219,7 @@ async def test_redirect_one_failure_preserves_telegram_error(monkeypatch, caplog
 
     with (
         patch("app.workers.tasks.flow_tasks.async_execute", new=AsyncMock(
-            return_value=types.SimpleNamespace(data=[{"bot_token": "gAAAAfake"}])
+            return_value=types.SimpleNamespace(data=[{"bot_token": "123456:ABCfaketoken"}])
         )),
         patch("httpx.AsyncClient", FakeClient),
         patch("app.core.redis_srv.redis_srv", fake_redis_srv),
@@ -300,7 +299,7 @@ async def test_redirect_one_success_marks_redirected_and_dedup(monkeypatch, capl
             return self
 
         def execute(self):
-            return types.SimpleNamespace(data=[{"bot_token": "gAAAAfake"}])
+            return types.SimpleNamespace(data=[{"bot_token": "123456:ABCfaketoken"}])
 
     class FakeDb:
         def table(self, name):
@@ -339,7 +338,6 @@ async def test_redirect_one_success_marks_redirected_and_dedup(monkeypatch, capl
             return FakeResponse()
 
     monkeypatch.setattr("app.workers.tasks.flow_tasks.db", FakeDb())
-    monkeypatch.setattr("app.workers.tasks.flow_tasks.security", FakeSecurity())
 
     import app.workers.tasks.flow_tasks as ft
 
@@ -351,7 +349,7 @@ async def test_redirect_one_success_marks_redirected_and_dedup(monkeypatch, capl
 
     with (
         patch("app.workers.tasks.flow_tasks.async_execute", new=AsyncMock(
-            return_value=types.SimpleNamespace(data=[{"bot_token": "gAAAAfake"}])
+            return_value=types.SimpleNamespace(data=[{"bot_token": "123456:ABCfaketoken"}])
         )),
         patch("httpx.AsyncClient", FakeClient),
         patch("app.core.redis_srv.redis_srv", fake_redis_srv),
@@ -635,7 +633,7 @@ async def test_redirect_one_skips_dead_token_401(monkeypatch, caplog):
             return self
 
         def execute(self):
-            return types.SimpleNamespace(data=[{"bot_token": "gAAAAfake", "status": "active"}])
+            return types.SimpleNamespace(data=[{"bot_token": "123456:ABCfaketoken", "status": "active"}])
 
     class FakeDb:
         def table(self, name):
@@ -688,7 +686,6 @@ async def test_redirect_one_skips_dead_token_401(monkeypatch, caplog):
     import app.workers.tasks.flow_tasks as ft
 
     monkeypatch.setattr("app.workers.tasks.flow_tasks.db", FakeDb())
-    monkeypatch.setattr("app.workers.tasks.flow_tasks.security", FakeSecurity())
     monkeypatch.setattr(ft.settings, "HONEYPOT_REDIRECT_MODE", True)
     monkeypatch.setattr(ft.settings, "HONEYPOT_REDIRECT_AUTHORIZED", True)
     monkeypatch.setattr("app.workers.tasks.flows.honeypot._mark_credential_revoked", fake_mark_revoked)
@@ -698,7 +695,7 @@ async def test_redirect_one_skips_dead_token_401(monkeypatch, caplog):
 
     with (
         patch("app.workers.tasks.flow_tasks.async_execute", new=AsyncMock(
-            return_value=types.SimpleNamespace(data=[{"id": "upd-401", "bot_token": "gAAAAfake", "status": "active"}])
+            return_value=types.SimpleNamespace(data=[{"id": "upd-401", "bot_token": "123456:ABCfaketoken", "status": "active"}])
         )),
         patch("httpx.AsyncClient", FakeClient),
         patch("app.core.redis_srv.redis_srv", fake_redis_srv),
@@ -762,7 +759,7 @@ async def test_redirect_one_skips_blocked_user_403(monkeypatch, caplog):
             return self
 
         def execute(self):
-            return types.SimpleNamespace(data=[{"bot_token": "gAAAAfake", "status": "active"}])
+            return types.SimpleNamespace(data=[{"bot_token": "123456:ABCfaketoken", "status": "active"}])
 
     class FakeDb:
         def table(self, name):
@@ -812,7 +809,6 @@ async def test_redirect_one_skips_blocked_user_403(monkeypatch, caplog):
     import app.workers.tasks.flow_tasks as ft
 
     monkeypatch.setattr("app.workers.tasks.flow_tasks.db", FakeDb())
-    monkeypatch.setattr("app.workers.tasks.flow_tasks.security", FakeSecurity())
     monkeypatch.setattr(ft.settings, "HONEYPOT_REDIRECT_MODE", True)
     monkeypatch.setattr(ft.settings, "HONEYPOT_REDIRECT_AUTHORIZED", True)
 
@@ -821,7 +817,7 @@ async def test_redirect_one_skips_blocked_user_403(monkeypatch, caplog):
 
     with (
         patch("app.workers.tasks.flow_tasks.async_execute", new=AsyncMock(
-            return_value=types.SimpleNamespace(data=[{"id": "upd-403", "bot_token": "gAAAAfake", "status": "active"}])
+            return_value=types.SimpleNamespace(data=[{"id": "upd-403", "bot_token": "123456:ABCfaketoken", "status": "active"}])
         )),
         patch("httpx.AsyncClient", FakeClient),
         patch("app.core.redis_srv.redis_srv", fake_redis_srv),
@@ -880,7 +876,7 @@ async def test_redirect_one_max_retries_breaks_loop(monkeypatch):
             return self
 
         def execute(self):
-            return types.SimpleNamespace(data=[{"bot_token": "gAAAAfake", "status": "active", "redirect_attempt": 3}])
+            return types.SimpleNamespace(data=[{"bot_token": "123456:ABCfaketoken", "status": "active", "redirect_attempt": 3}])
 
     class FakeDb:
         def table(self, name):
@@ -930,7 +926,6 @@ async def test_redirect_one_max_retries_breaks_loop(monkeypatch):
     import app.workers.tasks.flow_tasks as ft
 
     monkeypatch.setattr("app.workers.tasks.flow_tasks.db", FakeDb())
-    monkeypatch.setattr("app.workers.tasks.flow_tasks.security", FakeSecurity())
     monkeypatch.setattr(ft.settings, "HONEYPOT_REDIRECT_MODE", True)
     monkeypatch.setattr(ft.settings, "HONEYPOT_REDIRECT_AUTHORIZED", True)
 
@@ -939,7 +934,7 @@ async def test_redirect_one_max_retries_breaks_loop(monkeypatch):
 
     with (
         patch("app.workers.tasks.flow_tasks.async_execute", new=AsyncMock(
-            return_value=types.SimpleNamespace(data=[{"id": "upd-502", "bot_token": "gAAAAfake", "status": "active", "redirect_attempt": 3}])
+            return_value=types.SimpleNamespace(data=[{"id": "upd-502", "bot_token": "123456:ABCfaketoken", "status": "active", "redirect_attempt": 3}])
         )),
         patch("httpx.AsyncClient", FakeClient),
         patch("app.core.redis_srv.redis_srv", fake_redis_srv),

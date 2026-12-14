@@ -753,6 +753,7 @@ _BEAT_EXPIRY_SECONDS: dict[str, int] = {
     "virustotal-enrich-2hours": 1800,
     "api-key-health-daily": 3600,
     "ensure-session-admins-6hours": 600,
+    "evict-foreign-bots-weekly": 1800,
     "watchlist-backfill-hourly": 3600,
     "system-help-6hours": 900,
     "validation-refresh-pending-daily": 1800,
