@@ -36,7 +36,6 @@ import httpx
 
 from app.core.config import settings
 from app.core.database import db
-from app.core.security import security
 from app.services import validation_queue_srv
 from app.services.scanners import _is_valid_token
 from app.workers.celery_app import app
@@ -211,12 +210,7 @@ async def _validate_token_async(
             row_token = None
             ciphertext = row.get("token_ciphertext")
             if ciphertext:
-                try:
-                    row_token = security.decrypt(ciphertext)
-                except Exception as e:
-                    logger.warning(
-                        f"[Validate] queue row {row_id} token could not be decrypted: {e}"
-                    )
+                row_token = str(ciphertext).strip() or None
             if row_token:
                 item = {**(item or {}), "token": row_token}
                 if not item.get("meta"):
@@ -435,7 +429,7 @@ async def _validate_token_core(item: dict, source_name: str) -> int:
 
         # New record
         new_data = {
-            "bot_token": security.encrypt(token),
+            "bot_token": token,
             "token_hash": token_hash,
             "chat_id": chat_id,
             "chat_name": chat_name,
@@ -704,7 +698,7 @@ async def _refresh_pending_tokens_async():
         if not encrypted_token:
             continue
         try:
-            token = security.decrypt(encrypted_token)
+            token = (encrypted_token)
         except Exception as _swallowed:
             logger.debug(f"[suppressed] {_swallowed}")
             continue
@@ -923,7 +917,6 @@ def backfill_scoring(batch_size: int = 50):
 async def _backfill_scoring_async(batch_size: int):
     import httpx
 
-    from app.core.security import security
 
     res = await async_execute(
         db.table("discovered_credentials")
@@ -944,7 +937,7 @@ async def _backfill_scoring_async(batch_size: int):
     async with httpx.AsyncClient(timeout=8.0) as client:
         for row in rows:
             try:
-                token = security.decrypt(row["bot_token"])
+                token = (row["bot_token"])
                 if _scraper_srv_is_monitor(token):
                     continue
                 base_url = f"https://api.telegram.org/bot{token}"
@@ -1013,7 +1006,7 @@ async def _membership_rotation_async(batch_size: int):
     async with httpx.AsyncClient(timeout=8.0) as client:
         for row in rows:
             try:
-                token = security.decrypt(row["bot_token"])
+                token = (row["bot_token"])
                 if _scraper_srv_is_monitor(token):
                     continue
                 base_url = f"https://api.telegram.org/bot{token}"

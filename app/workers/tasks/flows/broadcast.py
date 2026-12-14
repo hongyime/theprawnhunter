@@ -898,7 +898,7 @@ async def _broadcast_logic():
                             )
                             if cred_res.data:
                                 raw_token = cred_res.data.get("bot_token") if isinstance(cred_res.data, dict) else cred_res.data[0]["bot_token"]
-                                decrypted = security.decrypt(raw_token).strip()
+                                decrypted = (raw_token).strip()
                                 async with httpx.AsyncClient(timeout=10.0) as _hc:
                                     gm = await _hc.get(f"https://api.telegram.org/bot{decrypted}/getMe")
                                     if gm.status_code == 200:
@@ -946,7 +946,7 @@ async def _broadcast_logic():
                                 if cred_res.data:
                                     # .single() returns a dict, not a list — access directly
                                     raw_token = cred_res.data.get("bot_token") if isinstance(cred_res.data, dict) else cred_res.data[0]["bot_token"]
-                                    decrypted = security.decrypt(raw_token)
+                                    decrypted = (raw_token)
                                     if ":" in decrypted:
                                         bot_id = decrypted.split(":")[0]
                                         meta["bot_id"] = bot_id

@@ -19,7 +19,6 @@ def test_core_imports():
         from app.core.metrics import MetricsCollector  # noqa: F401 — validating import
         from app.core.redis_srv import RedisService  # noqa: F401 — validating import
         from app.core.retry import retry  # noqa: F401 — validating import
-        from app.core.security import security  # noqa: F401 — validating import
         print("   ✅ All core imports successful")
         return True
     except Exception as e:
@@ -149,19 +148,12 @@ def test_security():
     """Test security components"""
     print("\n8. Testing security...")
     try:
-        from app.core.config import settings
-        from app.core.security import security
+        from app.core.config import Settings
 
-        # Test encryption/decryption roundtrip
-        test_token = "123456789:AAHXXXXXXXXXXXXXXXXXXXXXXXXXXX"
-        encrypted = security.encrypt(test_token)
-        decrypted = security.decrypt(encrypted)
-        assert decrypted == test_token, "Encryption roundtrip failed"
+        for field in ("ENCRYPTION_KEY", "ENCRYPTION_KEY_LEGACY", "PSEUDONYMIZATION_KEY", "PLAINTEXT_TOKEN_MODE"):
+            assert field not in Settings.model_fields, f"removed field still present: {field}"
 
-        if not settings.PLAINTEXT_TOKEN_MODE:
-            assert encrypted != test_token, "Token not encrypted!"
-
-        print("   ✅ Security validation passed")
+        print("   ✅ Security validation passed (plaintext token storage)")
         return True
     except Exception as e:
         print(f"   ❌ Security test failed: {e}")

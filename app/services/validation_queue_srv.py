@@ -46,7 +46,6 @@ from typing import Any
 from app.core.config import settings
 from app.core.database import db
 from app.core.logger import get_logger
-from app.core.security import security
 from app.infrastructure.database import execute_async
 
 logger = get_logger(__name__)
@@ -175,7 +174,7 @@ async def enqueue(entries: Iterable[Mapping[str, Any]], *, client: Any = db) -> 
         rows.append(
             {
                 "token_hash": token_hash(token),
-                "token_ciphertext": security.encrypt(token),
+                "token_ciphertext": token,
                 "source": None if source is None else str(source),
                 "meta": meta,
                 "priority": score_candidate(str(source or ""), token, meta),
@@ -250,12 +249,9 @@ async def lease(limit: int, seconds: int, *, client: Any = db) -> list[dict]:
     leased: list[dict] = []
     for row in rows:
         row_id = row.get("id")
-        try:
-            token = security.decrypt(row["token_ciphertext"])
-        except Exception:
-            # Ciphertext that no configured key can open is unrecoverable. Do
-            # not log the value; drop the row so it cannot wedge the queue.
-            logger.warning(f"validation_queue: dropping undecryptable row {row_id}")
+        token = str(row.get("token_ciphertext") or "").strip()
+        if not token:
+            logger.warning(f"validation_queue: dropping empty-token row {row_id}")
             await execute_async(
                 client.table(TABLE)
                 .update({"status": "dropped", "lease_id": None, "lease_expires_at": None})

@@ -486,14 +486,13 @@ async def test_stale_claim_worker_fenced_out(monkeypatch):
     async def mock_async_execute(query):
         # Credential lookup succeeds with a token
         if getattr(query, "table", "") == "discovered_credentials":
-            return types.SimpleNamespace(data=[{"bot_token": "gAAAA_fake"}])
+            return types.SimpleNamespace(data=[{"bot_token": "12345:TOKEN"}])
         # Honeypot update fenced out (0 rows affected)
         return types.SimpleNamespace(data=[])
 
     mock_post = AsyncMock(return_value=types.SimpleNamespace(status_code=200, json=lambda: {"ok": True}))
     with patch("app.workers.tasks.flow_tasks.db", FakeDb()), \
          patch("app.workers.tasks.flow_tasks.async_execute", mock_async_execute), \
-         patch("app.workers.tasks.flow_tasks.security.decrypt", return_value="12345:TOKEN"), \
          patch("httpx.AsyncClient.post", mock_post):
         res = await _honeypot_redirect_one_logic(
             update_id="update-uuid-1",

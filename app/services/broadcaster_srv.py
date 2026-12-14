@@ -12,7 +12,6 @@ from telegram.request import HTTPXRequest
 
 from app.core.config import settings
 from app.core.database import db
-from app.core.security import security
 from app.infrastructure.database import execute_async as _execute_async_shared
 from app.services.archive_source import (
     archive_message_id,
@@ -412,7 +411,7 @@ class BroadcasterService:
             if not rows or not rows[0].get("bot_token"):
                 return None
 
-            decrypted_token = security.decrypt(rows[0]["bot_token"]).strip()
+            decrypted_token = (rows[0]["bot_token"]).strip()
 
             file_id = file_meta.get("file_id")
             if file_id:
@@ -499,7 +498,7 @@ class BroadcasterService:
         rows = res.data or []
         if not rows or not rows[0].get("bot_token"):
             return None
-        source_token = security.decrypt(rows[0]["bot_token"]).strip()
+        source_token = (rows[0]["bot_token"]).strip()
         return await relay_note_media(self._get_bot_instance(source_token), target, transfer)
 
     async def send_message(

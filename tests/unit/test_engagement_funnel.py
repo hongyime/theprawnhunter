@@ -32,15 +32,10 @@ def test_captured_redirect_payload_is_excluded_from_voluntary_funnel():
     assert parse_campaign_payload("migrate", excluded_payload="migrate") is None
 
 
-def test_engagement_pseudonym_is_keyed_stable_and_domain_separated():
-    secret = "a" * 32
-    assert pseudonymize_engagement_subject(123, secret) == pseudonymize_engagement_subject(
-        123, secret
-    )
-    assert pseudonymize_engagement_subject(123, secret) != pseudonymize_engagement_subject(
-        123, "b" * 32
-    )
-    assert "123" not in pseudonymize_engagement_subject(123, secret)
+def test_engagement_pseudonym_is_stable_and_domain_separated():
+    assert pseudonymize_engagement_subject(123) == pseudonymize_engagement_subject(123)
+    assert pseudonymize_engagement_subject(123) != pseudonymize_engagement_subject(456)
+    assert "123" not in pseudonymize_engagement_subject(123)
 
 
 class _FakeQuery:

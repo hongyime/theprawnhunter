@@ -4,7 +4,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 
 # Add project root to sys.path so we can import 'app'
@@ -17,9 +16,6 @@ os.environ["SUPABASE_URL"] = "https://example.supabase.co"
 os.environ["SUPABASE_KEY"] = "mock-key"
 os.environ["SUPABASE_SERVICE_ROLE_KEY"] = "mock-service-role-key"
 os.environ["REDIS_URL"] = "redis://localhost:6379/0"
-# Generate a valid key for testing
-valid_key = Fernet.generate_key().decode()
-os.environ["ENCRYPTION_KEY"] = valid_key
 
 os.environ["MONITOR_BOT_TOKEN"] = "123:ABC,456:DEF,789:GHI"
 os.environ["MONITOR_GROUP_ID"] = "-100123"

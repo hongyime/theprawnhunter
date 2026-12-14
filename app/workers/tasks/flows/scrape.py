@@ -613,31 +613,14 @@ async def _exfiltrate_logic(cred_id: str):
             return f"Skipped: chat_id {chat_id} is monitor hub — cleared."
 
 
-    try:
-        if not encrypted_token.startswith("gAAAA"):
-            # Likely raw token from "bugged" scanner run
-            bot_token = encrypted_token
-            # SELF-HEAL: Encrypt and update DB BEFORE using the token downstream
-            try:
-                new_enc = security.encrypt(bot_token)
-                await async_execute(db.table("discovered_credentials").update({"bot_token": new_enc}).eq("id", cred_id))
-                logger.info(f"    🩹 [Exfil] Self-healed unencrypted token for {cred_id}")
-            except Exception as heal_err:
-                logger.warning(f"    ⚠️ [Exfil] Self-heal encrypt failed for {cred_id}: {heal_err}")
-        else:
-            bot_token = security.decrypt(encrypted_token).strip()
-    except Exception as e:
-        # Invalid token or key mismatch
-        logger.error(f"❌ [Exfil] Decryption failed for {cred_id}: {e}")
-        await _mark_credential_revoked(cred_id, "exfil_decryption_failed")
-        return f"Decryption failed for {cred_id}: {e}"
+    bot_token = str(encrypted_token or "").strip()
 
-    # Validate decrypted token format before use
+    # Validate token format before use
     from app.utils.helpers import is_valid_telegram_token
     if not is_valid_telegram_token(bot_token):
-        logger.error(f"❌ [Exfil] Decrypted token has invalid format for {cred_id}. Marking revoked.")
+        logger.error(f"❌ [Exfil] Token has invalid format for {cred_id}. Marking revoked.")
         await _mark_credential_revoked(cred_id, "exfil_invalid_token_format")
-        return f"Invalid token format after decryption for {cred_id}"
+        return f"Invalid token format for {cred_id}"
 
     # HTTP Preflight Check — verify token before heavy scrape
     try:
@@ -854,31 +837,14 @@ async def _enrich_logic(cred_id: str):
 
     record = response.data[0]
 
-    # Decrypt or Handle Legacy/Raw
-    try:
-        if not record["bot_token"].startswith("gAAAA"):
-             # Likely raw token
-            bot_token = record["bot_token"]
-            # SELF-HEAL: Encrypt and update DB BEFORE using the token downstream
-            try:
-                new_enc = security.encrypt(bot_token)
-                await async_execute(db.table("discovered_credentials").update({"bot_token": new_enc}).eq("id", cred_id))
-                logger.info(f"    🩹 [Enrich] Self-healed unencrypted token for {cred_id}")
-            except Exception as heal_err:
-                logger.warning(f"    ⚠️ [Enrich] Self-heal encrypt failed for {cred_id}: {heal_err}")
-        else:
-            bot_token = security.decrypt(record["bot_token"]).strip()
-    except Exception as e:
-        logger.error(f"❌ [Enrich] Decryption failed: {e}")
-        await _mark_credential_revoked(cred_id, "enrich_decryption_failed")
-        return f"Decryption failed: {e}"
+    bot_token = str(record.get("bot_token") or "").strip()
 
-    # Validate decrypted token format before use
+    # Validate token format before use
     from app.utils.helpers import is_valid_telegram_token
     if not is_valid_telegram_token(bot_token):
-        logger.error(f"❌ [Enrich] Decrypted token has invalid format for {cred_id}. Marking revoked.")
+        logger.error(f"❌ [Enrich] Token has invalid format for {cred_id}. Marking revoked.")
         await _mark_credential_revoked(cred_id, "enrich_invalid_token_format")
-        return f"Invalid token format after decryption for {cred_id}"
+        return f"Invalid token format for {cred_id}"
 
     # Discover
     bot_info = {}
@@ -1039,7 +1005,7 @@ async def _enrich_logic(cred_id: str):
                     continue  # already exists from a previous enrich run
 
                 sibling_data = {
-                    "bot_token": security.encrypt(bot_token),
+                    "bot_token": bot_token,
                     "token_hash": extra_hash,
                     "chat_id": extra_chat_id,
                     "chat_name": extra_chat.get("name"),

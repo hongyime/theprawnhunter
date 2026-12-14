@@ -13,7 +13,6 @@ from telethon.tl.types import Message, MessageMediaDocument, MessageMediaPhoto
 
 from app.core.config import settings
 from app.core.database import db
-from app.core.security import security
 from app.domain.media import bot_api_media_info, telethon_media_info
 from app.infrastructure.database import execute_async as _execute_async_shared
 from app.services._scraper.results import (
@@ -935,7 +934,7 @@ class ScraperService:
         """
         try:
             try:
-                token = security.decrypt(raw_token).strip()
+                token = (raw_token).strip()
             except Exception:
                 token = (raw_token or "").strip()
 

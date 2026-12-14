@@ -21,7 +21,6 @@ import httpx
 from app.core.database import db
 from app.core.logger import get_logger
 from app.core.redis_srv import redis_srv
-from app.core.security import security
 from app.infrastructure.database import execute_async as _execute_async_shared
 
 logger = get_logger(__name__)
@@ -314,7 +313,7 @@ class HoneypotRedirectStrategies:
             )
             if not cred.data:
                 return None
-            return security.decrypt(cred.data[0]["bot_token"]).strip()
+            return (cred.data[0]["bot_token"]).strip()
         except Exception as e:
             logger.error(f"Token decrypt failed for {credential_id}: {e}")
             return None

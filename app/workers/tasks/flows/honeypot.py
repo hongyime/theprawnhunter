@@ -907,7 +907,7 @@ async def _honeypot_redirect_one_logic(
                 )
             return {"status": "skipped", "reason": "token_revoked", "credential_id": credential_id}
 
-        bot_token = security.decrypt(cred.data[0]["bot_token"]).strip()
+        bot_token = (cred.data[0]["bot_token"]).strip()
     except Exception as e:
         await _cleanup_inflight()
         with contextlib.suppress(Exception):

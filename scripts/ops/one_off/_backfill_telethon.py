@@ -5,7 +5,6 @@ from telethon import TelegramClient  # noqa: E402 — intentional deferred impor
 
 from app.core.config import settings  # noqa: E402 — intentional deferred import
 from app.core.database import db  # noqa: E402 — intentional deferred import
-from app.core.security import security  # noqa: E402 — intentional deferred import
 from app.services.broadcaster_srv import (  # noqa: E402 — intentional deferred import
     BroadcasterService,
 )
@@ -24,7 +23,7 @@ async def process_credential(cred_id, bot_token, message_records, broadcaster):
         return
 
     try:
-        decrypted_token = security.decrypt(bot_token).strip()
+        decrypted_token = (bot_token).strip()
     except Exception as e:
         logger.error(f"Token decrypt failed for {cred_id}: {e}")
         return

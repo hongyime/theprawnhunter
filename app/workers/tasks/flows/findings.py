@@ -17,7 +17,6 @@ def reclassify_dark_matter(max_credentials: int = 500):
 async def _reclassify_dark_matter_logic(max_credentials: int) -> dict:
     import httpx
 
-    from app.core.security import security
 
     try:
         res = await async_execute(
@@ -39,7 +38,7 @@ async def _reclassify_dark_matter_logic(max_credentials: int) -> dict:
             if not enc:
                 continue
             try:
-                token = security.decrypt(enc).strip()
+                token = (enc).strip()
             except Exception as _swallowed:
                 logger.debug(f"[suppressed] {_swallowed}")
                 continue

@@ -16,7 +16,6 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from app.core.config import settings
-from app.core.security import security
 from app.services import validation_queue_srv
 
 AUTH = {"X-Monitor-Key": "test-monitor-key-for-pytest"}
@@ -156,7 +155,7 @@ def _row(
         "meta": meta if meta is not None else {"repo": f"acme/{row_id}"},
         "lease_id": lease_id,
         "lease_expires_at": None if expires_at is None else _iso_z(expires_at),
-        "token_ciphertext": security.encrypt(token),
+        "token_ciphertext": token,
         "created_at": "2026-01-01T00:00:00Z",
     }
 

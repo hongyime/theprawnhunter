@@ -6,7 +6,6 @@ from telegram.request import HTTPXRequest
 
 from app.core.auth import require_monitor_key
 from app.core.database import db
-from app.core.security import security
 from app.infrastructure.database import execute_async
 
 logger = logging.getLogger("media_proxy")
@@ -62,7 +61,7 @@ async def get_media(message_id: str):
         raise HTTPException(status_code=404, detail="Bot token unavailable")
 
     try:
-        decrypted_token = security.decrypt(cred_row["bot_token"])
+        decrypted_token = (cred_row["bot_token"])
     except Exception as err:
         # Do NOT surface the decryption error — even the traceback string
         # can hint at the encryption backend / key format.

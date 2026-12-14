@@ -20,7 +20,6 @@ from typing import Any
 import pytest
 
 from app.core.config import settings
-from app.core.security import security
 from app.services.validation_queue_srv import (
     complete,
     enqueue,
@@ -250,7 +249,7 @@ def _row(
 ) -> dict[str, Any]:
     return {
         "token_hash": hashlib.sha256(token.encode()).hexdigest(),
-        "token_ciphertext": security.encrypt(token),
+        "token_ciphertext": token,
         "source": source,
         "meta": meta or {},
         "priority": score_candidate(source, token, meta) if priority is None else priority,
@@ -292,10 +291,7 @@ def test_score_orders_source_trust_and_meta_monotonically():
 
 # ── Enqueue ──────────────────────────────────────────────────────────────────
 @pytest.mark.asyncio
-async def test_enqueue_encrypts_hashes_and_skips_duplicates(monkeypatch):
-    # The operator .env may enable PLAINTEXT_TOKEN_MODE; pin the encrypted path
-    # so this test actually proves ciphertext-at-rest behaviour.
-    monkeypatch.setattr(settings, "PLAINTEXT_TOKEN_MODE", False)
+async def test_enqueue_stores_plaintext_hashes_and_skips_duplicates(monkeypatch):
     client = _client()
     entries = [
         {
@@ -309,13 +305,12 @@ async def test_enqueue_encrypts_hashes_and_skips_duplicates(monkeypatch):
     row = client.store.rows[0]
 
     assert row["token_hash"] == hashlib.sha256(TOKEN_A.encode()).hexdigest()
-    assert row["token_ciphertext"] != TOKEN_A
-    assert security.decrypt(row["token_ciphertext"]) == TOKEN_A
+    assert row["token_ciphertext"] == TOKEN_A
     assert row["status"] == "pending"
     assert row["priority"] == score_candidate("github:code_search", TOKEN_A, {"repo": "owner/repo"})
-    # Plaintext never reaches meta, and forbidden keys are stripped.
+    # Token never reaches meta, and forbidden keys are stripped.
     assert "token" not in row["meta"]
-    assert TOKEN_A not in json.dumps(row)
+    assert TOKEN_A not in json.dumps(row["meta"])
 
     # Same token again: unique token_hash means skip, not raise.
     assert await enqueue(entries, client=client) == 0

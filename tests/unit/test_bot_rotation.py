@@ -12,15 +12,11 @@ class TestConfigMultiToken(unittest.TestCase):
 
     def test_parse_single_token_via_model(self):
         """Single token string should produce a single-item bot_tokens list."""
-        from cryptography.fernet import Fernet
-        key = Fernet.generate_key().decode()
-
         with patch.dict(os.environ, {
             'SUPABASE_URL': 'https://x.supabase.co',
             'SUPABASE_KEY': 'k',
             'SUPABASE_SERVICE_ROLE_KEY': 'k',
             'REDIS_URL': 'redis://localhost',
-            'ENCRYPTION_KEY': key,
             'MONITOR_BOT_TOKEN': '123456789:AAXXX',
             'MONITOR_GROUP_ID': '-100',
             'TELEGRAM_API_ID': '12345',
@@ -33,15 +29,11 @@ class TestConfigMultiToken(unittest.TestCase):
 
     def test_parse_multiple_tokens_via_model(self):
         """Comma-separated tokens should become a multi-item list."""
-        from cryptography.fernet import Fernet
-        key = Fernet.generate_key().decode()
-
         with patch.dict(os.environ, {
             'SUPABASE_URL': 'https://x.supabase.co',
             'SUPABASE_KEY': 'k',
             'SUPABASE_SERVICE_ROLE_KEY': 'k',
             'REDIS_URL': 'redis://localhost',
-            'ENCRYPTION_KEY': key,
             'MONITOR_BOT_TOKEN': '111:AAA,222:BBB,333:CCC',
             'MONITOR_GROUP_ID': '-100',
             'TELEGRAM_API_ID': '12345',
@@ -56,15 +48,11 @@ class TestConfigMultiToken(unittest.TestCase):
 
     def test_parse_tokens_with_whitespace(self):
         """Whitespace around tokens should be stripped."""
-        from cryptography.fernet import Fernet
-        key = Fernet.generate_key().decode()
-
         with patch.dict(os.environ, {
             'SUPABASE_URL': 'https://x.supabase.co',
             'SUPABASE_KEY': 'k',
             'SUPABASE_SERVICE_ROLE_KEY': 'k',
             'REDIS_URL': 'redis://localhost',
-            'ENCRYPTION_KEY': key,
             'MONITOR_BOT_TOKEN': '  111:AAA , 222:BBB , 333:CCC  ',
             'MONITOR_GROUP_ID': '-100',
             'TELEGRAM_API_ID': '12345',

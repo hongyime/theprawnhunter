@@ -15,7 +15,6 @@ from celery.exceptions import SoftTimeLimitExceeded
 from app.core.audit import AuditEvent, AuditLogger
 from app.core.config import settings
 from app.core.database import db
-from app.core.security import security
 from app.infrastructure.database import execute_async as _execute_async_shared
 from app.services.scraper_srv import scraper_service
 from app.workers.celery_app import app
@@ -52,4 +51,4 @@ async def _mark_credential_revoked(cred_id: str, reason: str) -> None:
 
     _queue_revoked_topic_close(cred_id, reason)
 
-__all__ = ['Any', 'AuditEvent', 'AuditLogger', 'SoftTimeLimitExceeded', 'UTC', '_broadcaster', '_execute_async_shared', '_mark_credential_revoked', 'app', 'async_execute', 'asyncio', 'contextlib', 'db', 'defaultdict', 'get_broadcaster', 'httpx', 'logger', 'logging', 'os', 'random', 'redis', 'redis_client', 'scraper_service', 'security', 'settings', 'time']
+__all__ = ['Any', 'AuditEvent', 'AuditLogger', 'SoftTimeLimitExceeded', 'UTC', '_broadcaster', '_execute_async_shared', '_mark_credential_revoked', 'app', 'async_execute', 'asyncio', 'contextlib', 'db', 'defaultdict', 'get_broadcaster', 'httpx', 'logger', 'logging', 'os', 'random', 'redis', 'redis_client', 'scraper_service', 'settings', 'time']

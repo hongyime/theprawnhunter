@@ -231,7 +231,6 @@ async def _capture_honeypot_media(rows, credential_id: str) -> None:
         cache_key = f"cred:bot_token:{credential_id}"
         token = redis_srv.client.get(cache_key)
         if not token:
-            from app.core.security import security
 
             res = await execute_async(
                 db.table("discovered_credentials").select("bot_token").eq("id", credential_id).limit(1)
@@ -239,7 +238,7 @@ async def _capture_honeypot_media(rows, credential_id: str) -> None:
             records = res.data or []
             if not records or not records[0].get("bot_token"):
                 return
-            token = security.decrypt(records[0]["bot_token"]).strip()
+            token = (records[0]["bot_token"]).strip()
             redis_srv.client.setex(cache_key, 3600, token)
         await media_archive.capture_bot_rows(media_rows, token, credential_id)
     except Exception as exc:  # noqa: BLE001 - capture must never block ingest

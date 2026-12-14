@@ -27,7 +27,6 @@ _MOCK_ENV = {
     "SUPABASE_KEY": "mock-key",
     "SUPABASE_SERVICE_ROLE_KEY": "mock-service-role-key",
     "REDIS_URL": "redis://localhost:6379/0",
-    "ENCRYPTION_KEY": "B" * 43 + "=",
     "MONITOR_BOT_TOKEN": "123:ABC",
     "MONITOR_GROUP_ID": "-100123",
     "MONITOR_API_KEY": "test-monitor-key-for-pytest",

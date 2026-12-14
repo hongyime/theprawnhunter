@@ -12,7 +12,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.core.security import security
 from app.services import validation_queue_srv
 from app.workers.tasks import validation_tasks
 
@@ -104,7 +103,7 @@ def _install(monkeypatch, *, credentials, queue_rows):
 def _credential(token: str, *, row_id: str = "cred-1") -> dict:
     return {
         "id": row_id,
-        "bot_token": security.encrypt(token),
+        "bot_token": token,
         "meta": {"seen": row_id},
         "updated_at": "2026-10-25T00:00:00Z",
     }

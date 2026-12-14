@@ -14,7 +14,6 @@ from types import SimpleNamespace
 import pytest
 
 from app.core.config import settings
-from app.core.security import security
 from app.services import validation_queue_srv
 from app.workers.tasks import validation_tasks
 
@@ -72,7 +71,7 @@ def _queue_row(
 ) -> dict:
     return {
         "id": "row-1",
-        "token_ciphertext": security.encrypt(token),
+        "token_ciphertext": token,
         "source": source,
         "meta": {"repo": "owner/repo"},
         "lease_id": lease_id,

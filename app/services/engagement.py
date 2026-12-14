@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import hmac
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -52,12 +51,9 @@ def parse_campaign_payload(
     )
 
 
-def pseudonymize_engagement_subject(subject_id: Any, secret: str | None = None) -> str:
-    secret_value = secret or settings.PSEUDONYMIZATION_KEY or settings.ENCRYPTION_KEY
-    if not secret_value:
-        raise ValueError("PSEUDONYMIZATION_KEY or ENCRYPTION_KEY is required")
+def pseudonymize_engagement_subject(subject_id: Any) -> str:
     material = f"theprawnhunter:owned-bot-engagement:v1:{subject_id}".encode()
-    return hmac.new(secret_value.encode(), material, hashlib.sha256).hexdigest()[:24]
+    return hashlib.sha256(material).hexdigest()[:24]
 
 
 def _event_key(

@@ -8,7 +8,6 @@ from pydantic import BaseModel, Field
 
 from app.core.auth import require_monitor_key
 from app.core.database import db
-from app.core.security import security
 from app.infrastructure.database import execute_async as _execute_async_shared
 
 logger = logging.getLogger(__name__)
@@ -100,7 +99,7 @@ async def ingest_extension_credentials(payload: ExtensionIngestRequest):
             skipped += 1
             continue
 
-        enc_token = security.encrypt(token)
+        enc_token = token
         base_meta: dict[str, Any] = {
             "ingested_via": "extension",
         }
@@ -321,7 +320,7 @@ async def ingest_tokens(request: Request):
             skipped += 1
             continue
 
-        enc_token = security.encrypt(token)
+        enc_token = token
         meta = {"ingested_via": "token_paste"}
 
         if existing.data:

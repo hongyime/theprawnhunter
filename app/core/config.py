@@ -16,24 +16,6 @@ class Settings(BaseSettings):
     SUPABASE_SERVICE_ROLE_KEY: str  # Service role key (bypasses RLS)
     REDIS_URL: str
 
-    # SEC-001 (operator override): store bot tokens as plaintext instead of
-    # Fernet ciphertext. When True, SecurityService.encrypt is a no-op that
-    # returns the input unchanged; SecurityService.decrypt still handles both
-    # `gAAAA%` ciphertext (via the self-heal path) and plaintext, so the mixed
-    # historical state doesn't break. Default False for security; set True
-    # explicitly to opt into uniform plaintext storage. See bugfix.md SEC-001.
-    PLAINTEXT_TOKEN_MODE: bool = False
-
-    # Security
-    ENCRYPTION_KEY: str  # Fernet Key
-    # Optional comma-separated list of PREVIOUS Fernet keys, used only to
-    # decrypt ciphertext that predates the current ENCRYPTION_KEY. See
-    # app/core/security.py for rotation runbook.
-    ENCRYPTION_KEY_LEGACY: str = ""
-    # Stable HMAC secret for pseudonymous analyst/funnel identifiers. Keep this
-    # stable across encryption-key rotations; falls back to ENCRYPTION_KEY for
-    # backward-compatible deployments.
-    PSEUDONYMIZATION_KEY: str = ""
 
     # If False (default), /starthunter is only usable by whitelisted admins
     # in DM. If True, ANY Telegram user can DM the login bot and add their
@@ -313,21 +295,6 @@ class Settings(BaseSettings):
     def validate_redis_url(cls, v: str) -> str:
         if not v.startswith('redis://') and not v.startswith('rediss://'):
             raise ValueError('REDIS_URL must start with redis:// or rediss://')
-        return v
-
-    @field_validator('ENCRYPTION_KEY')
-    @classmethod
-    def validate_encryption_key(cls, v: str) -> str:
-        # Fernet keys are 44 characters (32 bytes base64 encoded)
-        if len(v) != 44:
-            raise ValueError('ENCRYPTION_KEY must be 44 characters (Fernet key)')
-        return v
-
-    @field_validator('PSEUDONYMIZATION_KEY')
-    @classmethod
-    def validate_pseudonymization_key(cls, v: str) -> str:
-        if v and len(v) < 32:
-            raise ValueError('PSEUDONYMIZATION_KEY must be at least 32 characters when set')
         return v
 
     @field_validator(

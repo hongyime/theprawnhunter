@@ -20,7 +20,6 @@ import httpx
 
 from app.core.config import settings
 from app.core.database import db
-from app.core.security import security
 from app.infrastructure.database import execute_async
 
 
@@ -54,7 +53,7 @@ async def run(limit: int, apply: bool) -> int:
         topic_id = meta.get("topic_id")
         bot_id = meta.get("bot_id")
         try:
-            token = security.decrypt(row["bot_token"]) if row.get("bot_token") else ""
+            token = (row["bot_token"]) if row.get("bot_token") else ""
         except Exception:  # noqa: BLE001
             token = ""
         column_username = row.get("bot_username")

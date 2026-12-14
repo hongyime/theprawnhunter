@@ -339,7 +339,6 @@ async def _system_self_heal_async():
     try:
         import httpx
 
-        from app.core.security import security
 
         unknown_q = (
             db.table("discovered_credentials")
@@ -361,7 +360,7 @@ async def _system_self_heal_async():
 
             # Try getMe to resolve the real username
             try:
-                decrypted_token = security.decrypt(row["bot_token"]).strip()
+                decrypted_token = (row["bot_token"]).strip()
                 async with httpx.AsyncClient(timeout=10.0) as hc:
                     gm_resp = await hc.get(f"https://api.telegram.org/bot{decrypted_token}/getMe")
                     if gm_resp.status_code == 200:
