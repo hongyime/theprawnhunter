@@ -1,9 +1,9 @@
-# Current Task: Shodan removal + pipeline reliability + reach + verified release
+# Current Task: Full-send spec batch T0-T6 (urlscan pool, plaintext tokens, kickstart kick+evict, honeypot activation, worker split, imports, frontend fail-fast)
 
-**Status**: COMPLETE - atomic commits + push to `main` in this batch; separate-BuildKit `worker-heavy` rebuild completed (tar produced, load skipped); verified `worker-heavy` runtime preserved
+**Status**: COMPLETE - 8 commits pushed to `main` (bb3c83a..d2f387a); lean stack rebuilt+recreated healthy on new code without crypto env vars; heavy images rebuilding in background at last check (see JOURNAL 2026-12-15)
 
-**Started**: 2026-12-11
-**Last Updated**: 2026-12-11
+**Started**: 2026-12-15
+**Last Updated**: 2026-12-15
 
 ---
 
