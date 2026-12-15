@@ -470,7 +470,9 @@ def get_bot_pool():
     from app.core.constants import LOCK_TTL_SECONDS
     from app.services.bot_manager_srv import bot_manager
 
-    total_bots = len(settings.bot_tokens)
+    total_bots = len(settings.all_owned_bot_tokens)
+    listener_bots = len(settings.bot_tokens)
+    broadcast_bots = len(settings.broadcast_bot_tokens)
 
     # Local cache (kept for debugging only — do not use as cluster signal)
     local_cached_clients = 0
@@ -505,6 +507,8 @@ def get_bot_pool():
 
     return {
         "total_bots": total_bots,
+        "listener_bots": listener_bots,
+        "broadcast_bots": broadcast_bots,
         "active_bots": active_bots,
         "locked_bots": active_bots,  # alias for backward compat
         "local_cached_clients": local_cached_clients,

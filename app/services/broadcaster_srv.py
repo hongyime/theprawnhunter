@@ -251,6 +251,7 @@ def _username_from_meta(meta: object) -> str | None:
 class BroadcasterService:
     def __init__(self):
         self.bot_tokens = settings.bot_tokens
+        self.broadcast_tokens = getattr(settings, "broadcast_bot_tokens", None) or self.bot_tokens
         self._bots = {} # token -> Bot instance
         self._failed_tokens: set = set()
         self._archive_tasks: set[asyncio.Task] = set()
@@ -267,7 +268,7 @@ class BroadcasterService:
         # Sending broadcasts via a real user account is an OPSEC risk — real
         # phone numbers are visible to group admins in the member list.
         self._pool = []
-        for token in self.bot_tokens:
+        for token in self.broadcast_tokens:
             self._pool.append({"type": "bot", "id": token})
 
         self._cycle = itertools.cycle(self._pool)
@@ -1015,7 +1016,7 @@ class BroadcasterService:
             return None
         senders: list[tuple[str, str]] = []
         try:
-            for token in self.bot_tokens:
+            for token in self.broadcast_tokens:
                 if token not in self._failed_tokens:
                     senders.append(("bot", token))
         except Exception:  # noqa: BLE001

@@ -656,8 +656,8 @@ class ScraperService:
         clean_token = token.strip()
         token_id = clean_token.split(":")[0] if ":" in clean_token else ""
 
-        # Check against MONITOR_BOT_TOKEN (full tokens)
-        for monitor_token in (settings.bot_tokens or []):
+        # Check against all owned tokens (listener + send-only broadcast pool)
+        for monitor_token in (getattr(settings, "all_owned_bot_tokens", None) or settings.bot_tokens or []):
             clean_monitor = monitor_token.strip()
             if clean_token == clean_monitor:
                 return True

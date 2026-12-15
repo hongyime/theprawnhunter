@@ -413,7 +413,7 @@ class UserAgentGroupArchive:
     async def _ensure_monitor_bots_membership(self):
         """Checks and ensures all broadcaster bots and user accounts are in the monitor group."""
         try:
-            tokens = settings.bot_tokens
+            tokens = getattr(settings, "all_owned_bot_tokens", None) or settings.bot_tokens
             group_id = settings.MONITOR_GROUP_ID
             if not tokens or not group_id:
                 return

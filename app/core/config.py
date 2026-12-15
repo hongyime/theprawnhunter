@@ -50,7 +50,12 @@ class Settings(BaseSettings):
     # Telegram Monitoring (The Bot(s) WE control - supports multi-bot rotation)
     # Comma-separated bot tokens, e.g. "token1,token2,token3"
     # Only these bots run the command handler (starthunter, help, etc.)
+    # and are polled via getUpdates by bot_listener.
     MONITOR_BOT_TOKEN: str
+    # Send-only extra bots for broadcast rotation. NEVER polled here:
+    # another system may own getUpdates polling for these tokens
+    # (polling one bot from two systems causes perpetual Conflict).
+    MONITOR_BROADCAST_BOT_TOKEN: str = ""
     MONITOR_GROUP_ID: int | str
     # Pinned forum topic ids. When set, alert delivery resolves the thread
     # without a user session, so a cold cache can never fall back or queue.
@@ -250,11 +255,23 @@ class Settings(BaseSettings):
 
     # Parsed bot tokens list (computed from MONITOR_BOT_TOKEN)
     _bot_tokens: list[str] = []
+    _broadcast_bot_tokens: list[str] = []
+    _all_owned_bot_tokens: list[str] = []
 
     @property
     def bot_tokens(self) -> list[str]:
-        """Returns parsed list of bot tokens from MONITOR_BOT_TOKEN."""
+        """Listener tokens from MONITOR_BOT_TOKEN (polled by bot_listener)."""
         return self._bot_tokens
+
+    @property
+    def broadcast_bot_tokens(self) -> list[str]:
+        """All send-capable tokens: listener pool plus send-only extras."""
+        return self._broadcast_bot_tokens
+
+    @property
+    def all_owned_bot_tokens(self) -> list[str]:
+        """Every owned bot token (listener + send-only), for ownership checks."""
+        return self._all_owned_bot_tokens
 
     @model_validator(mode='before')
     @classmethod
@@ -266,21 +283,30 @@ class Settings(BaseSettings):
 
     @model_validator(mode='after')
     def parse_bot_tokens(self) -> 'Settings':
-        """Parse comma-separated MONITOR_BOT_TOKEN into a validated list."""
-        raw = self.MONITOR_BOT_TOKEN
-        if isinstance(raw, str):
-            tokens = [t.strip() for t in raw.split(',') if t.strip()]
-        else:
-            tokens = [raw] if raw else []
+        """Parse MONITOR_BOT_TOKEN (listener) and MONITOR_BROADCAST_BOT_TOKEN (send-only)."""
 
+        def _parse(raw) -> list[str]:
+            values = [t.strip() for t in raw.split(',')] if isinstance(raw, str) else ([raw] if raw else [])
+            parsed = [t for t in values if t]
+            for token in parsed:
+                if ':' not in token or not token.split(':')[0].isdigit():
+                    raise ValueError(f'Invalid bot token format: {token}')
+            return parsed
+
+        tokens = _parse(self.MONITOR_BOT_TOKEN)
         if not tokens:
             raise ValueError('MONITOR_BOT_TOKEN cannot be empty')
 
-        for token in tokens:
-            if ':' not in token or not token.split(':')[0].isdigit():
-                raise ValueError(f'Invalid bot token format: {token}')
+        seen_ids = {t.split(':')[0] for t in tokens}
+        combined = list(tokens)
+        for token in _parse(self.MONITOR_BROADCAST_BOT_TOKEN):
+            if token.split(':')[0] not in seen_ids:
+                combined.append(token)
+                seen_ids.add(token.split(':')[0])
 
         object.__setattr__(self, '_bot_tokens', tokens)
+        object.__setattr__(self, '_broadcast_bot_tokens', combined)
+        object.__setattr__(self, '_all_owned_bot_tokens', combined)
         return self
 
     @field_validator('SUPABASE_URL')

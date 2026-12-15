@@ -36,7 +36,9 @@ def _participant(pid, username, bot):
 @pytest.mark.asyncio
 async def test_evict_kicks_only_foreign_bots(monkeypatch):
     _orig_tokens = list(session_admins.settings._bot_tokens)
+    _orig_owned = list(session_admins.settings._all_owned_bot_tokens)
     object.__setattr__(session_admins.settings, "_bot_tokens", ["111:AAA"])
+    object.__setattr__(session_admins.settings, "_all_owned_bot_tokens", ["111:AAA"])
     monkeypatch.setattr(session_admins.settings, "PROTECTED_BOT_IDS", "222", raising=False)
     monkeypatch.setattr(session_admins.settings, "WHITELISTED_BOT_IDS", "", raising=False)
 
@@ -60,6 +62,7 @@ async def test_evict_kicks_only_foreign_bots(monkeypatch):
         result = await session_admins._evict_foreign_bots_async()
     finally:
         object.__setattr__(session_admins.settings, "_bot_tokens", _orig_tokens)
+        object.__setattr__(session_admins.settings, "_all_owned_bot_tokens", _orig_owned)
 
     assert result == "evict_foreign_bots:seen=3,kicked=1,failed=0"
     # ban + unban for the single foreign bot only

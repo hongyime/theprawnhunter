@@ -156,7 +156,7 @@ async def _ensure_session_admins_async() -> str:
 
 def _keep_bot_ids() -> set[str]:
     keep = {str(settings.ANONYMOUS_ADMIN_ID)}
-    for token in settings.bot_tokens or []:
+    for token in (getattr(settings, "all_owned_bot_tokens", None) or settings.bot_tokens or []):
         keep.add(token.split(":")[0].strip())
     for raw in (settings.PROTECTED_BOT_IDS or "", settings.WHITELISTED_BOT_IDS or ""):
         for part in raw.split(","):

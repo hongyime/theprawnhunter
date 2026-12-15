@@ -10,6 +10,25 @@ from unittest.mock import patch
 class TestConfigMultiToken(unittest.TestCase):
     """Test that config correctly parses multiple bot tokens."""
 
+    def test_broadcast_pool_extends_listener_without_polling_it(self):
+        """Send-only tokens join broadcast/all-owned pools, not the listener pool."""
+        with patch.dict(os.environ, {
+            'SUPABASE_URL': 'https://x.supabase.co',
+            'SUPABASE_KEY': 'k',
+            'SUPABASE_SERVICE_ROLE_KEY': 'k',
+            'REDIS_URL': 'redis://localhost',
+            'MONITOR_BOT_TOKEN': '111:AAA',
+            'MONITOR_BROADCAST_BOT_TOKEN': '222:BBB,111:AAA,333:CCC',
+            'MONITOR_GROUP_ID': '-100',
+            'TELEGRAM_API_ID': '12345',
+            'TELEGRAM_API_HASH': 'abc',
+        }, clear=False):
+            from app.core.config import Settings
+            s = Settings()
+            self.assertEqual(s.bot_tokens, ['111:AAA'])
+            self.assertEqual(s.broadcast_bot_tokens, ['111:AAA', '222:BBB', '333:CCC'])
+            self.assertEqual(s.all_owned_bot_tokens, s.broadcast_bot_tokens)
+
     def test_parse_single_token_via_model(self):
         """Single token string should produce a single-item bot_tokens list."""
         with patch.dict(os.environ, {
@@ -147,6 +166,7 @@ class TestBroadcasterTokenCycling(unittest.TestCase):
             "222222222:BBBB",
             "333333333:CCCC",
         ]
+        mock_settings.broadcast_bot_tokens = list(mock_settings.bot_tokens)
 
         from app.services.broadcaster_srv import BroadcasterService
         broadcaster = BroadcasterService()
