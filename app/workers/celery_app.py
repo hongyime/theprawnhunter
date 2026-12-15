@@ -58,7 +58,7 @@ def _run_sync(coro):
     """
     Run an async coroutine synchronously on the worker's persistent event loop.
 
-    This is the canonical single definition — imported by scanner_tasks,
+    This is the canonical single definition — imported by scanner task modules,
     audit_tasks, firehose_tasks, pivot_tasks, and validation_tasks.
     All local copies of this function in individual task modules should import
     from here instead of redefining it.
@@ -268,7 +268,6 @@ app.conf.update(
         "app.workers.tasks.scanners.providers.npm",
         "app.workers.tasks.scanners.providers.pypi",
         "app.workers.tasks.scanners.providers.ci_logs",
-        "app.workers.tasks.scanner_tasks",
         "app.workers.tasks.audit_tasks",
         "app.workers.tasks.import_tasks",   # CSV import pipeline
         "app.workers.tasks.validation_tasks",  # async token validation (off scanner critical path)
@@ -808,3 +807,11 @@ if not settings.FINDING_ALERTS_ENABLED:
 if not settings.ENABLE_RAW_MESSAGE_BROADCAST:
     app.conf.beat_schedule.pop("broadcast-every-minute", None)
     _BEAT_EXPIRY_SECONDS.pop("broadcast-every-minute", None)
+
+# Disabled-schedule gate: synthetic canary probes only run when a canary
+# credential is configured (the in-task disabled returns remain as defense
+# in depth for flow canary; findings canary has no credential check).
+if not settings.CANARY_CREDENTIAL_ID:
+    for _key in ("canary-flow-check-30min", "canary-findings-check-hourly"):
+        app.conf.beat_schedule.pop(_key, None)
+        _BEAT_EXPIRY_SECONDS.pop(_key, None)

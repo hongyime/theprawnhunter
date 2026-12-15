@@ -119,10 +119,18 @@ def test_broadcast_gate_follows_flag(monkeypatch, flag_value, expected_present):
         assert "broadcast-every-minute" not in celery_app.app.conf.beat_schedule
 
 
-def test_producer_and_canary_not_gated():
-    """produce-findings and canary keys must never be gated by FINDING_ALERTS_ENABLED."""
+def test_producer_not_gated_by_finding_alerts():
+    """produce-findings must never be gated by FINDING_ALERTS_ENABLED."""
     import app.workers.celery_app as celery_app
 
-    # These keys must always exist regardless of flag
     assert "produce-findings-15min" in celery_app.app.conf.beat_schedule
-    assert "canary-findings-check-hourly" in celery_app.app.conf.beat_schedule
+
+
+def test_canary_entries_gated_by_credential():
+    """Both canary entries are omitted when CANARY_CREDENTIAL_ID is unset (test env default)."""
+    import app.workers.celery_app as celery_app
+    from app.core.config import settings
+
+    assert not settings.CANARY_CREDENTIAL_ID
+    assert "canary-findings-check-hourly" not in celery_app.app.conf.beat_schedule
+    assert "canary-flow-check-30min" not in celery_app.app.conf.beat_schedule
