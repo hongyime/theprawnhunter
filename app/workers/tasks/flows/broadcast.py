@@ -1015,7 +1015,7 @@ async def _broadcast_logic():
                                 local_skipped += 1
                                 break
                             sent_message_id = await broadcaster.send_message(group_id, thread_id, msg)
-                            if sent_message_id and isinstance(msg.get("telegram_msg_id"), int) and msg["telegram_msg_id"] < 0:
+                            if sent_message_id and isinstance(msg.get("telegram_msg_id"), int) and msg["telegram_msg_id"] < 0 and not (isinstance(msg.get("file_meta"), dict) and msg["file_meta"].get("source") == "canary"):
                                 try:
                                     await asyncio.sleep(random.uniform(0.4, 2.6))
                                     await broadcaster.pin_message(group_id, sent_message_id)
@@ -1053,7 +1053,7 @@ async def _broadcast_logic():
                                         local_skipped += 1
                                         break
                                     sent_message_id = await broadcaster.send_message(group_id, thread_id, msg)
-                                    if sent_message_id and isinstance(msg.get("telegram_msg_id"), int) and msg["telegram_msg_id"] < 0:
+                                    if sent_message_id and isinstance(msg.get("telegram_msg_id"), int) and msg["telegram_msg_id"] < 0 and not (isinstance(msg.get("file_meta"), dict) and msg["file_meta"].get("source") == "canary"):
                                         try:
                                             pin_key = f"pin:honeypot:{thread_id}"
                                             if redis_client.set(pin_key, "1", nx=True, ex=3600):
