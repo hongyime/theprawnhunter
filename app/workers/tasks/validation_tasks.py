@@ -36,8 +36,8 @@ import httpx
 
 from app.core.config import settings
 from app.core.database import db
+from app.domain.tokens import _is_valid_token
 from app.services import validation_queue_srv
-from app.services.scanners import _is_valid_token
 from app.workers.celery_app import app
 from app.workers.tasks.flow_tasks import async_execute, redis_client
 

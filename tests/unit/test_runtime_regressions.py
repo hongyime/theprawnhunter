@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from app.core.db_retry import DatabaseHealth
-from app.services import bot_listener
+from app.services._bot_listener import updates as bot_listener
 from app.workers import celery_app
 from app.workers.tasks import validation_tasks
 

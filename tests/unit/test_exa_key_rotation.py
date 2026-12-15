@@ -1,8 +1,8 @@
-from app.services.scanners import ExaService
+from app.infrastructure.scanners.providers.exa import ExaService
 
 
 def test_exa_service_returns_none_when_no_keys(monkeypatch):
-    from app.services import scanners
+    from app.infrastructure.scanners.providers import exa as scanners
 
     monkeypatch.setattr(scanners.settings, "EXA_API_KEY", None)
     monkeypatch.setattr(scanners.settings, "EXA_API_KEY_2", None)
@@ -14,7 +14,7 @@ def test_exa_service_returns_none_when_no_keys(monkeypatch):
 
 
 def test_exa_service_rotates_across_configured_keys(monkeypatch):
-    from app.services import scanners
+    from app.infrastructure.scanners.providers import exa as scanners
 
     monkeypatch.setattr(scanners.settings, "EXA_API_KEY", "key-1")
     monkeypatch.setattr(scanners.settings, "EXA_API_KEY_2", "key-2")
@@ -36,8 +36,8 @@ def test_exa_service_rotates_across_configured_keys(monkeypatch):
 
 def test_exa_quota_on_one_key_falls_through_to_next(monkeypatch):
     """A 402 on one key must not fail the search when another key has grant left."""
-    from app.services import scanners
-    from app.services.scanners import ExaQuotaError, ExaService
+    from app.infrastructure.scanners.providers import exa as scanners
+    from app.infrastructure.scanners.providers.exa import ExaQuotaError, ExaService
 
     monkeypatch.setattr(scanners.settings, "EXA_API_KEY", "dead-key")
     monkeypatch.setattr(scanners.settings, "EXA_API_KEY_2", "live-key")

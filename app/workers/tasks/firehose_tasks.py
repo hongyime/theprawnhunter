@@ -29,10 +29,7 @@ import httpx
 
 from app.workers.celery_app import _run_sync, app
 from app.workers.tasks.flow_tasks import redis_client
-from app.workers.tasks.scanner_tasks import (
-    _save_credentials_async,
-    _send_log_async,
-)
+from app.workers.tasks.scanners.common import _save_credentials_async, _send_log_async
 
 logger = logging.getLogger(__name__)
 
@@ -450,7 +447,8 @@ async def _poll_github_events_async():
         )
         return "state_error"
 
-    from app.services.scanners import TOKEN_PATTERN, GithubService, _is_valid_token
+    from app.domain.tokens import TOKEN_PATTERN, _is_valid_token
+    from app.infrastructure.scanners.providers.github import GithubService
     try:
         token = GithubService()._get_token()
     except Exception as error:

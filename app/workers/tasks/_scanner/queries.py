@@ -4,7 +4,7 @@ Scanner query constants — extracted from scanner_tasks.py.
 FOFA API queries were removed with the FOFA API lane; the browser lane
 (scripts/ops/fofa_browser.py) carries its own query file.
 
-Public API (re-exported via scanner_tasks.py):
+Public API:
     NETLAS_QUERIES
 """
 

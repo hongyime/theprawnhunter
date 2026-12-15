@@ -4,7 +4,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.services import bot_listener
 from app.services._bot_listener import commands as bot_listener_commands
 from app.services._bot_listener import login as bot_listener_login
 
@@ -28,12 +27,12 @@ async def test_getfile_rejects_group_chats_before_authorization(monkeypatch):
     )
 
     monkeypatch.setattr(
-        bot_listener,
+        bot_listener_commands,
         "is_admin",
         lambda _update: pytest.fail("group chat should be rejected before authorization"),
     )
 
-    await bot_listener.getfile_command(update, SimpleNamespace(args=["123"], user_data={}))
+    await bot_listener_commands.getfile_command(update, SimpleNamespace(args=["123"], user_data={}))
 
     assert update.message.replies == [
         {"text": "For security, /getfile only works in a private chat with me."}
@@ -75,7 +74,7 @@ async def test_handle_phone_disconnects_and_removes_temp_session_when_code_reque
         client.session_base = session_base
         return client
 
-    monkeypatch.setattr(bot_listener, "TelegramClient", make_client)
+    monkeypatch.setattr(bot_listener_login, "TelegramClient", make_client)
 
     deleted_messages = []
 
@@ -92,9 +91,9 @@ async def test_handle_phone_disconnects_and_removes_temp_session_when_code_reque
         bot=SimpleNamespace(delete_message=delete_message),
     )
 
-    result = await bot_listener.handle_phone(update, context)
+    result = await bot_listener_login.handle_phone(update, context)
 
-    assert result == bot_listener.ConversationHandler.END
+    assert result == bot_listener_login.ConversationHandler.END
     assert client.disconnect_count == 1
     assert all(not path.exists() for path in created_paths)
     await asyncio.sleep(1.05)

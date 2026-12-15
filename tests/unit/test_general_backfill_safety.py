@@ -9,7 +9,7 @@ import pytest
 from celery.exceptions import Retry
 from celery.signals import task_retry
 
-from app.services import bot_listener
+from app.services._bot_listener import commands as bot_listener
 from app.workers.tasks import audit_tasks, flow_tasks
 
 

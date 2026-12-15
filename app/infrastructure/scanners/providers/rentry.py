@@ -17,7 +17,7 @@ class RentryService:
     """Find Telegram tokens in Rentry pastes found through Exa."""
 
     def __init__(self):
-        from app.services.scanners import ExaService
+        from app.infrastructure.scanners.providers.exa import ExaService
 
         self.exa = ExaService()
         self.redis_client = None

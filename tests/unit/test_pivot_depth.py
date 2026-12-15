@@ -71,7 +71,7 @@ def install_github_results(monkeypatch, results):
             calls.append(query)
             return list(results) if len(calls) == 1 else []
 
-    monkeypatch.setattr("app.services.scanners.GithubService", FakeGithub)
+    monkeypatch.setattr("app.infrastructure.scanners.providers.github.GithubService", FakeGithub)
     return calls
 
 

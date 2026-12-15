@@ -9,13 +9,11 @@ import time
 from app.core.config import settings
 from app.core.constants import MAX_ERRORS_BUFFER
 from app.core.database import db
-from app.services.scanners import (
-    CommonCrawlService,
-    ExaService,
-    GithubService,
-    UrlScanService,
-    WaybackService,
-)
+from app.infrastructure.scanners.providers.commoncrawl import CommonCrawlService
+from app.infrastructure.scanners.providers.exa import ExaService
+from app.infrastructure.scanners.providers.github import GithubService
+from app.infrastructure.scanners.providers.urlscan import UrlScanService
+from app.infrastructure.scanners.providers.wayback import WaybackService
 from app.services.scanners_extension import (
     BitbucketService,
     GithubGistService,

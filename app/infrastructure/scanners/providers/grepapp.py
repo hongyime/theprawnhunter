@@ -98,7 +98,7 @@ class GrepAppService:
         page = 1
 
         try:
-            from app.services.scanners import _is_valid_token
+            from app.domain.tokens import _is_valid_token
             results = []
             seen = set()
             processed_hits = 0

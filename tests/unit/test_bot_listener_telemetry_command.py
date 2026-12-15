@@ -1,7 +1,7 @@
 import pytest
 from telegram.constants import ParseMode
 
-from app.services import bot_listener
+from app.services._bot_listener import commands as bot_listener
 
 
 class _FakeMessage:

@@ -21,7 +21,7 @@ class HastebinService:
     MAX_RATE_WAIT_SECONDS = 60
 
     def __init__(self):
-        from app.services.scanners import ExaService
+        from app.infrastructure.scanners.providers.exa import ExaService
 
         self.exa = ExaService()
 
@@ -310,7 +310,11 @@ class HastebinService:
             return [], False
 
     async def search(self) -> list[dict[str, Any]]:
-        from app.services.scanners import ExaKeyError, ExaQuotaError, ExaRateLimitError
+        from app.infrastructure.scanners.providers.exa import (
+            ExaKeyError,
+            ExaQuotaError,
+            ExaRateLimitError,
+        )
 
         results: list[dict[str, Any]] = []
         queries = [

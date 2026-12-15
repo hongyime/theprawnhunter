@@ -4,7 +4,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from app.workers.tasks import flow_tasks, import_tasks, scanner_tasks
+from app.workers.tasks import flow_tasks, import_tasks
+from app.workers.tasks.scanners import common as scanner_tasks
 
 
 @pytest.fixture

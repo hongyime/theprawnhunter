@@ -88,7 +88,11 @@ class TestBotUsernameHelpers(unittest.TestCase):
 
     def test_get_other_bot_usernames_excludes_current(self):
         """Should return all bots except the current one."""
-        from app.services.bot_listener import _bot_usernames, _get_other_bot_usernames, _locked_bots
+        from app.services._bot_listener.common import (
+            _bot_usernames,
+            _get_other_bot_usernames,
+            _locked_bots,
+        )
 
         # Setup state
         _bot_usernames.clear()
@@ -102,7 +106,11 @@ class TestBotUsernameHelpers(unittest.TestCase):
 
     def test_get_other_bot_usernames_excludes_locked(self):
         """Should exclude locked bots from recommendations."""
-        from app.services.bot_listener import _bot_usernames, _get_other_bot_usernames, _locked_bots
+        from app.services._bot_listener.common import (
+            _bot_usernames,
+            _get_other_bot_usernames,
+            _locked_bots,
+        )
 
         _bot_usernames.clear()
         _locked_bots.clear()
@@ -116,7 +124,11 @@ class TestBotUsernameHelpers(unittest.TestCase):
 
     def test_get_other_bot_usernames_empty_pool(self):
         """Should return empty list if only one bot exists."""
-        from app.services.bot_listener import _bot_usernames, _get_other_bot_usernames, _locked_bots
+        from app.services._bot_listener.common import (
+            _bot_usernames,
+            _get_other_bot_usernames,
+            _locked_bots,
+        )
 
         _bot_usernames.clear()
         _locked_bots.clear()
@@ -127,7 +139,7 @@ class TestBotUsernameHelpers(unittest.TestCase):
 
     def test_get_all_bot_usernames_except_includes_locked(self):
         """Fallback should include locked bots (since all alternatives are shown)."""
-        from app.services.bot_listener import (
+        from app.services._bot_listener.common import (
             _bot_usernames,
             _get_all_bot_usernames_except,
             _locked_bots,
@@ -144,7 +156,11 @@ class TestBotUsernameHelpers(unittest.TestCase):
 
     def test_case_insensitive_matching(self):
         """Username matching should be case-insensitive."""
-        from app.services.bot_listener import _bot_usernames, _get_other_bot_usernames, _locked_bots
+        from app.services._bot_listener.common import (
+            _bot_usernames,
+            _get_other_bot_usernames,
+            _locked_bots,
+        )
 
         _bot_usernames.clear()
         _locked_bots.clear()

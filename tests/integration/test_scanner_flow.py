@@ -15,7 +15,7 @@ class TestScannerWorkflow:
 
     def test_save_valid_token(self, monkeypatch):
         """A scanner result is staged in validation_queue, not sent to the broker."""
-        from app.workers.tasks import scanner_tasks
+        from app.workers.tasks.scanners import common as scanner_tasks
 
         token = "123456789:AAHhbW3Pzj9V5JhU5KzJ9V5JhU5KzJ9V5Jh"
         staged = []
@@ -45,7 +45,7 @@ class TestScannerWorkflow:
         """_save_credentials stages tokens in validation_queue; format checks happen later.
         Tokens with no 'token' key or MANUAL_REVIEW_REQUIRED are skipped at this layer;
         malformed-format tokens are staged and discarded by the validator."""
-        from app.workers.tasks.scanner_tasks import _save_credentials
+        from app.workers.tasks.scanners.common import _save_credentials
 
         # Completely missing token key -- should be skipped (count 0)
         results = [{"meta": {}}]  # no "token" key at all
@@ -62,7 +62,7 @@ class TestScannerWorkflow:
         from unittest.mock import MagicMock
         from unittest.mock import patch as _patch
 
-        from app.workers.tasks.scanner_tasks import _save_credentials
+        from app.workers.tasks.scanners.common import _save_credentials
 
         token = "123456789:AAHhbW3Pzj9V5JhU5KzJ9V5JhU5KzJ9V5Jh"
 

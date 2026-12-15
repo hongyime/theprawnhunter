@@ -40,13 +40,13 @@ def validate_runtime_guards():
     print("\n4. Validating runtime guards...")
     try:
         from app.core.db_retry import DatabaseHealth
-        from app.services import bot_listener
+        from app.services._bot_listener import updates as bot_listener_updates
         from app.workers.tasks import validation_tasks
 
         if not callable(DatabaseHealth.check_connection):
             raise TypeError("DatabaseHealth.check_connection is not callable")
 
-        with open(bot_listener.__file__, encoding="utf-8") as fh:
+        with open(bot_listener_updates.__file__, encoding="utf-8") as fh:
             bot_source = fh.read()
         if "_resolve_monitor_group_ids_async" not in bot_source:
             raise AssertionError("bot_listener.log_update is not using async monitor guard")

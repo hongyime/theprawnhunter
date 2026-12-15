@@ -1,5 +1,5 @@
 """
-Generic scanner coroutine — extracted from scanner_tasks.py.
+Generic scanner coroutine — extracted from the former scanner_tasks facade.
 
 _run_scanner() covers three structural patterns:
   A. Single-call scanners: service_factory() returns a service, call .search()
@@ -9,7 +9,7 @@ _run_scanner() covers three structural patterns:
      before entering the loop.
 
 Bespoke scanners (retry_cold, telegram_search, scan_github) stay in
-scanner_tasks.py — they are structurally too different to fit this base.
+the former scanner_tasks facade — they are structurally too different to fit this base.
 """
 import logging
 import os

@@ -47,7 +47,13 @@ async def test_all_configured_scanners_are_reachable(monkeypatch):
     if os.getenv("RUN_LIVE_SCANNER_TESTS") != "1":
         pytest.skip("set RUN_LIVE_SCANNER_TESTS=1 to enable external scanner probes")
 
-    from app.workers.tasks import scanner_tasks
+    from app.workers.tasks.scanners.providers import bitbucket as _bitbucket_tasks
+    from app.workers.tasks.scanners.providers import github as _github_tasks
+    from app.workers.tasks.scanners.providers import github_gist as _gist_tasks
+    from app.workers.tasks.scanners.providers import grepapp as _grepapp_tasks
+    from app.workers.tasks.scanners.providers import netlas as _netlas_tasks
+    from app.workers.tasks.scanners.providers import publicwww as _publicwww_tasks
+    from app.workers.tasks.scanners.providers import urlscan as _urlscan_tasks
 
     redis_client = MagicMock()
     redis_client.get.return_value = None
@@ -68,26 +74,19 @@ async def test_all_configured_scanners_are_reachable(monkeypatch):
     probes: list[tuple[str, Callable[[], Awaitable[object]], int]] = [
         (
             "GitHub",
-            lambda: scanner_tasks._scan_github_async('filename:.env "TELEGRAM_BOT_TOKEN"'),
+            lambda: _github_tasks._scan_github_async('filename:.env "TELEGRAM_BOT_TOKEN"'),
             45,
         ),
-        ("Gist", scanner_tasks._scan_gist_async, 30),
-        ("GrepApp", scanner_tasks._scan_grepapp_async, 30),
-        (
-            "Serper",
-            lambda: scanner_tasks._scan_serper_async(
-                'site:pastebin.com "api.telegram.org/bot"'
-            ),
-            20,
-        ),
-        ("Bitbucket", scanner_tasks._scan_bitbucket_async, 30),
-        ("PublicWWW", scanner_tasks._scan_publicwww_async, 20),
+        ("Gist", _gist_tasks._scan_gist_async, 30),
+        ("GrepApp", _grepapp_tasks._scan_grepapp_async, 30),
+        ("Bitbucket", _bitbucket_tasks._scan_bitbucket_async, 30),
+        ("PublicWWW", _publicwww_tasks._scan_publicwww_async, 20),
         (
             "URLScan",
-            lambda: scanner_tasks._scan_urlscan_async("api.telegram.org/bot"),
+            lambda: _urlscan_tasks._scan_urlscan_async("api.telegram.org/bot"),
             45,
         ),
-        ("Netlas", scanner_tasks._scan_netlas_async, 45),
+        ("Netlas", _netlas_tasks._scan_netlas_async, 45),
     ]
 
     results = {}

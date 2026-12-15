@@ -33,7 +33,7 @@ class PublicWwwService:
                 sem = asyncio.Semaphore(15)
 
                 async def scan_domain(domain):
-                    from app.services.scanners import _perform_active_deep_scan
+                    from app.infrastructure.scanners.common import _perform_active_deep_scan
                     async with sem:
                         target = f"http://{domain}" if not domain.startswith("http") else domain
                         try:

@@ -29,10 +29,7 @@ class ReplitService:
     async def search(self, query: str = None) -> list[dict[str, Any]]:
         import hashlib
 
-        from app.services.scanners import (
-            TOKEN_PATTERN,
-            _is_valid_token,
-        )
+        from app.domain.tokens import TOKEN_PATTERN, _is_valid_token
         from app.workers.tasks.flow_tasks import redis_client
 
         results: list[dict[str, Any]] = []

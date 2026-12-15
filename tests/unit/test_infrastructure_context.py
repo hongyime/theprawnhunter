@@ -1,4 +1,4 @@
-from app.services.scanners import extract_infrastructure_context
+from app.infrastructure.scanners.common import extract_infrastructure_context
 
 
 def test_extract_infrastructure_context_keeps_remote_adjacent_endpoints():

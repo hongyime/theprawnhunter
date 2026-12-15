@@ -307,7 +307,7 @@ class GithubGistService:
         if not file_jobs:
             return scan
 
-        from app.services.scanners import TOKEN_PATTERN, _is_valid_token
+        from app.domain.tokens import TOKEN_PATTERN, _is_valid_token
 
         def keep_completed_file(file_job, response):
             found = TOKEN_PATTERN.findall(response.text)

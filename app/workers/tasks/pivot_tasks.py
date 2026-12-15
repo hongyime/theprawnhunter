@@ -30,7 +30,7 @@ import os
 
 from app.workers.celery_app import _run_sync, app
 from app.workers.tasks.flow_tasks import redis_client
-from app.workers.tasks.scanner_tasks import _save_credentials_async
+from app.workers.tasks.scanners.common import _save_credentials_async
 
 logger = logging.getLogger(__name__)
 
@@ -262,7 +262,7 @@ def search_github_user(username: str, pivot_depth: int = 1):
 
 
 async def _search_github_user_async(username: str, pivot_depth: int = 1):
-    from app.services.scanners import GithubService
+    from app.infrastructure.scanners.providers.github import GithubService
     g = GithubService()
     queries = [
         f'"api.telegram.org/bot" user:{username}',
@@ -317,7 +317,8 @@ def search_bot_username(username: str):
 
 
 async def _search_bot_username_async(username: str):
-    from app.services.scanners import ExaService, WaybackService
+    from app.infrastructure.scanners.providers.exa import ExaService
+    from app.infrastructure.scanners.providers.wayback import WaybackService
     exa = ExaService()
     wayback = WaybackService()
     total = 0
@@ -379,7 +380,7 @@ def search_webhook_host(webhook_url: str):
 
 
 async def _search_webhook_host_async(host: str):
-    from app.services.scanners import ExaService
+    from app.infrastructure.scanners.providers.exa import ExaService
     exa = ExaService()
     try:
         results = await exa.search(f'"{host}" telegram bot token')

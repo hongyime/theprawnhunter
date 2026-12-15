@@ -81,7 +81,7 @@ async def ingest_extension_credentials(payload: ExtensionIngestRequest):
         # LOGIC-006: reject own-bot tokens BEFORE we do the expensive Fernet
         # encrypt work below. The extension route bypasses the scanner ->
         # validate_token pipeline where _is_own_bot_token normally fires.
-        from app.workers.tasks.scanner_tasks import _is_own_bot_token
+        from app.workers.tasks.scanners.common import _is_own_bot_token
         if _is_own_bot_token(token):
             logger.warning(f"Ingest: rejected own-bot token {token[:10]}...")
             skipped += 1
@@ -290,7 +290,7 @@ async def ingest_tokens(request: Request):
     inserted = updated = skipped = duplicate = 0
     seen_hashes: set[str] = set()
 
-    from app.workers.tasks.scanner_tasks import _is_own_bot_token
+    from app.workers.tasks.scanners.common import _is_own_bot_token
 
     for token in raw_tokens:
         if not token or not _looks_like_bot_token(token):
