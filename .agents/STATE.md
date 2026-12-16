@@ -1,6 +1,6 @@
 # Current Task: Approved frontend revamp — deploy and verify on Vercel
 
-**Status**: IN PROGRESS — semantic light/dark operations-terminal UI implemented on `codex/frontend-terminal-revamp`; local lint, typecheck, and 226 frontend unit tests pass. Next: push PR, verify its Vercel preview in a browser, merge, then confirm the production alias serves the merge commit.
+**Status**: IN PROGRESS — semantic light/dark operations-terminal UI implemented on `codex/frontend-terminal-revamp`; local lint, typecheck, and 226 frontend unit tests pass. The dashboard skip link now lands after chrome in the active workspace. Next: push follow-up, verify the Vercel preview in a browser, merge, then confirm the production alias serves the merge commit.
 
 **Started**: 2026-12-16
 **Last Updated**: 2026-12-16

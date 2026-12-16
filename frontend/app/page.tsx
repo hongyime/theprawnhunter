@@ -153,8 +153,8 @@ export default function Home() {
   }
 
   return (
-    <main id="main-content" className="flex h-screen w-full flex-col overflow-hidden bg-paper">
-      <a className="skip-link" href="#main-content">Skip to workspace</a>
+    <main className="flex h-screen w-full flex-col overflow-hidden bg-paper">
+      <a className="skip-link" href="#workspace">Skip to workspace</a>
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-3 md:px-4">
         {isMobile && (
           <button
@@ -220,7 +220,7 @@ export default function Home() {
         </div>
 
         {/* Tab content sits below the global operator header */}
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <div id="workspace" className="flex min-w-0 flex-1 flex-col overflow-hidden">
           {activeView === "findings" ? (
             <FindingsQueue onDrilldown={handleFindingDrilldown} />
           ) : activeView === "search" ? (
