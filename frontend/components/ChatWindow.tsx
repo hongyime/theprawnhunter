@@ -51,11 +51,11 @@ const THUMB_FAILURE_RETRY_MS = 60_000;
 // Long transcripts are collapsed by default; the label + affordance stay visible.
 const MEDIA_TEXT_COLLAPSE_CHARS = 280;
 
-// Palette avatar colours: every entry carries white text at >= 4.5:1.
+// Palette avatar colours resolve from the active system theme.
 const SENDER_PALETTE = [
-    "#197e74",
-    "#172033",
-    "#64748b",
+    "var(--accent)",
+    "var(--ink)",
+    "var(--ink-faint)",
 ] as const;
 
 interface ThumbCacheEntry {
@@ -870,7 +870,7 @@ export default function ChatWindow({ credential }: { credential: Credential | nu
                             >
                                 <span
                                     aria-hidden="true"
-                                    className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-[#197e74] motion-reduce:animate-none"
+                                    className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-accent motion-reduce:animate-none"
                                 />
                                 Loading earlier messages…
                             </div>
@@ -1236,7 +1236,7 @@ function ChatSearchResults({
             >
                 <span
                     aria-hidden="true"
-                    className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-[#197e74] motion-reduce:animate-none"
+                    className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-accent motion-reduce:animate-none"
                 />
                 Searching this chat…
             </div>

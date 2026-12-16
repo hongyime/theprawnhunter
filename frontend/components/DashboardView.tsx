@@ -31,26 +31,24 @@ export type RangeDays = (typeof RANGE_OPTIONS)[number]["days"];
 export const EMPTY_MESSAGE = "No data for this range";
 
 /**
- * Explicit chart ink. Recharts' defaults are bright primaries that clash with
- * the dashboard's ink + teal palette; every stroke/fill below is spelled out
- * so the light surface keeps contrast.
+ * Chart ink comes from the semantic CSS palette so charts follow system theme.
  */
 export const CHART_COLORS = {
-  captures: "#197e74",
-  messages: "#475569",
-  source: "#197e74",
-  rate: "#64748b",
-  grid: "#cbd5e1",
-  axis: "#64748b",
-  tooltipBackground: "#172033",
-  tooltipText: "#ffffff",
+  captures: "var(--accent)",
+  messages: "var(--ink-muted)",
+  source: "var(--accent)",
+  rate: "var(--ink-faint)",
+  grid: "var(--rule-subtle)",
+  axis: "var(--ink-faint)",
+  tooltipBackground: "var(--surface-raised)",
+  tooltipText: "var(--ink)",
 } as const;
 
 const HEALTH_COLORS: Record<string, string> = {
-  active: "#197e74",
-  pending: "#64748b",
-  revoked: "#dc2626",
-  unknown: "#64748b",
+  active: "var(--accent)",
+  pending: "var(--ink-faint)",
+  revoked: "var(--danger)",
+  unknown: "var(--ink-faint)",
 };
 
 export type CaptureRow = {
@@ -559,7 +557,7 @@ export default function DashboardView() {
                       innerRadius="55%"
                       outerRadius="85%"
                       paddingAngle={2}
-                      stroke="#ffffff"
+                      stroke="var(--surface-raised)"
                       strokeWidth={2}
                       isAnimationActive={false}
                     >

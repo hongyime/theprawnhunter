@@ -1,21 +1,39 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-// Design contract: 3 color families (ink/slate, paper/white, teal) with red
-// reserved for errors, 2 fonts (Space Grotesk + mono), 4 sizes (12/14/18/24).
+// Design contract: semantic system-following light/dark surfaces, teal action,
+// red errors, Space Grotesk + system mono, and four text sizes.
 const ROOTS = ["app", "components"];
 const ALLOWED_SIZES = new Set(["text-xs", "text-sm", "text-lg", "text-2xl"]);
 const ALLOWED_FAMILIES = new Set(["slate", "red"]);
 const ALLOWED_HEX = new Set([
-  "#172033",
-  "#197e74",
-  "#12645c",
-  "#f4f7fa",
-  "#475569",
-  "#64748b",
-  "#cbd5e1",
-  "#dc2626",
+  "#0e141b",
+  "#151e27",
+  "#2dd4bf",
+  "#f4f7f8",
   "#ffffff",
+  "#08746f",
+  "#055b58",
+  "#13252a",
+  "#4b626a",
+  "#6d838b",
+  "#82949a",
+  "#c4d0d4",
+  "#b42318",
+  "#fdf0ee",
+  "#e8eff1",
+  "#d8e3e6",
+  "#1b2732",
+  "#22313d",
+  "#2b3c49",
+  "#edf6f5",
+  "#b9c9cc",
+  "#91a7ac",
+  "#728991",
+  "#40525e",
+  "#5eead4",
+  "#ff8f82",
+  "#3b2023",
 ]);
 
 const violations = [];
@@ -62,11 +80,28 @@ function walk(dir) {
 
 ROOTS.forEach(walk);
 
+const globalCss = readFileSync(join("app", "globals.css"), "utf8");
+for (const requiredToken of [
+  "--canvas: #f4f7f8",
+  "--surface: #ffffff",
+  "--accent: #08746f",
+  "@media (prefers-color-scheme: dark)",
+  "--canvas: #0e141b",
+  "--surface: #151e27",
+  "--accent: #2dd4bf",
+  ":focus-visible",
+  "prefers-reduced-motion: reduce",
+]) {
+  if (!globalCss.includes(requiredToken)) {
+    violations.push(`app/globals.css missing ${requiredToken}`);
+  }
+}
+
 if (violations.length > 0) {
   console.error("Design token violations:\n" + violations.join("\n"));
   process.exit(1);
 }
 
 console.log(
-  "Design tokens OK: 3 color families (+error red), 2 fonts, 4 sizes.",
+  "Design tokens OK: semantic light/dark surfaces, teal action, and reduced motion.",
 );
