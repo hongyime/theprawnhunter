@@ -420,7 +420,7 @@ export default function SearchView({
 
   return (
     <section className="h-full overflow-y-auto bg-paper" aria-label="Evidence search">
-      <div className="sticky top-0 z-10 border-b border-slate-200 bg-paper/95 px-4 py-4 backdrop-blur md:px-7">
+      <div className="sticky top-0 z-10 border-b border-slate-200 bg-paper px-4 py-4 md:px-7">
         <h1 className="sr-only">Global search</h1>
 
         <div className="flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 shadow-sm focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/25">
@@ -477,7 +477,7 @@ export default function SearchView({
             {[0, 1, 2].map((index) => (
               <div
                 key={index}
-                className="animate-pulse rounded-lg border border-slate-200 bg-white p-4 motion-reduce:animate-none"
+                className="state-skeleton animate-pulse p-4 motion-reduce:animate-none"
               >
                 <div className="flex items-center gap-2">
                   <div className="h-7 w-7 rounded-full bg-slate-200" />
@@ -494,7 +494,7 @@ export default function SearchView({
         {!loading && error && (
           <div
             role="alert"
-            className="flex flex-wrap items-center gap-3 rounded-lg border border-red-200 bg-red-50 p-5 text-sm text-red-800"
+            className="state-error flex flex-wrap items-center gap-3 p-5 text-sm"
           >
             <TriangleAlert aria-hidden="true" className="h-4 w-4 shrink-0" />
             <span className="min-w-0 flex-1">{error}</span>
@@ -509,7 +509,7 @@ export default function SearchView({
         )}
 
         {!loading && !error && !hasSearched && (
-          <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
+          <div className="state-empty p-8">
             <SearchIcon aria-hidden="true" className="mx-auto h-7 w-7 text-accent" />
             <h2 className="mt-3 font-bold text-slate-900">Search every captured chat</h2>
             <p className="mt-1 text-sm text-slate-600">
@@ -521,7 +521,7 @@ export default function SearchView({
         )}
 
         {!loading && !error && hasSearched && results.length === 0 && (
-          <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
+          <div className="state-empty p-8">
             <h2 className="font-bold text-slate-900">No matches</h2>
             <p className="mt-1 text-sm text-slate-600">
               No captured messages match “{trimmedQuery}”. Try a shorter or broader term.
@@ -537,7 +537,7 @@ export default function SearchView({
             return (
               <article
                 key={row.id}
-                className="rounded-lg border border-slate-200 bg-white shadow-[0_1px_0_rgba(23,32,51,0.04)]"
+                className="panel"
               >
                 <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
                   <span

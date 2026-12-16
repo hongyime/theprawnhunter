@@ -584,7 +584,7 @@ export default function FindingsQueue({
 
   return (
     <section className="h-full overflow-y-auto bg-paper" aria-label="Findings queue">
-      <div className="sticky top-0 z-10 border-b border-slate-200 bg-paper/95 px-4 py-4 backdrop-blur md:px-7">
+      <div className="sticky top-0 z-10 border-b border-slate-200 bg-paper px-4 py-4 md:px-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="sr-only">Findings queue</h1>
           <p className="text-sm text-slate-600">{queueSummary}</p>
@@ -636,7 +636,7 @@ export default function FindingsQueue({
             {Array.from({ length: 3 }, (_, index) => (
               <div
                 key={index}
-                className="animate-pulse rounded-lg border border-slate-200 bg-white p-5 motion-reduce:animate-none"
+                className="state-skeleton animate-pulse p-5 motion-reduce:animate-none"
               >
                 <div className="flex items-center gap-3">
                   <div className="h-12 w-12 rounded-md bg-slate-200" />
@@ -654,12 +654,12 @@ export default function FindingsQueue({
           </div>
         )}
         {!loading && error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 p-5 text-sm text-red-800" role="alert">
+          <div className="state-error p-5 text-sm" role="alert">
             {error} Check that the Insight Queue migration is applied, then refresh.
           </div>
         )}
         {!loading && !error && findings.length === 0 && (
-          <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
+          <div className="state-empty p-8">
             <CheckCircle2 className="mx-auto h-7 w-7 text-accent" />
             <h2 className="mt-3 font-bold text-slate-900">No findings match this view</h2>
             <p className="mt-1 text-sm text-slate-600">Change the filters or wait for the next producer run.</p>
@@ -690,7 +690,7 @@ export default function FindingsQueue({
           return (
             <div role="listitem" key={finding.id} className="contents">
             <article
-              className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_1px_0_rgba(23,32,51,0.04)]"
+              className="panel overflow-hidden"
             >
               <button
                 type="button"
@@ -750,7 +750,7 @@ export default function FindingsQueue({
                         </div>
                         <div className="mt-2 space-y-2">
                           {evidenceFailure && (
-                            <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                            <div role="alert" className="state-error p-3 text-sm">
                               <p>{evidenceFailure}</p>
                               <div className="mt-2 flex flex-wrap items-center gap-3">
                                 <button
@@ -857,7 +857,7 @@ export default function FindingsQueue({
                     </div>
 
                     <aside className="space-y-4">
-                      <div className="rounded-md border border-slate-200 bg-white p-3">
+                      <div className="panel p-3">
                         <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-slate-500">Scoring explanation</p>
                         <dl className="mt-2 space-y-2">
                           {explanationRows(finding.score_explanation).map((row) => (

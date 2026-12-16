@@ -338,7 +338,7 @@ export default function WatchlistView() {
       className="h-full overflow-y-auto bg-paper"
       aria-label="Watchlist management"
     >
-      <div className="sticky top-0 z-10 border-b border-slate-200 bg-paper/95 px-4 py-4 backdrop-blur md:px-7">
+      <div className="sticky top-0 z-10 border-b border-slate-200 bg-paper px-4 py-4 md:px-7">
         <div className="flex flex-wrap items-center justify-end gap-3">
           <h1 className="sr-only">Watchlists</h1>
           <button
@@ -356,7 +356,7 @@ export default function WatchlistView() {
         {actionError && (
           <div
             role="alert"
-            className="flex flex-wrap items-center gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+            className="state-error flex flex-wrap items-center gap-3 p-4 text-sm"
           >
             <TriangleAlert aria-hidden="true" className="h-4 w-4 shrink-0" />
             <span className="min-w-0 flex-1">{actionError}</span>
@@ -376,7 +376,7 @@ export default function WatchlistView() {
             {[0, 1, 2].map((index) => (
               <div
                 key={index}
-                className="grid grid-cols-[1.2fr_1.6fr_0.8fr_0.7fr_0.8fr] gap-4 rounded-lg border border-slate-200 bg-white p-4 motion-safe:animate-pulse"
+                className="state-skeleton grid grid-cols-[1.2fr_1.6fr_0.8fr_0.7fr_0.8fr] gap-4 p-4 motion-safe:animate-pulse"
               >
                 <div className="h-3 w-24 rounded bg-slate-200" />
                 <div className="h-3 w-full rounded bg-slate-200" />
@@ -391,7 +391,7 @@ export default function WatchlistView() {
         {!loading && loadError && (
           <div
             role="alert"
-            className="flex flex-wrap items-center gap-3 rounded-lg border border-red-200 bg-red-50 p-5 text-sm text-red-800"
+            className="state-error flex flex-wrap items-center gap-3 p-5 text-sm"
           >
             <TriangleAlert aria-hidden="true" className="h-4 w-4 shrink-0" />
             <span className="min-w-0 flex-1">{loadError}</span>
@@ -406,7 +406,7 @@ export default function WatchlistView() {
         )}
 
         {!loading && !loadError && rules.length === 0 && (
-          <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
+          <div className="state-empty p-8">
             <TriangleAlert
               aria-hidden="true"
               className="mx-auto h-7 w-7 text-accent"
@@ -421,7 +421,7 @@ export default function WatchlistView() {
         )}
 
         {!loading && !loadError && rules.length > 0 && (
-          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_1px_0_rgba(23,32,51,0.04)]">
+          <div className="panel overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-left text-sm">
                 <thead className="bg-slate-50 font-mono text-xs uppercase tracking-[0.16em] text-slate-500">
@@ -768,7 +768,7 @@ export default function WatchlistView() {
                   <div
                     role="status"
                     aria-live="polite"
-                    className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"
+                    className="state-error px-3 py-2 text-xs"
                   >
                     Fix the highlighted fields before saving.
                   </div>
@@ -778,7 +778,7 @@ export default function WatchlistView() {
                   <p
                     role="alert"
                     aria-live="assertive"
-                    className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+                    className="state-error px-3 py-2 text-sm"
                   >
                     {formError}
                   </p>

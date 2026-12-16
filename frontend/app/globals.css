@@ -130,6 +130,39 @@ button, input, select, textarea { font: inherit; }
   background: var(--surface-raised);
 }
 
+.panel {
+  border: 1px solid var(--rule-subtle);
+  border-radius: 4px;
+  background: var(--surface-raised);
+}
+
+.state-skeleton {
+  border: 1px solid var(--rule-subtle);
+  border-radius: 4px;
+  background: var(--surface-muted);
+}
+
+.state-error {
+  border: 1px solid var(--danger);
+  border-left-width: 4px;
+  border-radius: 4px;
+  background: var(--danger-surface);
+  color: var(--danger);
+}
+
+.state-empty {
+  border: 1px dashed var(--rule);
+  border-radius: 4px;
+  background: var(--surface-raised);
+  text-align: center;
+}
+
+.state-note {
+  border: 1px dashed var(--rule);
+  border-radius: 4px;
+  background: var(--surface-raised);
+}
+
 /* Existing views share these utilities; keep surfaces opaque and rule-led. */
 [class*="bg-paper/"], [class*="bg-white/"] {
   background-color: var(--surface-raised) !important;

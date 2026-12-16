@@ -154,7 +154,7 @@ export default function TelemetryAnalyticsView({
                     badge="no bot selected"
                 />
                 <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center px-4">
-                    <div className="max-w-sm rounded-lg border border-slate-200 bg-white p-5 text-center shadow-[0_1px_0_rgba(23,32,51,0.04)]">
+                    <div className="state-empty max-w-sm p-5">
                         <Radar className="mx-auto h-8 w-8 text-slate-400" />
                         <h2 className="mt-3 text-sm font-semibold text-slate-800">No bot selected</h2>
                         <p className="mt-1 text-sm text-slate-500">
@@ -202,7 +202,7 @@ export default function TelemetryAnalyticsView({
                     />
                 </div>
 
-                <div className="rounded-lg border border-slate-200 bg-white shadow-[0_1px_0_rgba(23,32,51,0.04)]">
+                <div className="panel">
                     <div className="flex flex-col gap-2 border-b border-slate-200 p-3 lg:flex-row lg:items-center">
                         <div className="relative min-w-0 flex-1">
                             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -324,7 +324,7 @@ function HeaderShell({
     meta?: ReactNode;
 }) {
     return (
-        <div className="sticky top-0 z-10 border-b border-slate-200 bg-paper/95 px-4 py-3 backdrop-blur">
+        <div className="sticky top-0 z-10 border-b border-slate-200 bg-paper px-4 py-3">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     <h1 className="sr-only">{title}</h1>
@@ -348,7 +348,7 @@ function MetricCard({
     value: number;
 }) {
     return (
-        <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_0_rgba(23,32,51,0.04)]">
+        <div className="panel p-4">
             <div className="flex items-center justify-between gap-2 text-slate-500">
                 <span className="text-xs font-semibold uppercase">{label}</span>
                 {icon}

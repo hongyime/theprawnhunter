@@ -225,7 +225,7 @@ export default function OpsPanel() {
       aria-label="Operations controls"
       className="h-full overflow-y-auto bg-paper"
     >
-      <div className="sticky top-0 z-10 border-b border-slate-200 bg-paper/95 px-4 py-4 backdrop-blur md:px-7">
+      <div className="sticky top-0 z-10 border-b border-slate-200 bg-paper px-4 py-4 md:px-7">
         <div className="flex flex-wrap items-center justify-end gap-3">
           <h1 className="sr-only">Operations</h1>
           <button
@@ -245,7 +245,7 @@ export default function OpsPanel() {
         {loadError && (
           <div
             role="alert"
-            className="flex flex-wrap items-center gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+            className="state-error flex flex-wrap items-center gap-3 p-4 text-sm"
           >
             <TriangleAlert aria-hidden="true" className="h-4 w-4 shrink-0" />
             <span className="min-w-0 flex-1">{loadError}</span>
@@ -266,15 +266,15 @@ export default function OpsPanel() {
             className="space-y-3 motion-safe:animate-pulse"
             aria-hidden="true"
           >
-            <div className="h-24 rounded-lg border border-slate-200 bg-white" />
-            <div className="h-32 rounded-lg border border-slate-200 bg-white" />
+            <div className="state-skeleton h-24" />
+            <div className="state-skeleton h-32" />
           </div>
         )}
 
         {status && (
           <>
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_0_rgba(23,32,51,0.04)]">
+              <div className="panel p-4">
                 <p className="font-mono text-xs uppercase tracking-[0.16em] text-slate-500">
                   System state
                 </p>
@@ -291,7 +291,7 @@ export default function OpsPanel() {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_0_rgba(23,32,51,0.04)]">
+              <div className="panel p-4">
                 <p className="font-mono text-xs uppercase tracking-[0.16em] text-slate-500">
                   Redis
                 </p>
@@ -305,7 +305,7 @@ export default function OpsPanel() {
                 </p>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_0_rgba(23,32,51,0.04)]">
+              <div className="panel p-4">
                 <p className="font-mono text-xs uppercase tracking-[0.16em] text-slate-500">
                   Pending broadcasts
                 </p>
@@ -319,7 +319,7 @@ export default function OpsPanel() {
             </div>
 
             {status.delivery && (
-              <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_0_rgba(23,32,51,0.04)]">
+              <div className="panel p-4">
                 <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-slate-500">
                   Delivery coverage (24h SLO: {status.delivery.coverage_slo_percent}%)
                 </h2>
@@ -342,7 +342,7 @@ export default function OpsPanel() {
               </div>
             )}
 
-            <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_0_rgba(23,32,51,0.04)]">
+            <div className="panel p-4">
               <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-slate-500">
                 Queue lengths
               </h2>
@@ -366,7 +366,7 @@ export default function OpsPanel() {
               </dl>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_0_rgba(23,32,51,0.04)]">
+            <div className="panel p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
@@ -441,14 +441,14 @@ export default function OpsPanel() {
                 <p
                   role="alert"
                   aria-live="assertive"
-                  className="mt-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+                  className="state-error mt-2 px-3 py-2 text-sm"
                 >
                   {actionError}
                 </p>
               )}
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_0_rgba(23,32,51,0.04)]">
+            <div className="panel p-4">
               <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-slate-500">Circuit breakers</h2>
               <div className="mt-3 space-y-2">
                 {Object.entries(circuitBreakers).map(([service, breaker]) => (
@@ -458,7 +458,7 @@ export default function OpsPanel() {
               <button type="button" disabled={busy} onClick={() => void applyUtility("retry-failed-broadcasts")} className="mt-4 rounded border border-slate-300 px-3 py-2 text-sm font-bold disabled:opacity-50">Retry failed broadcasts</button>
             </div>
 
-            <form className="rounded-lg border border-slate-200 bg-white p-4 shadow-[0_1px_0_rgba(23,32,51,0.04)]" onSubmit={(event) => { event.preventDefault(); void applyUtility("scan", { source: scanSource, query: scanQuery }); }}>
+            <form className="panel p-4" onSubmit={(event) => { event.preventDefault(); void applyUtility("scan", { source: scanSource, query: scanQuery }); }}>
               <h2 className="font-mono text-xs uppercase tracking-[0.16em] text-slate-500">Manual scan</h2>
               <div className="mt-3 flex flex-wrap gap-2"><select aria-label="Scan source" value={scanSource} onChange={(event) => setScanSource(event.target.value)} className="rounded border border-slate-300 p-2 text-sm">{["github", "urlscan"].map((source) => <option key={source}>{source}</option>)}</select><input aria-label="Scan query" value={scanQuery} onChange={(event) => setScanQuery(event.target.value)} className="min-w-56 flex-1 rounded border border-slate-300 p-2 text-sm" /><button type="submit" disabled={busy || !scanQuery.trim()} className="rounded bg-ink px-3 py-2 text-sm font-bold text-white disabled:opacity-50">Queue scan</button></div>
             </form>
