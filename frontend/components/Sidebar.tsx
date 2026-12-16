@@ -634,7 +634,7 @@ export default function Sidebar({
                                     railExpanded ? "gap-2 px-2.5" : "justify-center px-0"
                                 } ${
                                     active
-                                        ? "border-l-[#197e74] bg-white text-slate-900 shadow-sm ring-1 ring-slate-200"
+                                        ? "border-l-accent bg-white text-slate-900 ring-1 ring-slate-200"
                                         : "border-l-transparent text-slate-500 hover:bg-slate-200 hover:text-slate-800"
                                 }`}
                             >

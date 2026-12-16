@@ -1,9 +1,9 @@
-# Current Task: Full-send spec batch T0-T6 (urlscan pool, plaintext tokens, kickstart kick+evict, honeypot activation, worker split, imports, frontend fail-fast)
+# Current Task: Approved frontend revamp — deploy and verify on Vercel
 
-**Status**: CLOSED - all spec batches pushed to `main` through 520002e (+docs); lean+heavy compose-managed healthy on latest code without crypto env vars; honeypot sweep unblocked and drained (pending ~82 steady-state, redirects firing); GitHub URLSCAN_KEYS secret set; listener/broadcast bot split live (listener=telehunter234bot polled only, broadcast pool=4 send-only extras, zero getUpdates Conflict - BryanSeahBot polling owned by unifiedcollector); canary fully stopped (CANARY_CREDENTIAL_ID unset + both canary beats gated off at import, all 1649 canary messages unpinned/deleted Telegram+DB, broadcast pin path excludes source=canary); scanner/bot-listener facades deleted (direct owner imports everywhere, scanners_extension facade intentionally retained); pre-plaintext env backup shredded; /tmp opencode session artifacts cleaned
+**Status**: IN PROGRESS — semantic light/dark operations-terminal UI implemented on `codex/frontend-terminal-revamp`; local lint, typecheck, and 226 frontend unit tests pass. The dashboard skip link now lands after chrome in the active workspace. Next: push follow-up, verify the Vercel preview in a browser, merge, then confirm the production alias serves the merge commit.
 
-**Started**: 2026-12-15
-**Last Updated**: 2026-12-15
+**Started**: 2026-12-16
+**Last Updated**: 2026-12-16
 
 ---
 

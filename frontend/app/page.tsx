@@ -112,7 +112,7 @@ export default function Home() {
   // Show loading state
   if (authLoading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-slate-100">
+      <div className="flex h-screen items-center justify-center bg-paper">
         <NeoCard className="p-6">
           <div className="text-slate-600">Authenticating...</div>
         </NeoCard>
@@ -123,7 +123,7 @@ export default function Home() {
   // Gate: redirect to sign-in if not authenticated
   if (!session) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-slate-100 gap-4">
+      <div className="flex h-screen flex-col items-center justify-center gap-4 bg-paper">
         <NeoCard className="p-8 text-center">
           <h1 className="text-2xl font-bold text-slate-900 mb-2">The Prawn Hunter</h1>
           <p className="text-slate-600 mb-4">
@@ -131,7 +131,7 @@ export default function Home() {
           </p>
           <a
             href="/signin"
-            className="inline-block px-6 py-2 bg-accent text-white rounded-md hover:bg-accent-strong font-medium"
+            className="inline-block rounded-sm bg-accent px-6 py-2 font-medium text-white hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Sign In
           </a>
@@ -142,11 +142,11 @@ export default function Home() {
 
   if (session.user.app_metadata?.operator !== true) {
     return (
-      <div className="flex h-screen items-center justify-center bg-slate-100">
+      <div className="flex h-screen items-center justify-center bg-paper">
         <NeoCard className="p-8 text-center">
           <h1 className="text-2xl font-bold text-slate-900">Access Pending Operator Approval</h1>
           <p className="mt-2 text-slate-600">Your account is signed in but has not been approved for operator access.</p>
-          <button onClick={handleSignOut} className="mt-5 rounded-md bg-accent px-4 py-2 font-medium text-white">Sign Out</button>
+          <button onClick={handleSignOut} className="mt-5 rounded-sm bg-accent px-4 py-2 font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Sign Out</button>
         </NeoCard>
       </div>
     );
@@ -154,6 +154,7 @@ export default function Home() {
 
   return (
     <main className="flex h-screen w-full flex-col overflow-hidden bg-paper">
+      <a className="skip-link" href="#workspace">Skip to workspace</a>
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-3 md:px-4">
         {isMobile && (
           <button
@@ -219,7 +220,7 @@ export default function Home() {
         </div>
 
         {/* Tab content sits below the global operator header */}
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <div id="workspace" className="flex min-w-0 flex-1 flex-col overflow-hidden">
           {activeView === "findings" ? (
             <FindingsQueue onDrilldown={handleFindingDrilldown} />
           ) : activeView === "search" ? (

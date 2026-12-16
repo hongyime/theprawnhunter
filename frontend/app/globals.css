@@ -1,29 +1,156 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f4f7fa;
-  --foreground: #172033;
-  --neo-bg: #f4f7fa;
-  --neo-fg: #172033;
-  --neo-border: #172033;
-  --neo-shadow: #172033;
-  --neo-accent: #197e74;
+  color-scheme: light dark;
+  --canvas: #f4f7f8;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #e8eff1;
+  --surface-strong: #d8e3e6;
+  --ink: #13252a;
+  --ink-muted: #4b626a;
+  --ink-faint: #6d838b;
+  --rule: #82949a;
+  --rule-subtle: #c4d0d4;
+  --accent: #08746f;
+  --accent-strong: #055b58;
+  --danger: #b42318;
+  --danger-surface: #fdf0ee;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0e141b;
+    --surface: #151e27;
+    --surface-raised: #1b2732;
+    --surface-muted: #22313d;
+    --surface-strong: #2b3c49;
+    --ink: #edf6f5;
+    --ink-muted: #b9c9cc;
+    --ink-faint: #91a7ac;
+    --rule: #728991;
+    --rule-subtle: #40525e;
+    --accent: #2dd4bf;
+    --accent-strong: #5eead4;
+    --danger: #ff8f82;
+    --danger-surface: #3b2023;
+  }
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-space-grotesk);
-  --color-ink: #172033;
-  --color-paper: #f4f7fa;
-  --color-accent: #197e74;
-  --color-accent-strong: #12645c;
-  --color-danger: #b91c1c;
+  --color-background: var(--canvas);
+  --color-foreground: var(--ink);
+  --color-paper: var(--canvas);
+  --color-ink: var(--ink);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-danger: var(--danger);
+  --color-white: var(--surface);
+  --color-slate-50: var(--canvas);
+  --color-slate-100: var(--surface-muted);
+  --color-slate-200: var(--rule-subtle);
+  --color-slate-300: var(--rule);
+  --color-slate-400: var(--ink-faint);
+  --color-slate-500: var(--ink-faint);
+  --color-slate-600: var(--ink-muted);
+  --color-slate-700: var(--ink-muted);
+  --color-slate-800: var(--ink);
+  --color-slate-900: var(--ink);
+  --color-red-50: var(--danger-surface);
+  --color-red-100: var(--danger-surface);
+  --color-red-200: var(--danger);
+  --color-red-300: var(--danger);
+  --color-red-600: var(--danger);
+  --color-red-700: var(--danger);
+  --color-red-800: var(--danger);
+  --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
 }
 
+* { box-sizing: border-box; }
+
+html { background: var(--canvas); }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-space-grotesk), sans-serif;
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+}
+
+button, input, select, textarea { font: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible { transform: translateY(0); }
+
+.neo-button {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.neo-button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.neo-button:disabled { cursor: not-allowed; }
+
+.neo-card {
+  border: 1px solid var(--rule-subtle);
+  border-radius: 4px;
+  background: var(--surface-raised);
+}
+
+/* Existing views share these utilities; keep surfaces opaque and rule-led. */
+[class*="bg-paper/"], [class*="bg-white/"] {
+  background-color: var(--surface-raised) !important;
+}
+
+[class*="backdrop-blur"], [class*="shadow"] {
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+section[aria-label] > .sticky { background-color: var(--surface-raised) !important; }
+
+table { border-collapse: collapse; }
+thead { border-bottom: 1px solid var(--rule); }
+tbody > tr + tr { border-top: 1px solid var(--rule-subtle); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
