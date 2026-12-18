@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { supabase } from "@/lib/supabase";
 import {
     Activity,
@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import type { Credential, DashboardView } from "@/app/page";
 
-export const TARGET_FETCH_LIMIT = 2000;
+export const TARGET_PAGE_SIZE = 500;
 export const SEARCH_DEBOUNCE_MS = 250;
 /** Below this length the sidebar filters the loaded rows in the browser. */
 export const SERVER_SEARCH_MIN_QUERY = 2;
@@ -157,6 +157,9 @@ type TargetsPanelProps = {
   onToggleChatType: (chatType: string) => void;
   onClearFilters: () => void;
   serverSearchError: string | null;
+  hasMore: boolean;
+  loadingMore: boolean;
+  onLoadMore: () => void;
   selected: Credential | null;
   onSelect: (cred: Credential) => void;
 };
@@ -181,6 +184,9 @@ function TargetsPanel({
   onToggleChatType,
   onClearFilters,
   serverSearchError,
+  hasMore,
+  loadingMore,
+  onLoadMore,
   selected,
   onSelect,
 }: TargetsPanelProps) {
@@ -352,6 +358,18 @@ function TargetsPanel({
           </div>
         ))}
       </div>
+      {hasMore && (
+        <div className="border-b p-2">
+          <button
+            type="button"
+            onClick={onLoadMore}
+            disabled={loadingMore}
+            className="w-full rounded border border-slate-300 bg-white px-2 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50"
+          >
+            {loadingMore ? "Loading more…" : "Load more targets"}
+          </button>
+        </div>
+      )}
     </aside>
   );
 }
@@ -371,6 +389,8 @@ export default function Sidebar({
 }) {
     const [credentials, setCredentials] = useState<SidebarCredential[]>([]);
     const [loading, setLoading] = useState(true);
+    const [hasMoreTargets, setHasMoreTargets] = useState(false);
+    const [loadingMoreTargets, setLoadingMoreTargets] = useState(false);
     const [query, setQuery] = useState("");
     const [debouncedQuery, setDebouncedQuery] = useState("");
     const [activeStatuses, setActiveStatuses] = useState<string[]>([]);
@@ -521,64 +541,73 @@ export default function Sidebar({
         setActiveChatTypes([]);
     }
 
-    useEffect(() => {
-        async function fetchCreds() {
-            console.log("[Sidebar] Fetching credentials...");
+    const fetchTargets = useCallback(async (offset: number) => {
+        const append = offset > 0;
+        if (append) setLoadingMoreTargets(true);
+        console.log("[Sidebar] Fetching credentials...");
 
-            try {
-                // Fetch credentials via authenticated view
-                let creds: SidebarCredential[] | null = null;
-                let error: { message: string } | null = null;
+        try {
+            // Fetch credentials via authenticated view
+            let creds: SidebarCredential[] | null = null;
+            let error: { message: string } | null = null;
+            const pageEnd = offset + TARGET_PAGE_SIZE - 1;
 
-                const { data: dataNew, error: errNew } = await supabase
+            const { data: dataNew, error: errNew } = await supabase
+                .from("discovered_credentials_public")
+                .select("id, created_at, source, status, meta, confidence_score, collection_yield_score, chat_member_count, chat_id, chat_name, chat_type")
+                .not("id", "is", null)
+                // Prefer new collection_yield_score column when the view exposes it;
+                // fall back to confidence_score for the legacy alias.
+                .order("collection_yield_score", { ascending: false, nullsFirst: false })
+                .order("created_at", { ascending: false })
+                .order("id", { ascending: false })
+                .range(offset, pageEnd);
+
+            if (errNew && /confidence_score|collection_yield_score|chat_member_count|chat_name|chat_type|status/.test(errNew.message)) {
+                // View is on old schema — migration 004 not applied yet.
+                console.warn("[Sidebar] migration 004 not applied; falling back");
+                const { data: dataOld, error: errOld } = await supabase
                     .from("discovered_credentials_public")
-                    .select("id, created_at, source, status, meta, confidence_score, collection_yield_score, chat_member_count, chat_id, chat_name, chat_type")
+                    .select("id, created_at, source, meta")
                     .not("id", "is", null)
-                    // Prefer new collection_yield_score column when the view exposes it;
-                    // fall back to confidence_score for the legacy alias.
-                    .order("collection_yield_score", { ascending: false, nullsFirst: false })
                     .order("created_at", { ascending: false })
-                    .limit(TARGET_FETCH_LIMIT);
-
-                if (errNew && /confidence_score|collection_yield_score|chat_member_count|chat_name|chat_type|status/.test(errNew.message)) {
-                    // View is on old schema — migration 004 not applied yet.
-                    console.warn("[Sidebar] migration 004 not applied; falling back");
-                    const { data: dataOld, error: errOld } = await supabase
-                        .from("discovered_credentials_public")
-                        .select("id, created_at, source, meta")
-                        .not("id", "is", null)
-                        .order("created_at", { ascending: false })
-                        .limit(TARGET_FETCH_LIMIT);
-                    creds = dataOld;
-                    error = errOld;
-                } else {
-                    creds = dataNew;
-                    error = errNew;
-                }
-
-                if (error) {
-                    console.error("[Sidebar] Error fetching credentials:", error.message);
-                    return;
-                }
-
-                const sorted = creds || [];
-
-                console.log(`[Sidebar] Found ${sorted.length} bots with messages (sources: ${[...new Set(sorted.map(c => c.source))].join(', ') || 'none'})`);
-                setCredentials(sorted);
-            } catch (err) {
-                console.error("[Sidebar] Exception fetching creds:", err);
-            } finally {
-                setLoading(false);
+                    .order("id", { ascending: false })
+                    .range(offset, pageEnd);
+                creds = dataOld;
+                error = errOld;
+            } else {
+                creds = dataNew;
+                error = errNew;
             }
-        }
 
-        fetchCreds();
+            if (error) {
+                console.error("[Sidebar] Error fetching credentials:", error.message);
+                return;
+            }
+
+            const next = creds || [];
+
+            console.log(`[Sidebar] Found ${next.length} bots with messages (sources: ${[...new Set(next.map(c => c.source))].join(', ') || 'none'})`);
+            setCredentials((current) =>
+                append ? dedupeTargetsById([...current, ...next]) : next,
+            );
+            setHasMoreTargets(next.length === TARGET_PAGE_SIZE);
+        } catch (err) {
+            console.error("[Sidebar] Exception fetching creds:", err);
+        } finally {
+            setLoading(false);
+            setLoadingMoreTargets(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        void fetchTargets(0);
 
         // NOTE: Raw realtime subscription removed.
         // After RLS hardening, anon cannot SELECT from exfiltrated_messages.
         // Authenticated users should use safe polling or refetch-on-focus instead.
         // Real-time updates require authenticated Supabase Realtime with RLS policies.
-    }, []);
+    }, [fetchTargets]);
 
     return (
         <div className="flex h-full bg-slate-50">
@@ -675,6 +704,9 @@ export default function Sidebar({
                     onToggleChatType={toggleChatType}
                     onClearFilters={clearFilters}
                     serverSearchError={serverSearchError}
+                    hasMore={!serverSearchActive && hasMoreTargets}
+                    loadingMore={loadingMoreTargets}
+                    onLoadMore={() => void fetchTargets(credentials.length)}
                     selected={selected}
                     onSelect={onSelect}
                 />

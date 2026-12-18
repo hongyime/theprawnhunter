@@ -35,7 +35,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_RESULT_LIMIT = 50;
 const SEARCH_MIN_QUERY = 3;
 const PAGE_SIZE = 50;
-const POLL_INTERVAL_MS = 3000;
+const POLL_INTERVAL_MS = 15000;
 const REALTIME_FALLBACK_POLL_INTERVAL_MS = 60000;
 const REALTIME_SUBSCRIBE_TIMEOUT_MS = 5000;
 const EVIDENCE_CHANNEL = "evidence";
@@ -44,8 +44,9 @@ const POLL_ENABLED = process.env.NEXT_PUBLIC_CHAT_POLL_ENABLED !== "false";
 const SCROLL_TOP_THRESHOLD = 40;
 const AUTO_SCROLL_BOTTOM_THRESHOLD = 120;
 const THUMB_BUCKET = "evidence-thumbs";
-const THUMB_URL_TTL_SECONDS = 3600;
-// Re-sign shortly before Supabase's 1h expiry instead of caching forever.
+const THUMB_URL_TTL_SECONDS = 86400;
+const THUMB_CACHE_STORAGE_KEY = "prawn:thumb-cache:v1";
+// Re-sign shortly before the signed URL expires instead of caching forever.
 const THUMB_REFRESH_SAFETY_MS = 60_000;
 const THUMB_FAILURE_RETRY_MS = 60_000;
 // Long transcripts are collapsed by default; the label + affordance stay visible.
@@ -119,9 +120,12 @@ export default function ChatWindow({ credential }: { credential: Credential | nu
     }, []);
 
     useEffect(() => {
+        thumbCacheRef.current = readThumbCache();
+    }, []);
+
+    useEffect(() => {
         clearSearch();
         setRetryToken(0);
-        thumbCacheRef.current.clear();
         setGalleryIndex(null);
         setSelectedMessageId(null);
         setCopiedMessageId(null);
@@ -552,6 +556,7 @@ export default function ChatWindow({ credential }: { credential: Credential | nu
                 const { id, ...cacheEntry } = entry;
                 thumbCacheRef.current.set(id, cacheEntry);
             }
+            writeThumbCache(thumbCacheRef.current);
             if (signed.some(Boolean)) setThumbTick((value) => value + 1);
         })();
 
@@ -1424,6 +1429,31 @@ function cachedThumbUrl(cache: Map<string, ThumbCacheEntry>, messageId: string):
     const entry = cache.get(messageId);
     if (!entry || !entry.url || entry.expiresAt <= Date.now()) return null;
     return entry.url;
+}
+
+function readThumbCache(): Map<string, ThumbCacheEntry> {
+    const cache = new Map<string, ThumbCacheEntry>();
+    try {
+        const raw = window.sessionStorage.getItem(THUMB_CACHE_STORAGE_KEY);
+        if (!raw) return cache;
+        const now = Date.now();
+        for (const [id, entry] of JSON.parse(raw) as [string, ThumbCacheEntry][]) {
+            if (entry && entry.expiresAt > now) cache.set(id, entry);
+        }
+    } catch {
+        // Storage can be unavailable or corrupt; start from an empty cache.
+    }
+    return cache;
+}
+
+function writeThumbCache(cache: Map<string, ThumbCacheEntry>) {
+    try {
+        const now = Date.now();
+        const entries = [...cache.entries()].filter(([, entry]) => entry.expiresAt > now);
+        window.sessionStorage.setItem(THUMB_CACHE_STORAGE_KEY, JSON.stringify(entries));
+    } catch {
+        // Storage can be unavailable; the in-memory cache still works.
+    }
 }
 
 function mediaTextValue(value: unknown): string | null {

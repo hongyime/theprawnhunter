@@ -15,7 +15,7 @@ import Sidebar, {
   NAV_RAIL_STORAGE_KEY,
   SEARCH_DEBOUNCE_MS,
   SERVER_SEARCH_LIMIT,
-  TARGET_FETCH_LIMIT,
+  TARGET_PAGE_SIZE,
   type SidebarCredential,
 } from "./Sidebar";
 
@@ -35,7 +35,7 @@ type Chain = {
   select: (columns: string) => Chain;
   not: (...args: unknown[]) => Chain;
   order: (...args: unknown[]) => Chain;
-  limit: (count: number) => Promise<QueryResult>;
+  range: (from: number, to: number) => Promise<QueryResult>;
 };
 
 const ROWS: SidebarCredential[] = [
@@ -73,7 +73,7 @@ const ROWS: SidebarCredential[] = [
 
 let rows: SidebarCredential[] = [];
 let selectArgs: string[] = [];
-let limitArgs: number[] = [];
+let rangeArgs: [number, number][] = [];
 let pendingResult: Promise<QueryResult> | null = null;
 let rpcCalls: RpcCall[] = [];
 
@@ -86,9 +86,9 @@ function installMock() {
     });
     chain.not = vi.fn(() => chain);
     chain.order = vi.fn(() => chain);
-    chain.limit = vi.fn((count: number) => {
-      limitArgs.push(count);
-      return pendingResult ?? Promise.resolve({ data: rows, error: null });
+    chain.range = vi.fn((from: number, to: number) => {
+      rangeArgs.push([from, to]);
+      return pendingResult ?? Promise.resolve({ data: rows.slice(from, to + 1), error: null });
     });
     return chain;
   });
@@ -137,7 +137,7 @@ beforeEach(() => {
   mockRpc.mockReset();
   rows = ROWS;
   selectArgs = [];
-  limitArgs = [];
+  rangeArgs = [];
   pendingResult = null;
   rpcCalls = [];
   installMock();
@@ -149,7 +149,7 @@ afterEach(() => {
 });
 
 describe("Sidebar", () => {
-  it("keeps the nav entries and fetches targets with the explicit 2000-row bound", async () => {
+  it("keeps the nav entries and fetches targets with the explicit 500-row page", async () => {
     renderSidebar({ activeView: "chat" });
 
     expect(await screen.findByText("3 of 3 targets")).toBeInTheDocument();
@@ -168,12 +168,44 @@ describe("Sidebar", () => {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
     }
 
-    expect(limitArgs).toEqual([TARGET_FETCH_LIMIT]);
+    expect(rangeArgs).toEqual([[0, TARGET_PAGE_SIZE - 1]]);
     expect(selectArgs[0]).toContain("status");
     expect(selectArgs[0]).toContain("chat_type");
     expect(mockRpc).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Chat Feed" })).toHaveClass("bg-white");
   });
+
+  it("loads the next page of targets only when asked", async () => {
+    const pageRows = (prefix: string, count: number) =>
+      Array.from({ length: count }, (_, index) => ({
+        id: `${prefix}-${index}`,
+        created_at: "2026-10-01T00:00:00Z",
+        source: "github",
+        status: null,
+        chat_name: null,
+        chat_type: null,
+        meta: {},
+      }));
+    rows = pageRows("page-one", TARGET_PAGE_SIZE);
+    renderSidebar();
+    await screen.findByText(`${TARGET_PAGE_SIZE} of ${TARGET_PAGE_SIZE} targets`);
+
+    rows = pageRows("page", TARGET_PAGE_SIZE + 1);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Load more targets" }),
+    );
+
+    expect(
+      await screen.findByText(`${TARGET_PAGE_SIZE + 1} of ${TARGET_PAGE_SIZE + 1} targets`),
+    ).toBeInTheDocument();
+    expect(rangeArgs).toEqual([
+      [0, TARGET_PAGE_SIZE - 1],
+      [TARGET_PAGE_SIZE, TARGET_PAGE_SIZE * 2 - 1],
+    ]);
+    expect(
+      screen.queryByRole("button", { name: "Load more targets" }),
+    ).not.toBeInTheDocument();
+  }, 60_000);
 
   it("filters by bot username, chat name and chat title case-insensitively", async () => {
     const user = userEvent.setup();

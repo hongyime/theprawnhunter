@@ -129,6 +129,7 @@ async function typeQuery(query: string) {
 describe("ChatWindow", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.sessionStorage.clear();
     Element.prototype.scrollIntoView = vi.fn();
     mockUseAuth.mockReturnValue({ session: { user: { id: "operator" } } });
     mockRpc.mockResolvedValue({ data: [], error: null });
@@ -555,7 +556,7 @@ describe("ChatWindow", () => {
     expect(screen.getAllByText("base message")).toHaveLength(1);
   });
 
-  it("falls back to the 3s poll when the realtime subscription errors, without a banner", async () => {
+  it("falls back to the 15s poll when the realtime subscription errors, without a banner", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       const firstPage = [makeMessage("base", "base message", "2026-09-05T02:00:00Z")];
@@ -576,7 +577,7 @@ describe("ChatWindow", () => {
         subscribeStatusHandler?.("CHANNEL_ERROR");
       });
       await act(async () => {
-        await vi.advanceTimersByTimeAsync(3000);
+        await vi.advanceTimersByTimeAsync(15000);
       });
 
       expect(await screen.findByText("poll fallback message")).toBeInTheDocument();
@@ -715,7 +716,7 @@ describe("ChatWindow", () => {
     expect(mockStorageFrom).toHaveBeenCalledWith("evidence-thumbs");
     expect(mockCreateSignedUrl).toHaveBeenCalledWith(
       `${credential.id}/thumb-1.jpg`,
-      3600,
+      86400,
     );
 
     triggerPoll();
@@ -793,7 +794,7 @@ describe("ChatWindow", () => {
     expect(image).toHaveAttribute("src", "https://example.test/signed-thumb.jpg");
     expect(mockCreateSignedUrl).toHaveBeenCalledWith(
       `${credential.id}/view-shaped.jpg`,
-      3600,
+      86400,
     );
   });
 
