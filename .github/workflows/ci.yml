@@ -163,13 +163,20 @@ jobs:
                       echo "::warning::Secrets not configured for RLS smoke; skipping."
                       exit 0
                   fi
-                  http=$(curl -s -o /tmp/body.json -w "%{http_code}" \
-                      -H "apikey: $SUPABASE_KEY" \
-                      -H "Authorization: Bearer $SUPABASE_KEY" \
-                      "$SUPABASE_URL/rest/v1/discovered_credentials?select=id&limit=1")
+                  for attempt in 1 2 3; do
+                      http=$(curl -s -o /tmp/body.json -w "%{http_code}" \
+                          -H "apikey: $SUPABASE_KEY" \
+                          -H "Authorization: Bearer $SUPABASE_KEY" \
+                          "$SUPABASE_URL/rest/v1/discovered_credentials?select=id&limit=1")
+                      if [ "$http" -lt 500 ]; then
+                          break
+                      fi
+                      echo "Supabase returned HTTP $http (attempt $attempt/3); retrying."
+                      sleep 10
+                  done
                   # PostgREST returns 401/403 when RLS denies, or 200 with empty [] when
                   # the anon role has no matching policy — either is acceptable.
-                  if [ "$http" -ge 400 ] && [ "$http" -lt 500 ]; then
+                  if [ "$http" = "401" ] || [ "$http" = "403" ]; then
                       echo "OK: anon denied with HTTP $http"
                       exit 0
                   fi
@@ -182,6 +189,10 @@ jobs:
                       echo "::error::anon returned non-empty body — RLS is not filtering discovered_credentials"
                       head -c 200 /tmp/body.json
                       exit 1
+                  fi
+                  if [ "$http" -ge 500 ] || [ "$http" = "402" ]; then
+                      echo "::warning::Supabase unavailable (HTTP $http); RLS smoke not evaluated."
+                      exit 0
                   fi
                   echo "::error::unexpected HTTP $http"
                   exit 1
