@@ -1014,6 +1014,8 @@ export default function ChatWindow({ credential }: { credential: Credential | nu
                                                             <img
                                                                 src={thumbUrl}
                                                                 alt={`${message.media_type || "media"} thumbnail from ${name}`}
+                                                                loading="lazy"
+                                                                decoding="async"
                                                                 className="h-14 w-14 object-cover"
                                                             />
                                                         ) : (
