@@ -112,6 +112,12 @@ def test_token_adjacent_to_punctuation_is_redacted():
     assert "<redacted>" in result
 
 
+def test_token_ending_in_dash_is_redacted():
+    # A trailing '-' is a non-word char, so a `\b` suffix missed these tokens.
+    value = "123456789:" + "A" * 34 + "-"
+    assert _redact_details({"t": value})["t"] == "<redacted>"
+
+
 def test_token_at_string_boundaries():
     """Tokens at start/end of string must be redacted."""
     assert _redact_details({"s": TOKEN})["s"] == "<redacted>"

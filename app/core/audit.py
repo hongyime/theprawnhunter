@@ -15,7 +15,7 @@ logger = get_logger(__name__)
 # LOGIC-007: was previously permissive (5-15 digits + 20+ chars secret), which
 # over-redacted unrelated numeric:alphanum patterns. Real Telegram tokens are
 # 8-15 digit bot-id followed by ':' then exactly 35 URL-safe chars.
-_TOKEN_RE = re.compile(r'(?<![0-9])\d{8,15}:[A-Za-z0-9_-]{35}\b')
+_TOKEN_RE = re.compile(r'(?<![0-9])\d{8,15}:[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])')
 # Also match tokens embedded in URLs where the colon is URL-encoded as %3A.
 _TOKEN_URL_RE = re.compile(r'/bot\d{8,15}(?::|%3A)[A-Za-z0-9_-]{35}/', re.IGNORECASE)
 

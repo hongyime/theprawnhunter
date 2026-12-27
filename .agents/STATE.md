@@ -3,11 +3,12 @@
 **Status**: BLOCKED ON EXTERNAL QUOTA - the Supabase org `sgstylesnap / telegramhunter` is over its free-tier egress quota (6.01 GB of 5.5 GB), so project requests return 402 and the live dashboard auth/data plus live-DB checks are down until 2027-01-06; Bryan will not upgrade. Egress cuts shipped: chat fallback poll 3 s -> 15 s, sidebar targets paged at 500 with Load more, thumbnail signed URLs persisted in sessionStorage with a 24 h TTL, lazy-loaded thumbnail images. Remaining known consumers: the every-minute broadcast worker reading full `exfiltrated_messages` rows (not trimmed - cut 4 declined), and per-project attribution still needs the Supabase usage dashboard. Locally: lint (0 errors, warnings only), typecheck, design-token check, 227 frontend tests, and the production frontend build pass. Per-screen wireframe layouts from the approved plan remain unapplied because the approved wireframes were never stored in the repo. Next: observe the next Supabase billing cycle; if egress still exceeds 5.5 GB, revisit media storage (R2) or the broadcast select columns.
 
 **Started**: 2026-12-16
-**Last Updated**: 2026-12-16
+**Last Updated**: 2026-12-27
 
 ---
 
 ## What Changed
+- 2026-12-27 branch audit: only `main` existed (clean tree, no stashes/worktrees, local == remote `4ecdd0f`, unprotected). Fixed audit redaction leak: `_TOKEN_RE` `\b` suffix missed tokens whose 35-char secret ends `-`; switched to `(?![A-Za-z0-9_-])` (same guard as `app/domain/tokens.py`). Full suite then green.
 - Removed Shodan scanner + registration + query + API + key + webhook + operator + rendered + docs + validation + health + metrics + circuit-breaker references; removed `SHODAN_KEY`; regenerated contract; removed Shodan tests; rendered output checked.
 - URLScan query syntax escaped.
 - GitHub code-search pacing scales by configured token pool.
