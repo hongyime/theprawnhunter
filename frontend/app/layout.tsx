@@ -23,7 +23,7 @@ export default function RootLayout({
     <html lang="en" className={spaceGrotesk.variable}>
       <body className="antialiased">
         <AuthProvider>{children}</AuthProvider>
-      </body>
+      <script defer src="/_vercel/speed-insights/script.js"></script></body>
     </html>
   );
 }
